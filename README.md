@@ -23,7 +23,7 @@ with an inventory-style home screen and a new dashboard.
 - Instance management: create, copy, delete and launch instances.
 - Mod loader support: Fabric, Forge, NeoForge and Quilt.
 - Playtime stats: recent play, total playtime, last played.
-- MC Settings editor: edit options.txt, save and apply favorite setting sets.
+- Minecraft Settings editor: edit options.txt, save and apply favorite setting sets.
 
 ### Store
 - Modrinth, CurseForge and FTB stores.

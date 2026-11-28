@@ -48,7 +48,7 @@ export function useInstanceContentLinks(): InstanceContentLink[] {
  * inventory-theme tooltip panel, and the new home card - reads from here, so
  * the list, the order, the disabled/enabled rules and the handlers are defined
  * exactly once. Adding an action or fixing a state rule updates all layouts at
- * the same time, and no layout can drift out of sync (a missing "MC Ayarları"
+ * the same time, and no layout can drift out of sync (a missing "Minecraft Ayarları"
  * in one of them was the reason this was extracted).
  *
  * The returned actions keep the same `data-testid` values the classic panel has

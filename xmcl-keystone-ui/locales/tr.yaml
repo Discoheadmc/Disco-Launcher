@@ -400,7 +400,7 @@ instance:
   gridUngrouped: Gruplandırılmamış
   current: Mevcut Instance
   delete: Oyunu Sil
-  mcSettings: MC Ayarları
+  mcSettings: Minecraft Ayarları
   deleteFailed: Instance silinemedi
   deleteFailedPermission: Dosya başka bir program tarafından kullanılıyor
   deleteFile: Örnek dosyalarını sil
@@ -2221,6 +2221,25 @@ mcSettings:
   runningWarning: Oyun çalışırken ayarlar değiştirilemez, önce oyunu kapat
   empty: options.txt içinde düzenlenebilir ayar bulunamadı.
   skipped: Desteklenmeyen ayarlar
+  search: Ayarlarda ara
+  noResults: Eşleşen ayar yok
+  openFolder: Klasörü aç
+  revert: Açılıştaki değere dön
+  langDefault: Varsayılan (en_us)
+  langCustom: Özel
+  unit:
+    chunks: chunk
+    unlimited: Sınırsız
+  hint:
+    mipmapLevels: Doku netliği seviyesi. 0 en keskin, 4 en yumuşak.
+    entityShadows: Varlıkların ve blokların yerdeki gölgesi.
+    gamma: Parlaklık. 0 en koyu, 1 en aydınlık.
+    guiScale: Arayüz ölçeği. 0 otomatik.
+    ao: 'Ortam ışıklandırması: köşelerdeki yumuşak gölgeler.'
+    renderClouds: Bulutların nasıl gösterileceği.
+    forceUnicodeFont: Tüm yazıları Unicode fontuyla göster.
+    particles: Hava ve blok parçacıklarının yoğunluğu.
+    enableVsync: Ekran yenileme hızıyla eşitleme (girdi gecikmesini azaltır).
   saveAsFavorite: Favori Yap
   removeFavorite: Favoriden Çıkar
   applyFavorite: Favori Ayarlarımı Uygula

@@ -76,6 +76,18 @@ export class GameOptionsState implements GameOptions {
 }
 
 /**
+ * A game language the instance's Minecraft version can offer.
+ */
+export interface GameLanguageEntry {
+  /** The code as written to options.txt, e.g. `tr_tr`. */
+  code: string
+  /** The language's own name, e.g. `Türkçe`. */
+  name: string
+  /** The region, e.g. `Türkiye`. Empty when the version data has none. */
+  region: string
+}
+
+/**
  * The service for game options & shader options
  */
 export interface InstanceOptionsService {
@@ -100,6 +112,20 @@ export interface InstanceOptionsService {
    * @param options The game setting edit options
    */
   editGameSetting(options: EditGameSettingOptions): Promise<void>
+  /**
+   * The game languages the instance's Minecraft version can offer.
+   *
+   * Read from the version's own data: the `minecraft/lang/*.json` entries of
+   * its asset index (which languages exist) and the `language` map in the
+   * client jar's `pack.mcmeta` (their names/regions). When the version is not
+   * downloaded or the data cannot be read, a built-in list of common languages
+   * is returned and `approximate` is true.
+   */
+  getGameLanguages(instancePath: string): Promise<{
+    languages: GameLanguageEntry[]
+    /** True when the built-in fallback list was used. */
+    approximate: boolean
+  }>
   /**
    * Check if the game options is using shared game options
    * @param instancePath The instance path
