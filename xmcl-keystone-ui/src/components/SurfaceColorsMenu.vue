@@ -457,12 +457,9 @@ async function pickWithEyeDropper() {
 }
 
 function resetRow(key: SurfaceKey) {
-  if (key === 'background') {
-    draft.background = snapshotBackgroundValue() || defaults().background
-  } else {
-    draft[key] = defaults()[key]
-  }
-  applyDraft(draftSet(), snapshotBackgroundValue())
+  // Restore the built-in default for that row (not the value at open time).
+  draft[key] = defaults()[key]
+  applyDraft(draftSet())
   if (selectedKey.value === key) {
     hexInput.value = draft[key]
     hexError.value = ''
@@ -511,12 +508,12 @@ function onEnterKey(event: KeyboardEvent) {
 
 function doResetAll() {
   resetAllShown.value = false
-  const opened = openedValues()
-  draft.background = opened.background
-  draft.card = defaults().card
-  draft.input = defaults().input
-  draft.border = defaults().border
-  applyDraft(undefined, snapshotBackgroundValue())
+  const d = defaults()
+  draft.background = d.background
+  draft.card = d.card
+  draft.input = d.input
+  draft.border = d.border
+  applyDraft(draftSet())
   selectedKey.value = 'background'
   hexInput.value = draft.background
   hexError.value = ''
