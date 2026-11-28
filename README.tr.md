@@ -22,7 +22,7 @@ X Minecraft Launcher (XMCL) üzerine kurulmuş, envanter tarzı ana ekran ve yen
 - Instance yönetimi: oluşturma, kopyalama, silme ve başlatma.
 - Mod loader desteği: Fabric, Forge, NeoForge ve Quilt.
 - Oynama istatistikleri: son oynanan, toplam süre, en son oynama.
-- MC Ayarları düzenleyici: options.txt düzenleme, favori ayar setlerini kaydetme ve uygulama.
+- Minecraft Ayarları düzenleyici: options.txt düzenleme, favori ayar setlerini kaydetme ve uygulama.
 
 ### Mağaza
 - Modrinth, CurseForge ve FTB mağazaları.

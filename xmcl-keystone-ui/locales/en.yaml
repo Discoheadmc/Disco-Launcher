@@ -518,7 +518,7 @@ instance:
   gridUngrouped: Ungrouped
   current: Current Instance
   delete: Delete Game
-  mcSettings: MC Settings
+  mcSettings: Minecraft Settings
   deleteFailed: Fail to delete instance
   deleteFailedPermission: Other program occupied the file
   deleteFile: Delete Instance Files
@@ -2634,6 +2634,25 @@ mcSettings:
   runningWarning: Settings cannot be changed while the game is running. Close the game first.
   empty: No editable settings were found in options.txt.
   skipped: Unsupported settings
+  search: Search settings
+  noResults: No matching settings
+  openFolder: Open folder
+  revert: Revert to the value at open time
+  langDefault: Default (en_us)
+  langCustom: Custom
+  unit:
+    chunks: chunks
+    unlimited: Unlimited
+  hint:
+    mipmapLevels: Texture sharpness level. 0 is the sharpest, 4 the softest.
+    entityShadows: Shadows entities and blocks cast on the ground.
+    gamma: Brightness. 0 is the darkest, 1 the brightest.
+    guiScale: Interface scale. 0 is automatic.
+    ao: 'Ambient occlusion: soft shading on corners.'
+    renderClouds: How clouds are drawn.
+    forceUnicodeFont: Render all text with the Unicode font.
+    particles: How many air and block particles are drawn.
+    enableVsync: Match the display refresh rate (reduces tearing).
   saveAsFavorite: Make Favorite
   removeFavorite: Remove Favorite
   applyFavorite: Apply My Favorite Settings
