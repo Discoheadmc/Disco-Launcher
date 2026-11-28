@@ -171,9 +171,24 @@ function copyInfo() {
     `${t('setting.aboutPage.platform')}: ${platformLabel.value}`,
     `${t('setting.aboutPage.account')}: ${accountKindLabel.value}`,
   ].join('\n'))
-  navigator.clipboard.writeText(text)
-    .then(() => notify({ level: 'success', title: t('setting.aboutPage.copied'), body: text }))
-    .catch((err) => notify({ level: 'error', title: t('setting.aboutPage.copyFailed'), body: String(err) }))
+  // The packaged build is not a secure context, so navigator.clipboard does
+  // not exist there; the window controller's clipboard is the app's own.
+  if (windowController?.writeClipboard) {
+    try {
+      windowController.writeClipboard(text)
+      notify({ level: 'success', title: t('setting.aboutPage.copied'), body: text })
+    } catch (err) {
+      notify({ level: 'error', title: t('setting.aboutPage.copyFailed'), body: String(err) })
+    }
+    return
+  }
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => notify({ level: 'success', title: t('setting.aboutPage.copied'), body: text }))
+      .catch((err) => notify({ level: 'error', title: t('setting.aboutPage.copyFailed'), body: String(err) }))
+    return
+  }
+  notify({ level: 'error', title: t('setting.aboutPage.copyFailed') })
 }
 </script>
 
