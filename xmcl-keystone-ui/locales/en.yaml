@@ -1868,6 +1868,14 @@ setting:
   backgroundTypes:
     image: Image
     none: None
+    video: Video
+  backgroundVideo: Background video
+  backgroundVideoDescription: 'Muted and looping. It pauses whenever the launcher is not visible (minimized, hidden, unfocused, or while a game runs). The file is copied into the launcher''s own data folder (150 MB max, mp4/webm).'
+  backgroundVideoFailed: The background video could not be loaded or played. Falling back to a flat color.
+  backgroundVideoCleanupTitle: Delete the copied video?
+  backgroundVideoCleanup: The video background was turned off. Do you want to delete the video file copied into the launcher's data folder?
+  backgroundVideoKeep: Keep the file
+  backgroundVideoCleanupAction: Delete
   browseRoot: Browse
   checkUpdate: Check Update
   colorTheme:

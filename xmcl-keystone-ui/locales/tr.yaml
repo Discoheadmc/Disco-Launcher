@@ -1444,6 +1444,14 @@ setting:
   backgroundTypes:
     image: Resim
     none: Yok
+    video: Video
+  backgroundVideo: Arka plan videosu
+  backgroundVideoDescription: 'Sessiz ve döngüde oynar. Launcher görünür olmadığında (küçültülünce, gizlenince, odağı kaybedince veya oyun çalışırken) duraklar. Dosya uygulamanın kendi veri klasörüne kopyalanır (en fazla 150 MB, mp4/webm).'
+  backgroundVideoFailed: Arka plan videosu yüklenemedi veya oynatılamadı. Düz renge dönüldü.
+  backgroundVideoCleanupTitle: Kopyalanan video silinsin mi?
+  backgroundVideoCleanup: Video arka planı kapatıldı. Uygulamanın veri klasörüne kopyalanan video dosyasını silmek ister misiniz?
+  backgroundVideoKeep: Dosyada kalsın
+  backgroundVideoCleanupAction: Sil
   browseRoot: Gözat
   checkUpdate: Güncellemeyi Kontrol Et
   colorTheme:

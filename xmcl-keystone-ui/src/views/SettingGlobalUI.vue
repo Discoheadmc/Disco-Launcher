@@ -1,118 +1,129 @@
 <template>
   <div>
-    <SettingCard class="mb-4" :title="t('setting.sidebarPosition')" icon="dashboard">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div class="md:col-span-5 flex justify-center items-center">
-          <!-- Live Preview -->
-          <div class="sidebar-preview-container elevation-1 rounded-lg">
-            <div class="sidebar-preview-wrapper">
-              <div
-                :class="[
-                  'sidebar-preview',
-                  `position-${sidebarPosition}`,
-                ]"
-              >
-                <div class="sidebar-preview-main">
-                  <!-- Disco (task 4): Classic style only — the notch preview
-                       branch was removed together with the "Sidebar Style"
-                       setting. The notch preview markup is kept as a comment:
-                  <div class="sidebar-preview-notch">
-                    <div class="sidebar-preview-notch-item"></div>
-                    <div class="sidebar-preview-notch-item"></div>
-                    <div class="sidebar-preview-notch-item"></div>
+    <SettingCard class="mb-4" :title="t('setting.uiLayout.name')" icon="dashboard">
+      <!-- Disco (task 4): the "Sidebar Style" (Classic/Notch) selector was
+           removed - the sidebar always renders in the Classic style. Position
+           and pinned-instance settings remain. -->
+
+      <!-- Düzen group: always visible while Beta Mode is on. Never hidden by
+           the layout switches themselves, so nobody can lock themselves out
+           of the toggles that brought them here. -->
+      <div v-if="betaMode" class="setting-group" data-testid="setting-group-layout">
+        <div class="setting-group__header">
+          <v-icon size="16">dashboard</v-icon>
+          <span>{{ t('setting.uiLayout.name') }}</span>
+        </div>
+        <div class="setting-group__body">
+          <!-- Disco: UI identity toggles. Independent switches - all four
+               combinations must work, and "off + off" is the classic layout
+               exactly as it was before this feature existed. Disco Launcher:
+               the layout readers check the effective value, so flipping the
+               gate off restores the classic layout without touching these
+               toggles. -->
+          <SettingItem :description="t('setting.uiLayout.inventoryThemeHint')">
+            <template #title>
+              {{ t('setting.uiLayout.inventoryTheme') }}
+              <BetaBadge />
+            </template>
+            <template #action>
+              <v-switch v-model="inventoryTheme" color="primary" hide-details dense />
+            </template>
+          </SettingItem>
+          <SettingItem :description="t('setting.uiLayout.dashboardHomeHint')">
+            <template #title>
+              {{ t('setting.uiLayout.dashboardHome') }}
+              <BetaBadge />
+            </template>
+            <template #action>
+              <v-switch v-model="dashboardHome" color="primary" hide-details dense />
+            </template>
+          </SettingItem>
+          <SettingItem :title="t('setting.uiLayout.backToClassic')">
+            <template #action>
+              <v-btn variant="outlined" @click="backToClassic">
+                {{ t('setting.uiLayout.backToClassic') }}
+              </v-btn>
+            </template>
+          </SettingItem>
+        </div>
+      </div>
+
+      <!-- Kenar Çubuğu group: hidden while the Envanter Teması is active
+           (Beta Mode on AND the theme on) - that layout has no sidebar. The
+           stored position choice is never cleared, it simply hides. -->
+      <div v-if="!inventoryThemeActive" class="setting-group" data-testid="setting-group-sidebar">
+        <div class="setting-group__header">
+          <v-icon size="16">view_sidebar</v-icon>
+          <span>{{ t('setting.sidebarPosition') }}</span>
+        </div>
+        <div class="setting-group__body">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-5 flex justify-center items-center">
+              <!-- Live Preview: built from theme tokens so it stays readable
+                   in both themes (the old fixed #f5f5f5 box plus a Vuetify 2
+                   grey--text caption was unreadable on a dark surface). -->
+              <div class="sidebar-preview-container elevation-1 rounded-lg">
+                <div class="sidebar-preview-wrapper">
+                  <div
+                    :class="[
+                      'sidebar-preview',
+                      `position-${sidebarPosition}`,
+                    ]"
+                  >
+                    <div class="sidebar-preview-main">
+                      <div class="sidebar-preview-classic">
+                        <div class="preview-sidebar-item"></div>
+                        <div class="preview-sidebar-item"></div>
+                        <div class="preview-sidebar-item"></div>
+                      </div>
+                    </div>
+                    <div class="sidebar-preview-content">
+                      <div class="sidebar-preview-content-header"></div>
+                      <div class="sidebar-preview-content-body"></div>
+                    </div>
                   </div>
-                  -->
-                  <div class="sidebar-preview-classic">
-                    <div class="preview-sidebar-item"></div>
-                    <div class="preview-sidebar-item"></div>
-                    <div class="preview-sidebar-item"></div>
-                  </div>
-                  <div class="sidebar-preview-content">
-                    <div class="sidebar-preview-content-header"></div>
-                    <div class="sidebar-preview-content-body"></div>
-                  </div>
+                </div>
+                <div class="text-caption text-center mt-2 sidebar-preview__caption">
+                  {{ t('setting.livePreview') }}
                 </div>
               </div>
             </div>
-            <div class="text-caption text-center mt-2 grey--text">
-              {{ t('setting.livePreview') }}
+            <div class="md:col-span-7">
+              <!-- Position -->
+              <SettingItem :title="t('setting.sidebarPosition')">
+                <template #action>
+                  <v-btn-toggle
+                    v-roving-tabindex
+                    v-model="sidebarPositionIndex"
+                    mandatory
+                    density="compact"
+                    color="primary"
+                    :aria-label="t('setting.sidebarPosition')"
+                  >
+                    <v-btn size="small">
+                      <v-icon size="small">arrow_back</v-icon>
+                    </v-btn>
+                    <v-btn size="small">
+                      <v-icon size="small">arrow_forward</v-icon>
+                    </v-btn>
+                  </v-btn-toggle>
+                </template>
+              </SettingItem>
+
+              <v-divider class="my-2" />
+              <!-- Show Only Pinned Instances. Only the classic sidebar reads
+                   it (AppSideBarInstances / Notch / the instance menu), so
+                   it lives with the sidebar settings and hides with them. -->
+              <SettingItem
+                :title="t('setting.sidebarShowOnlyPinned')"
+                :description="t('setting.sidebarShowOnlyPinnedHint')"
+              >
+                <template #action>
+                  <v-switch v-model="sidebarShowOnlyPinned" color="primary" hide-details dense />
+                </template>
+              </SettingItem>
             </div>
           </div>
-        </div>
-        <div class="md:col-span-7">
-          <v-list class="transparent-list">
-            <!-- Disco (task 4): the "Sidebar Style" (Classic/Notch) selector was
-                 removed — the sidebar always renders in the Classic style. The
-                 removed block also contained the notch-only Align / Auto-hide /
-                 Scale controls. Position and pinned-instance settings remain. -->
-            <!-- Position -->
-            <SettingItem :title="t('setting.sidebarPosition')">
-              <template #action>
-                <v-btn-toggle
-                  v-roving-tabindex
-                  v-model="sidebarPositionIndex"
-                  mandatory
-                  density="compact"
-                  color="primary"
-                  :aria-label="t('setting.sidebarPosition')"
-                >
-                  <v-btn size="small">
-                    <v-icon size="small">arrow_back</v-icon>
-                  </v-btn>
-                  <v-btn size="small">
-                    <v-icon size="small">arrow_forward</v-icon>
-                  </v-btn>
-                </v-btn-toggle>
-              </template>
-            </SettingItem>
-
-            <v-divider class="my-2" />
-            <!-- Show Only Pinned Instances -->
-            <SettingItem
-              :title="t('setting.sidebarShowOnlyPinned')"
-              :description="t('setting.sidebarShowOnlyPinnedHint')"
-            >
-              <template #action>
-                <v-switch v-model="sidebarShowOnlyPinned" color="primary" hide-details dense />
-              </template>
-            </SettingItem>
-
-            <v-divider class="my-2" />
-            <!-- Disco: UI identity toggles. Independent switches - all four
-                 combinations must work, and "off + off" is the classic layout
-                 exactly as it was before this feature existed. Disco Launcher:
-                 the whole group only shows while Beta Mode is on (setting it
-                 up lives in SettingGeneral next to Developer Mode); the layout
-                 readers check the effective value, so flipping the gate off
-                 restores the classic layout without touching these toggles. -->
-            <template v-if="betaMode">
-              <SettingItem :description="t('setting.uiLayout.inventoryThemeHint')">
-                <template #title>
-                  {{ t('setting.uiLayout.inventoryTheme') }}
-                  <BetaBadge />
-                </template>
-                <template #action>
-                  <v-switch v-model="inventoryTheme" color="primary" hide-details dense />
-                </template>
-              </SettingItem>
-              <SettingItem :description="t('setting.uiLayout.dashboardHomeHint')">
-                <template #title>
-                  {{ t('setting.uiLayout.dashboardHome') }}
-                  <BetaBadge />
-                </template>
-                <template #action>
-                  <v-switch v-model="dashboardHome" color="primary" hide-details dense />
-                </template>
-              </SettingItem>
-              <SettingItem :title="t('setting.uiLayout.backToClassic')">
-                <template #action>
-                  <v-btn variant="outlined" @click="backToClassic">
-                    {{ t('setting.uiLayout.backToClassic') }}
-                  </v-btn>
-                </template>
-              </SettingItem>
-            </template>
-          </v-list>
         </div>
       </div>
     </SettingCard>
@@ -269,6 +280,13 @@ const betaMode = computed({
   get: () => state.value?.betaMode ?? false,
   set: (v) => state.value?.betaModeSet(v),
 })
+/**
+ * The Envanter Teması is really on only when Beta Mode is on and the theme
+ * switch is on — the same effective value the layout readers use. While it is
+ * on the sidebar (and its settings) do not exist, so the "Kenar Çubuğu"
+ * group hides without touching the stored position choice.
+ */
+const inventoryThemeActive = computed(() => betaMode.value && inventoryTheme.value)
 function backToClassic() {
   inventoryTheme.value = false
   dashboardHome.value = false
@@ -408,7 +426,7 @@ const myStuffStyleIndex = computed({
 
 .preview-sidebar-item {
   height: 8px;
-  background-color: #bdbdbd;
+  background-color: rgba(var(--v-theme-on-surface), 0.3);
   border-radius: 2px;
 }
 
@@ -421,7 +439,7 @@ const myStuffStyleIndex = computed({
 
 .preview-content-row {
   height: 12px;
-  background-color: #eeeeee;
+  background-color: rgba(var(--v-theme-on-surface), 0.14);
   border-radius: 2px;
 }
 
@@ -433,20 +451,54 @@ const myStuffStyleIndex = computed({
 }
 
 .preview-grid-item {
-  background-color: #bdbdbd;
+  background-color: rgba(var(--v-theme-on-surface), 0.3);
   border-radius: 4px;
 }
 
 /* Sidebar Preview */
+/* Grouped sections: matches the pattern the General settings use. */
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-group__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 2px;
+  color: rgba(var(--v-theme-on-surface), 0.62);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.setting-group__body {
+  border-radius: var(--card-subsection-radius, 3px);
+  background: rgba(var(--v-theme-on-surface), 0.03);
+  padding: 4px 0;
+}
+
 .sidebar-preview-container {
   width: 100%;
   height: 200px;
-  background-color: #f5f5f5;
+  /* Theme tokens: the old fixed light-gray box was unreadable in dark mode.
+     --color-bg is the live page background (it follows the user's surface
+     color), so fall back to the raw theme background when it is unset. */
+  background-color: var(--color-bg, rgb(var(--v-theme-background)));
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 16px;
+}
+
+.sidebar-preview__caption {
+  color: rgba(var(--v-theme-on-surface), 0.6) !important;
 }
 
 .sidebar-preview-wrapper {
@@ -464,8 +516,8 @@ const myStuffStyleIndex = computed({
 .sidebar-preview-main {
   width: 100%;
   height: 100%;
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
+  background-color: rgb(var(--v-theme-surface));
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.18);
   border-radius: 4px;
   display: flex;
   overflow: hidden;
@@ -567,14 +619,14 @@ const myStuffStyleIndex = computed({
 .sidebar-preview-content-header {
   height: 8px;
   width: 50%;
-  background-color: #e0e0e0;
+  background-color: rgba(var(--v-theme-on-surface), 0.22);
   border-radius: 2px;
   margin-bottom: 4px;
 }
 
 .sidebar-preview-content-body {
   height: 60%;
-  background-color: #f5f5f5;
+  background-color: rgba(var(--v-theme-on-surface), 0.08);
   border-radius: 2px;
 }
 </style>
