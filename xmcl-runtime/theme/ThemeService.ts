@@ -2,7 +2,7 @@ import { ThemeService as IThemeService, MediaData, StoredTheme, ThemeData, Theme
 import { open, openEntryReadStream, readAllEntries } from '@xmcl/unzip'
 import { fileTypeFromFile as fromFile } from 'file-type'
 import { createWriteStream } from 'fs'
-import { copyFile, emptyDir, ensureDir, existsSync, move, readdir, readFile, readJSON, unlink, writeFile, writeJson } from 'fs-extra'
+import { copyFile, emptyDir, ensureDir, existsSync, move, readdir, readFile, readJSON, stat, unlink, writeFile, writeJson } from 'fs-extra'
 import { basename, dirname, join } from 'path'
 import { pipeline } from 'stream/promises'
 import { Inject, LauncherAppKey } from '~/app'
@@ -13,6 +13,12 @@ import { ZipFile } from 'yazl'
 import { getDesktopWallpaper } from './getDesktopWallpaper'
 
 const MAX_CSS_SIZE = 1024 * 1024 // 1 MB
+/**
+ * Disco: upper bound for theme media (background image / video). The file is
+ * copied into the launcher's own data folder, so an unbounded pick would let a
+ * raw screen capture balloon the app data. 150 MB still fits a long loop.
+ */
+const MAX_THEME_MEDIA_SIZE = 150 * 1024 * 1024
 /**
  * The single custom CSS file for the current theme. It lives next to theme.json
  * and is bundled into / replaced by the theme zip. The enable/disable state is
@@ -184,6 +190,13 @@ export class ThemeService extends AbstractService implements IThemeService {
   }
 
   async addMedia(filePath: string): Promise<MediaData> {
+    // Disco: a background video is copied into the launcher's own data folder
+    // and re-read on every launch, so keep every theme media file bounded.
+    // 150 MB still allows a long 1080p loop while blocking raw screen captures.
+    const fileStat = await stat(filePath).catch(() => undefined)
+    if (fileStat && fileStat.size > MAX_THEME_MEDIA_SIZE) {
+      throw new Error(`Media file is too large: ${Math.round(fileStat.size / 1024 / 1024)} MB (limit ${MAX_THEME_MEDIA_SIZE / 1024 / 1024} MB)`)
+    }
     const fileType = await fromFile(filePath)
     if (fileType?.mime.startsWith('audio') || fileType?.mime.startsWith('video') || fileType?.mime.startsWith('image') || fileType?.mime.startsWith('font')) {
       const targetPath = this.getAppDataPath('theme-media', basename(filePath))

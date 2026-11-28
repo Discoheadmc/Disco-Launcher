@@ -93,14 +93,13 @@
       :items="backgroundTypes"
     />
     <v-divider v-if="!props.dense" class="my-3" />
+    <!-- Disco: the overlay only makes sense on top of media. -->
     <SettingItemCheckbox
+      v-if="backgroundType === 'image' || backgroundType === 'video'"
       v-model="backgroundColorOverlay"
       :title="t('setting.backgroundColorAbove')"
       :description="t('setting.backgroundColorAboveDescription')"
     />
-    <!-- Disco (task 5): particle/halo/video backgrounds and background
-         music were removed (minimal theme, low resource usage). Only
-         None and Image remain. -->
     <SettingItem
       v-if="backgroundType === 'image'"
       :title="t('setting.backgroundImage')"
@@ -149,9 +148,50 @@
         </v-menu>
       </template>
     </SettingItem>
+    <!-- Disco: background video. The picked file is copied into the launcher's
+         own data folder by the theme service, so the choice survives moving
+         the original file. Muted + looping; it pauses whenever the launcher is
+         not visible (see AppBackground). -->
+    <template v-if="backgroundType === BackgroundType.VIDEO">
+      <v-alert
+        v-if="backgroundVideoError"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mx-4 mb-2"
+        data-testid="background-video-error"
+      >
+        {{ t('setting.backgroundVideoFailed') }}
+      </v-alert>
+      <SettingItem
+        :title="t('setting.backgroundVideo')"
+        :description="t('setting.backgroundVideoDescription')"
+        long-action
+      >
+        <template #action>
+          <v-select
+            v-model="backgroundImageFit"
+            class="mr-4 w-40"
+            variant="outlined"
+            density="compact"
+            hide-details
+            item-title="text"
+            item-value="value"
+            :label="t('setting.backgroundImageFit.name')"
+            :items="backgroundImageFits"
+          />
+          <v-btn variant="outlined" class="mr-2" :disabled="!backgroundImage" @click="clearVideo">
+            {{ t('setting.backgroundImageClear') }}
+          </v-btn>
+          <v-btn variant="outlined" @click="selectVideo">
+            {{ t('setting.select') }}
+          </v-btn>
+        </template>
+      </SettingItem>
+    </template>
     <!-- Disco (task 5): background music was removed together with the
          particle/halo/video backgrounds. -->
-    <v-divider v-if="!props.dense && backgroundType === 'image'" class="my-3" />
+    <v-divider v-if="!props.dense && (backgroundType === 'image' || backgroundType === BackgroundType.VIDEO)" class="my-3" />
     <!-- Disco (task 5): the font size controls were removed — typography is
          fixed in the minimal theme. Font family selection remains. -->
     <v-divider v-if="!props.dense" class="my-3" />
@@ -270,6 +310,22 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <!-- Video cleanup: leaving the video type offers to delete the copy that
+         the theme service keeps in the launcher's own data folder. -->
+    <v-dialog v-model="videoCleanupShown" max-width="420" :persistent="true">
+      <v-card data-testid="background-video-cleanup">
+        <v-card-title class="text-body-1">{{ t('setting.backgroundVideoCleanupTitle') }}</v-card-title>
+        <v-card-text>{{ t('setting.backgroundVideoCleanup') }}</v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="skipVideoCleanup">{{ t('setting.backgroundVideoKeep') }}</v-btn>
+          <v-btn color="primary" data-testid="background-video-cleanup-yes" @click="doVideoCleanup">
+            {{ t('setting.backgroundVideoCleanupAction') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 </template>
 <script lang="ts" setup>
 import CustomCssEditor from '@/components/CustomCssEditor.vue'
@@ -283,8 +339,10 @@ import { kEnvironment } from '@/composables/environment'
 import { kInstanceTheme } from '@/composables/instanceTheme'
 import { kSettingsState } from '@/composables/setting'
 import { BackgroundType, UIThemeDataV1, useThemeWritter } from '@/composables/theme'
+import { backgroundVideoError } from '@/composables/backgroundVideo'
 import { injection } from '@/util/inject'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
+import { useNotifier } from '@/composables/notifier'
 
 const props = defineProps<{
   theme: UIThemeDataV1
@@ -298,6 +356,7 @@ const props = defineProps<{
 }>()
 const { showOpenDialog, showSaveDialog } = windowController
 const { t } = useI18n()
+const { notify } = useNotifier()
 const env = injection(kEnvironment)
 
 // Default folder to open in the font picker: the OS system font directory.
@@ -449,6 +508,7 @@ const backgroundImageFits = computed(() => [
 const backgroundTypes = computed(() => [
   { value: BackgroundType.NONE, text: t('setting.backgroundTypes.none') },
   { value: BackgroundType.IMAGE, text: t('setting.backgroundTypes.image') },
+  { value: BackgroundType.VIDEO, text: t('setting.backgroundTypes.video') },
 ])
 function selectImage() {
   showOpenDialog({
@@ -479,6 +539,52 @@ async function applyDesktopBackground() {
 }
 function clearImage() {
   clearBackgroundImage()
+}
+
+// Disco: background video. Only a local file — the theme service copies it
+// into the launcher's own data folder (theme-media), so the setting never
+// depends on the original path. No URL input: an arbitrary remote URL is a
+// tracking vector and cannot be size-checked.
+function selectVideo() {
+  showOpenDialog({
+    title: t('theme.selectVideo'),
+    properties: ['openFile'],
+    filters: [
+      {
+        name: 'video',
+        extensions: ['mp4', 'webm'],
+      },
+    ],
+  }).then((v) => {
+    const videoPath = v.filePaths[0]
+    if (!videoPath) return
+    setBackgroundImage(videoPath).catch((e) => {
+      notify({
+        level: 'error',
+        title: t('setting.backgroundVideoFailed'),
+        body: String((e as any)?.message ?? e),
+      })
+    })
+  })
+}
+function clearVideo() {
+  clearBackgroundImage()
+}
+
+// When the user leaves the video type, offer to delete the copied file: it is
+// the only place that video lives, and it can be tens of megabytes.
+const videoCleanupShown = ref(false)
+watch(backgroundType, (type, previous) => {
+  if (type === BackgroundType.VIDEO || previous !== BackgroundType.VIDEO) return
+  if (!backgroundImage.value) return
+  videoCleanupShown.value = true
+})
+async function doVideoCleanup() {
+  videoCleanupShown.value = false
+  await clearBackgroundImage()
+}
+function skipVideoCleanup() {
+  videoCleanupShown.value = false
 }
 
 function onExportTheme() {

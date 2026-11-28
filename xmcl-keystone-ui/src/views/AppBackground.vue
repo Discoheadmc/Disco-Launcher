@@ -45,6 +45,8 @@
         loop
         playsinline
         :muted="isMuted"
+        @error="onVideoError"
+        @playing="onVideoPlaying"
       />
     </transition>
 
@@ -64,6 +66,7 @@ import { injection } from '@/util/inject'
 import { kTheme, BackgroundType } from '@/composables/theme'
 import { kInstanceLaunch } from '@/composables/instanceLaunch'
 import { kCustomCss } from '@/composables/customCss'
+import { backgroundVideoError } from '@/composables/backgroundVideo'
 import { defineAsyncComponent, inject } from 'vue'
 
 // Disco (memory): Halo pulls in `three` (~0.5 MB of JS plus its WebGL
@@ -92,17 +95,51 @@ watch(volume, (newVolume) => {
 
 const { gameProcesses } = injection(kInstanceLaunch)
 
-watch(computed(() => gameProcesses.value.length), (cur, last) => {
-  if (cur > 0 && last === 0) {
-    videoRef.value?.pause()
-  } else if (cur === 0 && last > 0) {
-    videoRef.value?.play()
+// Disco: the background video stops whenever it is not actually visible —
+// while a game runs, while the window is minimized/hidden, and while the
+// window lost focus. It resumes when it becomes visible again.
+function onVideoError() {
+  backgroundVideoError.value = 'play'
+}
+function onVideoPlaying() {
+  backgroundVideoError.value = ''
+}
+
+function syncVideoPlayback() {
+  const video = videoRef.value
+  if (!video) return
+  const blocked = gameProcesses.value.length > 0
+    || document.visibilityState === 'hidden'
+    || !windowFocused.value
+  if (blocked) {
+    video.pause()
+  } else {
+    video.play().catch(() => undefined)
   }
+}
+
+watch(computed(() => gameProcesses.value.length), syncVideoPlayback)
+
+const windowFocused = ref(true)
+function onFocus() { windowFocused.value = true; syncVideoPlayback() }
+function onBlur() { windowFocused.value = false; syncVideoPlayback() }
+function onVisibilityChange() { syncVideoPlayback() }
+
+onMounted(() => {
+  window.addEventListener('focus', onFocus)
+  window.addEventListener('blur', onBlur)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', onFocus)
+  window.removeEventListener('blur', onBlur)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 
 watch(videoRef, (v) => {
   if (v) {
     v.volume = volume.value
+    syncVideoPlayback()
   }
 })
 
