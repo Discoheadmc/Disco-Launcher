@@ -86,7 +86,20 @@ export class ElectronController implements LauncherAppController {
       }
     }
 
-    shell.openExternal(detail.url)
+    // Disco: only https targets leave the app. Every link the launcher renders
+    // (repo, releases, docs, curseforge console, modrinth…) is https, and this
+    // keeps a stray file://, xmcl:// or javascript: target from being handed
+    // to the OS shell by a third-party page.
+    let externalUrl: URL | undefined
+    try {
+      const parsed = new URL(detail.url)
+      if (parsed.protocol === 'https:') externalUrl = parsed
+    } catch {
+      externalUrl = undefined
+    }
+    if (externalUrl) {
+      shell.openExternal(externalUrl.toString())
+    }
     return { action: 'deny' }
   }
 

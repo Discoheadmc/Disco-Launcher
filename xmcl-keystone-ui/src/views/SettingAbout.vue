@@ -94,6 +94,7 @@ import { kEnvironment } from '@/composables/environment'
 import { useNotifier } from '@/composables/notifier'
 import { useSettings } from '@/composables/setting'
 import { kUserContext } from '@/composables/user'
+import { AUTHORITY_MICROSOFT } from '@xmcl/runtime-api'
 import { injection } from '@/util/inject'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -136,18 +137,40 @@ const accountLabel = computed(() => {
   if (nickname && account) return `${nickname} (${account})`
   return nickname || account || '—'
 })
+
+/**
+ * The account kind only - never the email, not even masked, and never a
+ * path that carries the OS user name. The copied text is meant to be
+ * pasted into bug reports and chats.
+ */
+const accountKindLabel = computed(() => {
+  const authority = userProfile.value?.authority ?? ''
+  if (!authority) return '—'
+  return authority === AUTHORITY_MICROSOFT
+    ? t('setting.aboutPage.accountMicrosoft')
+    : t('setting.aboutPage.accountOffline')
+})
+
+/** Anything copied with the OS user name replaced by %USERNAME%. */
+function maskUserPaths(text: string) {
+  return text.replace(/([A-Za-z]:\\Users\\)[^\\/]+/gi, '$1%USERNAME%')
+}
+
+/** The one place the Discord invite lives. */
+const DISCORD_INVITE_URL = 'https://discord.gg/xU9rNDxNQf'
+
 const links = computed(() => [
   { id: 'github', title: t('setting.aboutPage.github'), icon: 'code', url: 'https://github.com/Discoheadmc/Disco-Launcher' },
   { id: 'releases', title: t('setting.aboutPage.releases'), icon: 'new_releases', url: 'https://github.com/Discoheadmc/Disco-Launcher/releases' },
-  { id: 'community', title: t('setting.aboutPage.community'), icon: 'forum', url: 'https://www.reddit.com/r/DHMC/' },
+  { id: 'community', title: t('setting.aboutPage.community'), icon: 'forum', url: DISCORD_INVITE_URL },
 ])
 
 function copyInfo() {
-  const text = [
+  const text = maskUserPaths([
     `Disco Launcher ${versionDisplay.value}`,
     `${t('setting.aboutPage.platform')}: ${platformLabel.value}`,
-    `${t('setting.aboutPage.account')}: ${accountLabel.value}`,
-  ].join('\n')
+    `${t('setting.aboutPage.account')}: ${accountKindLabel.value}`,
+  ].join('\n'))
   navigator.clipboard.writeText(text)
     .then(() => notify({ level: 'success', title: t('setting.aboutPage.copied'), body: text }))
     .catch((err) => notify({ level: 'error', title: t('setting.aboutPage.copyFailed'), body: String(err) }))

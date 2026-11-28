@@ -77,8 +77,11 @@
       </div>
     </div>
 
-    <!-- Group: API Keys -->
-    <div class="setting-group" data-testid="setting-group-api-keys">
+    <!-- Group: API Keys. Disco: developer-only - the launcher's own build
+         already carries a working key, so the entry field is for testing
+         personal keys. Hiding the group never deletes a stored key, and a
+         stored key keeps working. -->
+    <div v-if="developerMode" class="setting-group" data-testid="setting-group-api-keys">
       <div class="setting-group__header">
         <v-icon size="16">vpn_key</v-icon>
         <span>{{ t('setting.apiKeys.name') }}</span>
@@ -141,6 +144,7 @@ const {
   proxy, httpProxyEnabled, apiSets,
   apiSetsPreference,
   maxSockets,
+  developerMode,
 } = useSettings()
 const { t } = useI18n()
 

@@ -1634,6 +1634,8 @@ setting:
     version: Sürüm
     platform: Platform
     account: Hesap
+    accountMicrosoft: Microsoft
+    accountOffline: Çevrimdışı
     copyInfo: Bilgiyi kopyala
     copied: Kopyalandı
     copyFailed: Kopyalanamadı
