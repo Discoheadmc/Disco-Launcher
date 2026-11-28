@@ -2045,6 +2045,8 @@ setting:
     version: Version
     platform: Platform
     account: Account
+    accountMicrosoft: Microsoft
+    accountOffline: Offline
     copyInfo: Copy info
     copied: Copied
     copyFailed: Copy failed
