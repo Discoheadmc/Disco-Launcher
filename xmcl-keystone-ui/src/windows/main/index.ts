@@ -140,6 +140,30 @@ app.use(i18n)
 app.use(vuetify)
 app.use(router)
 
+// Disco: restore the last top-level route. The launcher window can be closed
+// completely while a game runs (Settings > General > Free memory while the
+// game is running) and is recreated when the game ends; reopening on the page
+// the user left keeps that seamless. Only top-level routes are restored -
+// detail pages (e.g. /store/modrinth/:id) depend on state that may be gone
+// after the window was destroyed, and home is the safe fallback. The selected
+// instance is already persisted separately (selectedInstancePath).
+const lastRouteKey = 'lastTopLevelRoute'
+const topLevelRoutes = new Set([
+  '/', '/store', '/me', '/setting', '/mods', '/save',
+  '/resourcepacks', '/shaderpacks', '/blueprints', '/base-setting',
+])
+router.afterEach((to) => {
+  if (to.path && topLevelRoutes.has(to.path)) {
+    try { localStorage.setItem(lastRouteKey, to.path) } catch { /* storage unavailable */ }
+  }
+})
+try {
+  const savedRoute = localStorage.getItem(lastRouteKey)
+  if (savedRoute && topLevelRoutes.has(savedRoute) && router.currentRoute.value.path !== savedRoute) {
+    router.replace(savedRoute)
+  }
+} catch { /* storage unavailable: keep the default route */ }
+
 app.component('TextComponent', TextComponent as any)
 
 app.config.warnHandler = (msg, vm, trace) => {

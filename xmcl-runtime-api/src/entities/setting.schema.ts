@@ -73,6 +73,19 @@ export const SettingSchema = z.object({
   globalFastLaunch: z.boolean().catch(false),
   /** Global hide launcher setting */
   globalHideLauncher: z.boolean().catch(true),
+  /**
+   * Close the launcher window completely (destroying the renderer/GPU memory)
+   * while a game runs instead of only hiding it. The app itself keeps running:
+   * downloads, installs, Discord status and the tray stay alive, and the
+   * window is recreated when the last game exits.
+   */
+  globalFreeMemoryWhileGameRunning: z.boolean().catch(true),
+  /**
+   * Render the launcher without GPU/hardware acceleration (software
+   * compositing). Uses less RAM (~90 MB measured) but roughly 3x the idle CPU.
+   * Takes effect after a launcher restart.
+   */
+  globalDisableHardwareAcceleration: z.boolean().catch(false),
   /** Global show log setting */
   globalShowLog: z.boolean().catch(false),
   /** Global disable authlib injector */

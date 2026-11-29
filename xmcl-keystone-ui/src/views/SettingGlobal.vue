@@ -12,6 +12,12 @@
           <SettingItemCheckbox v-model="fastLaunch" :title="t('instanceSetting.fastLaunch')"
             :description="t('instanceSetting.fastLaunchHint')" />
           <SettingItemCheckbox v-model="hideLauncher" :title="t('instanceSetting.hideLauncher')" />
+          <SettingItemCheckbox v-model="freeMemoryWhileGameRunning"
+            :title="t('setting.freeMemoryWhileGameRunning')"
+            :description="t('setting.freeMemoryWhileGameRunningHint')" />
+          <SettingItemCheckbox v-model="disableHardwareAcceleration"
+            :title="t('setting.disableHardwareAcceleration')"
+            :description="t('setting.disableHardwareAccelerationHint')" />
           <SettingItemCheckbox v-model="showLog" :title="t('instanceSetting.showLog')"
             :description="t('instanceSetting.showLogHint')" />
         </div>
@@ -211,6 +217,8 @@ const {
   globalMcOptions,
   globalFastLaunch,
   globalHideLauncher,
+  globalFreeMemoryWhileGameRunning,
+  globalDisableHardwareAcceleration,
   globalShowLog,
   globalDisableAuthlibInjector,
   globalDisableElyByAuthlib,
@@ -251,6 +259,8 @@ const preExecuteCommand = ref(globalPreExecuteCommand.value)
 const mcOptions = ref(globalMcOptions.value.join(' '))
 const fastLaunch = ref(globalFastLaunch.value)
 const hideLauncher = ref(globalHideLauncher.value)
+const freeMemoryWhileGameRunning = ref(globalFreeMemoryWhileGameRunning.value)
+const disableHardwareAcceleration = ref(globalDisableHardwareAcceleration.value)
 const showLog = ref(globalShowLog.value)
 const disableAuthlibInjector = ref(globalDisableAuthlibInjector.value)
 const disableElyByAuthlib = ref(globalDisableElyByAuthlib.value)
@@ -289,6 +299,8 @@ onMounted(() => {
   mcOptions.value = globalMcOptions.value.join(' ')
   fastLaunch.value = globalFastLaunch.value
   hideLauncher.value = globalHideLauncher.value
+  freeMemoryWhileGameRunning.value = globalFreeMemoryWhileGameRunning.value
+  disableHardwareAcceleration.value = globalDisableHardwareAcceleration.value
   showLog.value = globalShowLog.value
   disableAuthlibInjector.value = globalDisableAuthlibInjector.value
   disableElyByAuthlib.value = globalDisableElyByAuthlib.value
@@ -313,6 +325,8 @@ function save() {
     globalMcOptions: mcOptions.value.split(' ').filter(s => !!s),
     globalFastLaunch: fastLaunch.value,
     globalHideLauncher: hideLauncher.value,
+    globalFreeMemoryWhileGameRunning: freeMemoryWhileGameRunning.value,
+    globalDisableHardwareAcceleration: disableHardwareAcceleration.value,
     globalShowLog: showLog.value,
     globalDisableAuthlibInjector: disableAuthlibInjector.value,
     globalDisableElyByAuthlib: disableElyByAuthlib.value,
