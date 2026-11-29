@@ -1870,7 +1870,7 @@ setting:
     none: None
     video: Video
   backgroundVideo: Background video
-  backgroundVideoDescription: 'Muted and looping. It pauses whenever the launcher is not visible (minimized, hidden, unfocused, or while a game runs). The file is copied into the launcher''s own data folder (150 MB max, mp4/webm).'
+  backgroundVideoDescription: 'Muted and looping. It uses a lot of RAM: 720p is recommended and the file should be as short as possible. The video is fully unloaded (not just paused) whenever the launcher is not visible - minimized, hidden, unfocused, or while a game runs - and reloads when you come back. The file is copied into the launcher''s own data folder (150 MB max, mp4/webm).'
   backgroundVideoFailed: The background video could not be loaded or played. Falling back to a flat color.
   backgroundVideoCleanupTitle: Delete the copied video?
   backgroundVideoCleanup: The video background was turned off. Do you want to delete the video file copied into the launcher's data folder?
@@ -2010,6 +2010,10 @@ setting:
   newsPosition: Move News Section
   officialWebsite: Official Website
   quickLaunchSettings: Quick Launch
+  freeMemoryWhileGameRunning: Free memory while the game is running
+  freeMemoryWhileGameRunningHint: When a game starts the launcher window closes completely and reopens when the game ends. Downloads, installs and Discord status keep running in the background.
+  disableHardwareAcceleration: Disable hardware acceleration
+  disableHardwareAccelerationHint: Uses less RAM (~90 MB measured) but roughly 3x the idle CPU. Restart the launcher for this to take effect.
   replaceNative: Replace Native Libraries
   replaceNativeDescription: Replace native libraries according to your computer's arch.
   replaceNatives:
