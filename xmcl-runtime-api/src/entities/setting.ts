@@ -20,6 +20,13 @@ export class Settings implements SettingSchema {
   globalPreExecuteCommand: string = ''
   globalFastLaunch = false
   globalHideLauncher = false
+  // Disco Launcher: close the window completely (not just hide) while a game
+  // runs. The app keeps running in the tray and recreates the window when the
+  // last game exits. See the measurement in the RAM audit report.
+  globalFreeMemoryWhileGameRunning = true
+  // Disco Launcher: software compositing (no GPU). ~90 MB less RAM, ~3x idle
+  // CPU; applies after a restart.
+  globalDisableHardwareAcceleration = false
   globalShowLog = false
   globalEnv: Record<string, string> = {}
   globalResolution: { width?: number; height?: number; fullscreen?: boolean; monitor?: string } = {}
@@ -123,6 +130,8 @@ export class Settings implements SettingSchema {
     this.globalFastLaunch = config.globalFastLaunch
     this.globalPrependCommand = config.globalPrependCommand
     this.globalHideLauncher = config.globalHideLauncher
+    this.globalFreeMemoryWhileGameRunning = config.globalFreeMemoryWhileGameRunning ?? true
+    this.globalDisableHardwareAcceleration = config.globalDisableHardwareAcceleration ?? false
     this.globalShowLog = config.globalShowLog
     this.globalDisableElyByAuthlib = config.globalDisableElyByAuthlib
     this.globalDisableAuthlibInjector = config.globalDisableAuthlibInjector
@@ -164,6 +173,14 @@ export class Settings implements SettingSchema {
 
   discordPresenceSet(presence: boolean) {
     this.discordPresence = presence
+  }
+
+  globalFreeMemoryWhileGameRunningSet(enabled: boolean) {
+    this.globalFreeMemoryWhileGameRunning = enabled
+  }
+
+  globalDisableHardwareAccelerationSet(enabled: boolean) {
+    this.globalDisableHardwareAcceleration = enabled
   }
 
   themeSet(theme: 'dark' | 'light' | 'system') {
@@ -288,6 +305,8 @@ export class Settings implements SettingSchema {
     globalMcOptions: string[]
     globalFastLaunch: boolean
     globalHideLauncher: boolean
+    globalFreeMemoryWhileGameRunning: boolean
+    globalDisableHardwareAcceleration: boolean
     globalShowLog: boolean
     globalDisableAuthlibInjector: boolean
     globalDisableElyByAuthlib: boolean
@@ -304,6 +323,8 @@ export class Settings implements SettingSchema {
     this.globalMcOptions = settings.globalMcOptions
     this.globalFastLaunch = settings.globalFastLaunch
     this.globalHideLauncher = settings.globalHideLauncher
+    this.globalFreeMemoryWhileGameRunning = settings.globalFreeMemoryWhileGameRunning ?? true
+    this.globalDisableHardwareAcceleration = settings.globalDisableHardwareAcceleration ?? false
     this.globalShowLog = settings.globalShowLog
     this.globalDisableAuthlibInjector = settings.globalDisableAuthlibInjector
     this.globalDisableElyByAuthlib = settings.globalDisableElyByAuthlib

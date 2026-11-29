@@ -89,6 +89,8 @@ export function useSettingsSearchItems() {
     globalMcOptions,
     globalFastLaunch,
     globalHideLauncher,
+    globalFreeMemoryWhileGameRunning,
+    globalDisableHardwareAcceleration,
     globalShowLog,
     globalDisableAuthlibInjector,
     globalDisableElyByAuthlib,
@@ -107,6 +109,8 @@ export function useSettingsSearchItems() {
   const patchGlobal = (patch: Partial<{
     globalFastLaunch: boolean
     globalHideLauncher: boolean
+    globalFreeMemoryWhileGameRunning: boolean
+    globalDisableHardwareAcceleration: boolean
     globalShowLog: boolean
     globalDisableAuthlibInjector: boolean
     globalDisableElyByAuthlib: boolean
@@ -120,6 +124,8 @@ export function useSettingsSearchItems() {
       globalMcOptions: [...globalMcOptions.value],
       globalFastLaunch: globalFastLaunch.value,
       globalHideLauncher: globalHideLauncher.value,
+      globalFreeMemoryWhileGameRunning: globalFreeMemoryWhileGameRunning.value,
+      globalDisableHardwareAcceleration: globalDisableHardwareAcceleration.value,
       globalShowLog: globalShowLog.value,
       globalDisableAuthlibInjector: globalDisableAuthlibInjector.value,
       globalDisableElyByAuthlib: globalDisableElyByAuthlib.value,
@@ -296,6 +302,40 @@ export function useSettingsSearchItems() {
       },
       set value(v: boolean) {
         patchGlobal({ globalHideLauncher: v })
+      },
+    })
+
+    list.push({
+      kind: 'switch',
+      id: 'globalInstance.freeMemoryWhileGameRunning',
+      title: t('setting.freeMemoryWhileGameRunning'),
+      description: t('setting.freeMemoryWhileGameRunningHint'),
+      icon: 'memory',
+      group: globalGroup,
+      keywords: 'free memory ram close window while game running performance',
+      chip,
+      get value() {
+        return globalFreeMemoryWhileGameRunning.value
+      },
+      set value(v: boolean) {
+        patchGlobal({ globalFreeMemoryWhileGameRunning: v })
+      },
+    })
+
+    list.push({
+      kind: 'switch',
+      id: 'globalInstance.disableHardwareAcceleration',
+      title: t('setting.disableHardwareAcceleration'),
+      description: t('setting.disableHardwareAccelerationHint'),
+      icon: 'speed',
+      group: globalGroup,
+      keywords: 'hardware acceleration gpu software rendering ram cpu restart',
+      chip,
+      get value() {
+        return globalDisableHardwareAcceleration.value
+      },
+      set value(v: boolean) {
+        patchGlobal({ globalDisableHardwareAcceleration: v })
       },
     })
 

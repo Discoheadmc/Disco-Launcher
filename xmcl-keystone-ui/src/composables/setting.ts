@@ -73,6 +73,8 @@ export function useGlobalSettings({ state } = injection(kSettingsState)) {
   const globalMcOptions = computed(() => state.value?.globalMcOptions ?? [])
   const globalFastLaunch = computed(() => state.value?.globalFastLaunch ?? false)
   const globalHideLauncher = computed(() => state.value?.globalHideLauncher ?? false)
+  const globalFreeMemoryWhileGameRunning = computed(() => state.value?.globalFreeMemoryWhileGameRunning ?? true)
+  const globalDisableHardwareAcceleration = computed(() => state.value?.globalDisableHardwareAcceleration ?? false)
   const globalShowLog = computed(() => state.value?.globalShowLog ?? false)
   const globalDisableAuthlibInjector = computed(() => state.value?.globalDisableAuthlibInjector ?? true)
   const globalDisableElyByAuthlib = computed(() => state.value?.globalDisableElyByAuthlib ?? false)
@@ -89,6 +91,8 @@ export function useGlobalSettings({ state } = injection(kSettingsState)) {
     globalMcOptions: string[]
     globalFastLaunch: boolean
     globalHideLauncher: boolean
+    globalFreeMemoryWhileGameRunning: boolean
+    globalDisableHardwareAcceleration: boolean
     globalShowLog: boolean
     globalDisableAuthlibInjector: boolean
     globalDisableElyByAuthlib: boolean
@@ -109,6 +113,8 @@ export function useGlobalSettings({ state } = injection(kSettingsState)) {
     globalMcOptions,
     globalFastLaunch,
     globalHideLauncher,
+    globalFreeMemoryWhileGameRunning,
+    globalDisableHardwareAcceleration,
     globalShowLog,
     globalDisableAuthlibInjector,
     globalDisableElyByAuthlib,
