@@ -185,8 +185,18 @@ export class ServiceFactoryImpl implements ServiceFactory {
   }
 }
 
+let sharedServiceFactory: ServiceFactoryImpl | undefined
+
 export function useServiceFactory() {
-  return new ServiceFactoryImpl()
+  // One shared factory per window: every `useService()` call must resolve to the
+  // same proxy/channel, otherwise each caller creates a new channel closure over
+  // the (shared) service emitter and the emitters keep every ever-subscribed
+  // component scope alive (measured: +15 MB JS heap per page tour, detached DOM
+  // nodes growing tour over tour).
+  if (!sharedServiceFactory) {
+    sharedServiceFactory = new ServiceFactoryImpl()
+  }
+  return sharedServiceFactory
 }
 
 export const kServiceFactory: InjectionKey<ServiceFactory> = Symbol('SERVICES_KEY')

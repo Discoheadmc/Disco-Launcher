@@ -1,6 +1,6 @@
 import { ThemeServiceKey } from '@xmcl/runtime-api'
 import { useStyleTag } from '@vueuse/core'
-import { InjectionKey, Ref, computed, onMounted, ref } from 'vue'
+import { InjectionKey, Ref, computed, onScopeDispose, ref } from 'vue'
 import { useService } from './service'
 import type { UIThemeDataV1 } from './theme'
 
@@ -45,10 +45,15 @@ export function useCustomCss(deps: CustomCssDeps) {
 
   refresh()
 
-  onMounted(() => {
-    service.on('custom-css-changed', (content: string) => {
-      css.value = content
-    })
+  // Named listener + scope-dispose cleanup: the ThemeService emitter is a
+  // long-lived singleton, so an anonymous never-removed listener would keep
+  // this composable's scope (and its component tree) alive for the session.
+  const onCustomCssChanged = (content: string) => {
+    css.value = content
+  }
+  service.on('custom-css-changed', onCustomCssChanged)
+  onScopeDispose(() => {
+    service.removeListener('custom-css-changed', onCustomCssChanged)
   })
 
   // The instance theme overrides the global theme when present and not suppressed.

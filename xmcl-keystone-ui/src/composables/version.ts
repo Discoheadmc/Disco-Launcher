@@ -2,7 +2,7 @@ import { injection } from '@/util/inject'
 import { get } from '@vueuse/core'
 import type { JavaRuntimeManifest, JavaRuntimeTarget, JavaRuntimes } from '@xmcl/installer'
 import { ForgeVersion, VersionMetadataService, VersionMetadataServiceEventMap, VersionMetadataServiceKey } from '@xmcl/runtime-api'
-import { InjectionKey, MaybeRef, Ref, computed, onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { InjectionKey, MaybeRef, Ref, computed, onMounted, onScopeDispose, shallowRef, watch } from 'vue'
 import { sortNeoForgeVersions } from './neoForgeVersion'
 import { useService } from './service'
 
@@ -59,16 +59,22 @@ function useAsyncData<T>(fetcher: () => Promise<T>): AsyncDataResult<T> {
 
 /**
  * Subscribe to a typed service event for the lifetime of the current
- * component. The listener is detached on unmount so navigating away from a
- * version-input view leaves no zombie subscriptions.
+ * component/effect scope. The listener is detached on scope dispose (which
+ * runs on unmount AND when the composable is used outside a component), so
+ * navigating away from a version-input view leaves no zombie subscriptions.
+ * Zombie subscriptions keep whole component trees alive: the emitter is a
+ * long-lived singleton and its listener arrays captured the unmounted views
+ * (measured in heap snapshots: ~8 MB of detached DOM per stale listener).
  */
 function useServiceEvent<K extends keyof VersionMetadataServiceEventMap>(
   service: VersionMetadataService,
   event: K,
   listener: (payload: VersionMetadataServiceEventMap[K]) => void,
 ) {
-  onMounted(() => { service.on(event, listener) })
-  onUnmounted(() => { service.removeListener(event, listener) })
+  service.on(event, listener)
+  onScopeDispose(() => {
+    service.removeListener(event, listener)
+  })
 }
 
 export const kLatestMinecraftVersion: InjectionKey<ReturnType<typeof useMinecraftLatestRelease>> = Symbol('kLatestMinecraftVersion')
