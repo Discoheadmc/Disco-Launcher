@@ -125,6 +125,11 @@ function syncVideoPlayback() {
     if (video.getAttribute('src')) {
       videoBlocked.value = true
       video.pause()
+      // Electron does not reliably deliver focus/visibilitychange to the
+      // renderer after mainWin.show(), so poll for the window's return with
+      // requestAnimationFrame: rAF only runs while the page is actually
+      // visible, so a hidden window costs nothing.
+      scheduleResumePoll()
     }
   } else {
     videoBlocked.value = false
@@ -132,6 +137,22 @@ function syncVideoPlayback() {
       video.play().catch(() => undefined)
     }
   }
+}
+
+let resumeRaf = 0
+function scheduleResumePoll() {
+  if (resumeRaf) { return }
+  const tick = () => {
+    resumeRaf = 0
+    if (document.visibilityState !== 'hidden' && gameProcesses.value.length === 0) {
+      // The window is back on screen; the app itself showed it, so treat that
+      // as the focus signal the renderer never received.
+      windowFocused.value = true
+    }
+    syncVideoPlayback()
+    if (videoBlocked.value) { scheduleResumePoll() }
+  }
+  resumeRaf = requestAnimationFrame(tick)
 }
 
 watch(computed(() => gameProcesses.value.length), syncVideoPlayback)
@@ -150,6 +171,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('focus', onFocus)
   window.removeEventListener('blur', onBlur)
   document.removeEventListener('visibilitychange', onVisibilityChange)
+  if (resumeRaf) { cancelAnimationFrame(resumeRaf); resumeRaf = 0 }
 })
 
 watch(videoRef, (v) => {
