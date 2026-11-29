@@ -116,12 +116,21 @@ function syncVideoPlayback() {
   const blocked = gameProcesses.value.length > 0
     || document.visibilityState === 'hidden'
     || !windowFocused.value
-  videoBlocked.value = blocked
   if (!video) return
+  // Only unload a video that is actually loaded. Stripping the src of a video
+  // that has not loaded yet would leave it permanently blank until some other
+  // event fires (e.g. a launcher that starts while another app has focus
+  // would never show its background video).
   if (blocked) {
-    video.pause()
-  } else if (video.paused) {
-    video.play().catch(() => undefined)
+    if (video.getAttribute('src')) {
+      videoBlocked.value = true
+      video.pause()
+    }
+  } else {
+    videoBlocked.value = false
+    if (video.paused) {
+      video.play().catch(() => undefined)
+    }
   }
 }
 
