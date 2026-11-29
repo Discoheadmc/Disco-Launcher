@@ -98,7 +98,21 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
       {
         label: t('quit'),
         type: 'normal',
-        click() {
+        click: async () => {
+          // Quitting must not kill a running game; warn when one is still active.
+          if (this.parking) {
+            const { response } = await dialog.showMessageBox({
+              type: 'warning',
+              buttons: [t('quitWithGameRunningQuit'), t('quitWithGameRunningCancel')],
+              defaultId: 1,
+              cancelId: 1,
+              title: t('quitWithGameRunningTitle'),
+              message: t('quitWithGameRunningTitle'),
+              detail: t('quitWithGameRunningMessage'),
+              noLink: true,
+            })
+            if (response !== 0) { return }
+          }
           app.quit()
         },
       },
@@ -148,14 +162,17 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
     if (this.app.platform.os === 'windows') {
       tray.on('double-click', () => {
         const window = this.mainWin
-        if (window) {
-          if (window.isVisible()) {
-            window.focus()
-          } else {
-            window.show()
-            if (this.maximized) {
-              window.maximize()
-            }
+        if (!window || window.isDestroyed()) {
+          // The window was released for memory while a game runs: recreate it.
+          if (this.activatedManifest) {
+            this.activate(this.activatedManifest).catch((error) => this.logger.warn(error))
+          }
+        } else if (window.isVisible()) {
+          window.focus()
+        } else {
+          window.show()
+          if (this.maximized) {
+            window.maximize()
           }
         }
       })

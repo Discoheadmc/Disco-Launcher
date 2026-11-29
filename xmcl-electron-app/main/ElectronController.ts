@@ -136,13 +136,18 @@ export class ElectronController implements LauncherAppController {
 
     this.app.on('second-instance', () => {
       if (this.parking) {
-        if (this.mainWin) {
+        if (this.mainWin && !this.mainWin.isDestroyed()) {
           if (this.mainWin.isMinimized()) {
             this.mainWin.restore()
           } else if (!this.mainWin.isVisible()) {
             this.mainWin.show()
           }
           this.mainWin.focus()
+        } else if (this.activatedManifest) {
+          // The window was released for memory while a game runs
+          // (Settings > General > Free memory while the game is running):
+          // recreate it through the normal activation flow.
+          this.activate(this.activatedManifest).catch((error) => this.logger.warn(error))
         }
       }
     })
