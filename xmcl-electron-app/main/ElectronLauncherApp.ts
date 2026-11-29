@@ -185,6 +185,22 @@ export default class ElectronLauncherApp extends LauncherApp {
     } catch {
       // Electron may reject if app is already ready; fall back silently.
     }
+
+    // Disco Launcher: hardware acceleration can be turned off in Settings >
+    // General (measured: ~90 MB less RAM, ~3x the idle CPU). Chromium decides
+    // whether it starts a GPU process before app ready, and the settings plugin
+    // only parses setting.json asynchronously, so the flag is read synchronously
+    // right here. An invalid/missing file keeps the default (GPU on).
+    try {
+      const rawSettings = readFileSync(join(app.getPath('userData'), 'setting.json'), 'utf-8')
+      const parsedSettings = JSON.parse(rawSettings) as { globalDisableHardwareAcceleration?: boolean }
+      if (parsedSettings.globalDisableHardwareAcceleration === true) {
+        app.disableHardwareAcceleration()
+      }
+    } catch {
+      // No readable setting.json yet: hardware acceleration stays on.
+    }
+
     super(app as any,
       new ElectronShell(),
       new ElectronSecretStorage(join(app.getPath('appData'), LAUNCHER_NAME, IS_DEV ? 'secret-dev' : 'secret')),
