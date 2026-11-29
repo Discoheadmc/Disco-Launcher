@@ -1446,7 +1446,7 @@ setting:
     none: Yok
     video: Video
   backgroundVideo: Arka plan videosu
-  backgroundVideoDescription: 'Sessiz ve döngüde oynar. Launcher görünür olmadığında (küçültülünce, gizlenince, odağı kaybedince veya oyun çalışırken) duraklar. Dosya uygulamanın kendi veri klasörüne kopyalanır (en fazla 150 MB, mp4/webm).'
+  backgroundVideoDescription: 'Sessiz ve döngüde oynar. Çok fazla RAM kullanır: 720p önerilir ve dosya olabildiğince kısa olmalıdır. Launcher görünür olmadığında (küçültülünce, gizlenince, odağı kaybedince veya oyun çalışırken) video yalnızca duraklatılmaz, tamamen boşaltılır; geri geldiğinizde yeniden yüklenir. Dosya uygulamanın kendi veri klasörüne kopyalanır (en fazla 150 MB, mp4/webm).'
   backgroundVideoFailed: Arka plan videosu yüklenemedi veya oynatılamadı. Düz renge dönüldü.
   backgroundVideoCleanupTitle: Kopyalanan video silinsin mi?
   backgroundVideoCleanup: Video arka planı kapatıldı. Uygulamanın veri klasörüne kopyalanan video dosyasını silmek ister misiniz?
@@ -1558,6 +1558,10 @@ setting:
   newsPosition: Haber Bölümünü Taşı
   officialWebsite: Resmi Web Sitesi
   quickLaunchSettings: Hızlı Başlatma
+  freeMemoryWhileGameRunning: Oyun çalışırken belleği boşalt
+  freeMemoryWhileGameRunningHint: Oyun açılınca başlatıcı penceresi tamamen kapatılır, oyun kapanınca geri açılır. Arka planda indirmeler ve Discord durumu çalışmaya devam eder.
+  disableHardwareAcceleration: Donanım hızlandırmayı devre dışı bırak
+  disableHardwareAccelerationHint: Daha az RAM kullanır (~90 MB ölçüldü) ama beklemeye göre yaklaşık 3 kat CPU. Etkili olması için başlatıcıyı yeniden başlatın.
   replaceNative: Yerel Kütüphaneleri Değiştir
   replaceNativeDescription: Yerel kütüphaneleri bilgisayarınızın mimarisine göre değiştirin.
   replaceNatives:

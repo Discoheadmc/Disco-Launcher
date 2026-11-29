@@ -9,7 +9,7 @@
         :key="`custom-video-${customBackgroundVideo}`"
         class="absolute z-0 h-full w-full object-cover"
         :style="{ filter: `blur(${blur}px)`, 'object-fit': backgroundImageFit }"
-        :src="customBackgroundVideo"
+        :src="videoBlocked ? '' : customBackgroundVideo"
         autoplay
         loop
         playsinline
@@ -40,7 +40,7 @@
         :key="`video-${backgroundImage.url}`"
         class="absolute z-0 h-full w-full object-cover"
         :style="{ filter: `blur(${blur}px)`, 'object-fit': backgroundImageFit }"
-        :src="backgroundImage.url"
+        :src="videoBlocked ? '' : backgroundImage.url"
         autoplay
         loop
         playsinline
@@ -95,9 +95,13 @@ watch(volume, (newVolume) => {
 
 const { gameProcesses } = injection(kInstanceLaunch)
 
-// Disco: the background video stops whenever it is not actually visible —
-// while a game runs, while the window is minimized/hidden, and while the
-// window lost focus. It resumes when it becomes visible again.
+// Disco: the background video is fully UNLOADED (not merely paused) whenever
+// it is not actually visible — while a game runs, while the window is
+// minimized/hidden, and while the window lost focus. A paused <video> keeps
+// its decoded frames, network buffer and GPU texture resident (tens of MB for
+// a large file); removing the src releases them. The bound src is restored
+// when the video becomes visible again, which reloads it from the local cache
+// and resumes playback.
 function onVideoError() {
   backgroundVideoError.value = 'play'
 }
@@ -105,15 +109,18 @@ function onVideoPlaying() {
   backgroundVideoError.value = ''
 }
 
+const videoBlocked = ref(false)
+
 function syncVideoPlayback() {
   const video = videoRef.value
-  if (!video) return
   const blocked = gameProcesses.value.length > 0
     || document.visibilityState === 'hidden'
     || !windowFocused.value
+  videoBlocked.value = blocked
+  if (!video) return
   if (blocked) {
     video.pause()
-  } else {
+  } else if (video.paused) {
     video.play().catch(() => undefined)
   }
 }
