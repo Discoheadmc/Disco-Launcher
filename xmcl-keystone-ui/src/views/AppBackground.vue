@@ -111,10 +111,18 @@ function onVideoPlaying() {
 
 const videoBlocked = ref(false)
 
+// Disco: the visibility state of this window is driven by events, not by
+// reading `document.visibilityState` on demand. In this app the renderer's
+// page visibility does not reliably flip back to "visible" after the main
+// process re-shows the window, which would keep the video permanently
+// unloaded. A window that holds focus is never minimized or occluded, so a
+// focus event is treated as proof of visibility.
+const documentHidden = ref(document.visibilityState === 'hidden')
+
 function syncVideoPlayback() {
   const video = videoRef.value
   const blocked = gameProcesses.value.length > 0
-    || document.visibilityState === 'hidden'
+    || documentHidden.value
     || !windowFocused.value
   if (!video) return
   // Only unload a video that is actually loaded. Stripping the src of a video
@@ -125,10 +133,8 @@ function syncVideoPlayback() {
     if (video.getAttribute('src')) {
       videoBlocked.value = true
       video.pause()
-      // Electron does not reliably deliver focus/visibilitychange to the
-      // renderer after mainWin.show(), so poll for the window's return with
-      // requestAnimationFrame: rAF only runs while the page is actually
-      // visible, so a hidden window costs nothing.
+      // Poll for the window's return with requestAnimationFrame: rAF only runs
+      // while the page is actually visible, so a hidden window costs nothing.
       scheduleResumePoll()
     }
   } else {
@@ -144,9 +150,10 @@ function scheduleResumePoll() {
   if (resumeRaf) { return }
   const tick = () => {
     resumeRaf = 0
-    if (document.visibilityState !== 'hidden' && gameProcesses.value.length === 0) {
-      // The window is back on screen; the app itself showed it, so treat that
-      // as the focus signal the renderer never received.
+    // rAF only runs while the page is really visible: that itself is proof the
+    // window is back. Trust it even when visibilityState did not update.
+    if (documentHidden.value && document.visibilityState !== 'hidden' && gameProcesses.value.length === 0) {
+      documentHidden.value = false
       windowFocused.value = true
     }
     syncVideoPlayback()
@@ -158,9 +165,18 @@ function scheduleResumePoll() {
 watch(computed(() => gameProcesses.value.length), syncVideoPlayback)
 
 const windowFocused = ref(true)
-function onFocus() { windowFocused.value = true; syncVideoPlayback() }
+function onFocus() {
+  // A focused window is neither minimized nor occluded: clear the stale
+  // "hidden" flag the renderer may still carry after mainWin.show().
+  windowFocused.value = true
+  documentHidden.value = false
+  syncVideoPlayback()
+}
 function onBlur() { windowFocused.value = false; syncVideoPlayback() }
-function onVisibilityChange() { syncVideoPlayback() }
+function onVisibilityChange() {
+  documentHidden.value = document.visibilityState === 'hidden'
+  syncVideoPlayback()
+}
 
 onMounted(() => {
   window.addEventListener('focus', onFocus)
