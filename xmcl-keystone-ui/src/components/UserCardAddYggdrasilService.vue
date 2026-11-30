@@ -62,15 +62,26 @@
               class="hover:scale-110 transition-transform"
               @click="save(a)"
             />
-            <v-btn
-              v-else
-              icon="delete"
-              variant="tonal"
-              density="comfortable"
-              color="error"
-              class="hover:scale-110 transition-transform"
-              @click="remove(a)"
-            />
+            <template v-else>
+              <v-btn
+                variant="tonal"
+                density="comfortable"
+                color="primary"
+                class="hover:scale-105 transition-transform"
+                data-testid="yggdrasil-signin"
+                @click="signIn(a)"
+              >
+                {{ t('login.login') }}
+              </v-btn>
+              <v-btn
+                icon="delete"
+                variant="tonal"
+                density="comfortable"
+                color="error"
+                class="hover:scale-110 transition-transform"
+                @click="remove(a)"
+              />
+            </template>
           </div>
         </div>
 
@@ -232,13 +243,14 @@
 </template>
 <script setup lang="ts">
 import { useService } from '@/composables'
+import { useAccountSystemHistory } from '@/composables/login'
 import { kSupportedAuthorityMetadata } from '@/composables/yggrasil'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
 import { UserServiceKey } from '@xmcl/runtime-api'
 import { Ref, ref, watch } from 'vue'
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'back'): void
 }>()
 
@@ -335,6 +347,16 @@ const remove = async (api: AuthorityItem) => {
   const url = normalizeInputToUrl(api.url) || api.url
   await removeYggdrasilService(url)
   mutate()
+}
+
+// Pick this server for the next sign-in: it becomes the active authority in
+// the shared login form (both are backed by the same localStorage ref), then
+// go back to the form so the user can enter their credentials.
+const { authority: loginAuthority } = useAccountSystemHistory()
+const signIn = (api: AuthorityItem) => {
+  const url = normalizeInputToUrl(api.url) || api.url
+  if (url) { loginAuthority.value = url }
+  emit('back')
 }
 
 const resolvePreview = (v: string) => normalizeInputToUrl(v) || ''

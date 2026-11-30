@@ -69,7 +69,7 @@
     <AppUnauthenticatedWarningDialog />
     <AppImageDialog />
     <AppSharedTooltip />
-    <UserProfileDialog :value="userProfileDialogShown" @input="userProfileDialogShown = $event" />
+    <UserProfileDialog :value="userProfileDialogShown" @input="onUserProfileDialogInput" />
     <component :is="lazyDialogComponent" v-if="lazyDialogComponent" />
     <AppSideBarGroupSettingDialog :default-color="defaultColor" />
     <AppGamepadPrompt />
@@ -79,7 +79,7 @@
     <div class="app-layout relative flex min-h-0 flex-1 overflow-hidden">
       <Setup @ready="onReady" />
     </div>
-    <UserProfileDialog :value="userProfileDialogShown" @input="userProfileDialogShown = $event" />
+    <UserProfileDialog :value="userProfileDialogShown" @input="onUserProfileDialogInput" />
     <component :is="lazyDialogComponent" v-if="lazyDialogComponent" />
     <AppGamepadPrompt />
   </v-app>
@@ -171,6 +171,11 @@ provide(kUpdateSettings, useUpdateSettings())
 // User profile dialog — moved from AppSystemBarUserMenu to App root
 const userMenu = useUserMenuControl()
 const userProfileDialogShown = userMenu.shown
+// Diyalog kapandiginda paylasilan modul refini guncelle: eskiden @input yerel
+// degiskene yazildigi icin diyalog bir kez kapaninca bir daha acilmiyordu.
+function onUserProfileDialogInput(value: boolean) {
+  userMenu.shown.value = value
+}
 const route = useRoute()
 const hasAttachedWorkspacePanel = computed(
   () => route.meta.workspaceSidePanel === true && sidebarPosition.value === 'left',

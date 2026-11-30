@@ -650,6 +650,8 @@ logView:
   searchPlaceholder: Günlükleri ara...
 login:
   dropHint: Manuel giriş yapmak için yetkilendirme kodlu bağlantıyı buraya bırakın
+  method: Giris yontemi
+  signInMicrosoft: Microsoft ile giris yap
   createAccount: Hesap Oluştur
   forgetPassword: Şifremi Unuttum?
   login: Giriş Yap
@@ -1723,6 +1725,8 @@ shaderPack:
   search: Shader paketleri ara...
   noLocalPacksFound: Aramanızla eşleşen yerel gölgelendirici paketi bulunamadı.
   noPacksInstalled: Hiç gölgelendirici paketiniz yüklü değil.
+  showPassword: Sifreyi goster
+  hidePassword: Sifreyi gizle
 shared:
   pressKeyCombination: Tuş kombinasyonuna basın...
   add: Ekle
@@ -2022,8 +2026,24 @@ userService:
   title: Üçüncü Taraf Kullanıcı Servisleri
   version: Sürüm
 userServices:
+  yggdrasil:
+    account: Kullanici adi veya e-posta
+    password: Sifre
+  elyby:
+    createAccount: Ely.by hesabi olustur
+    description: Ely.by skin ve kimlik dogrulama servisi
+    forgetPassword: Ely.by sifrenizi sifirlayin
+    hint: >-
+      Ely.by kullanici adiniz veya e-postanizla giris yapin. Iki asamali
+      dogrulamasi acik hesaplarda kodu sifrenizin sonuna "sifre:kod"
+      biciminde ekleyin.
+    name: Ely.by
+    twoFactorRequired: >-
+      Bu hesapta iki asamali dogrulama acik. Kodu sifrenizin sonuna
+      "sifre:kod" olarak ekleyip tekrar deneyin.
   microsoft:
     account: Microsoft Hesabı
+    description: Minecraft Java Edition sahibi Microsoft hesabınızla giriş yapın.
     deviceCode: Cihaz Kodu
     deviceCodeHint: Giriş'e tıkladıktan sonra cihaz kodu oluşturulacaktır
     name: Microsoft
@@ -2035,6 +2055,7 @@ userServices:
     password: Şifre
   offline:
     account: Kullanıcı Adı
+    description: Hesap yok, yalnızca tek oyunculu
     hint: Çevrimdışı hesaplar tek oyunda, LAN'da ve online-mode=false sunucularında çalışır; resmî sunuculara ve Realms'e bağlanmaz.
     name: Çevrimdışı
     password: Şifre Yok

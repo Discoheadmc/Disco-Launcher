@@ -146,28 +146,50 @@ export class YggdrasilAccountSystem implements UserAccountSystem {
 
       return userProfile
     } catch (e: any) {
-      if (e.message && e.message.startsWith('getaddrinfo ENOTFOUND')) {
-        throw new UserException({ type: 'loginInternetNotConnected' }, e.message || e.errorMessage, { cause: e })
+      // The auth server's own `errorMessage` is what the user should read;
+      // `e.message` of a YggdrasilError is the raw `statusCode:body` text.
+      const serverMessage = e?.errorMessage ?? e?.message ?? ''
+      // undici's fetch reports connection failures as `TypeError: fetch failed`
+      // and keeps the real system error (ECONNREFUSED, ENOTFOUND, ...) in the
+      // `cause` chain, so unwrap it before classifying.
+      let rootCause: any = e
+      while (rootCause && rootCause.cause && isSystemError(rootCause.cause)) {
+        rootCause = rootCause.cause
+      }
+      const code = rootCause?.code
+      if ((e.message && e.message.startsWith('getaddrinfo ENOTFOUND')) || code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EAI_AGAIN') {
+        throw new UserException({ type: 'loginInternetNotConnected' }, serverMessage, { cause: e })
+      } else if (code === 'ETIMEDOUT') {
+        throw new UserException({ type: 'loginTimeout' }, serverMessage, { cause: e })
+      } else if (code === 'ECONNRESET') {
+        throw new UserException({ type: 'loginReset' }, serverMessage, { cause: e })
+      } else if (e instanceof YggdrasilError && (e.statusCode === 429 || e.statusCode >= 500)) {
+        // A rate-limited (429) or broken (5xx) auth server is never a wrong
+        // password, whatever error name it uses. Report the server's own
+        // message instead of the generic "invalid credentials" text so the
+        // user knows what actually happened. This must be checked before the
+        // error-name branches below: some servers answer a 500 with
+        // "IllegalArgumentException" and a 429 with "ForbiddenOperationException".
+        throw new UserException({ type: 'loginGeneral' }, serverMessage || e.message, { cause: e })
+      } else if (e.error === 'ForbiddenOperationException' &&
+        e.errorMessage === 'Account protected with two factor auth.') {
+        // Ely.by: the TOTP token must be appended to the password
+        // ("password:token"), which the login form asks the user for.
+        throw new UserException({ type: 'loginTwoFactorRequired' }, serverMessage, { cause: e })
       } else if (e.error === 'ForbiddenOperationException' &&
         e.errorMessage === 'Invalid credentials. Invalid username or password.') {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage, { cause: e })
       } else if (e.error === 'ForbiddenOperationException' &&
         e.errorMessage === 'Invalid credential information.') {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage, { cause: e })
       } else if (e.error === 'ForbiddenOperationException') {
-        throw new UserException({ type: 'loginGeneral' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginGeneral' }, serverMessage, { cause: e })
       } else if (e.error === 'IllegalArgumentException') {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
-      } else if (isSystemError(e)) {
-        if (e.code === 'ETIMEDOUT') {
-          throw new UserException({ type: 'loginTimeout' }, e.message, { cause: e })
-        } else if (e.code === 'ECONNRESET') {
-          throw new UserException({ type: 'loginReset' }, e.message, { cause: e })
-        }
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage, { cause: e })
       } else if (e instanceof YggdrasilError) {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage || e.message, { cause: e })
       }
-      throw new UserException({ type: 'loginGeneral' }, e.message || e.errorMessage, { cause: e })
+      throw new UserException({ type: 'loginGeneral' }, serverMessage || e.message, { cause: e })
     }
   }
 

@@ -12,16 +12,32 @@ import { kUserContext } from './user'
 import { kSettingsState } from './setting'
 import { useLocalStorage } from '@vueuse/core'
 
+// Disco: the authority ref must be created OUTSIDE any component scope.
+// vueuse's useStorage registers its write watcher in the effect scope that is
+// active during creation, so a ref first created inside a component (e.g. the
+// login form in the "Add account" dialog) stopped persisting as soon as that
+// component unmounted: picking a third-party service in the services page and
+// returning to the form wrote a value that never reached localStorage, and the
+// form silently fell back to the last persisted authority. Creating it at
+// module level gives the watcher no owner scope, so it lives for the whole
+// window lifetime. flush: 'sync' writes immediately.
+const sharedAuthority: Ref<string> = useLocalStorage(
+  'loginLastAuthAuthority',
+  AUTHORITY_MICROSOFT as string,
+  { writeDefaults: false, flush: 'sync' },
+)
+
+const sharedAuthorityHistory: Ref<{ name: string; authority: string }[]> = useLocalStorage(
+  'loginAuthorityHistory',
+  () => [] as { name: string; authority: string }[],
+)
+
 export function useAccountSystemHistory() {
-  const authority = useLocalStorage(
-    'loginLastAuthAuthority',
-    AUTHORITY_MICROSOFT as string,
-    { writeDefaults: false },
-  )
-  const allHistoryRaw = useLocalStorage(
-    'loginAuthorityHistory',
-    () => [] as { name: string; authority: string }[],
-  )
+  const authority = sharedAuthority
+  // Same reasoning as above: keep the username history ref out of any
+  // component scope so typing a name and hitting Enter still persists it
+  // after the login form unmounts.
+  const allHistoryRaw = sharedAuthorityHistory
   const history = computed({
     get: () =>
       allHistoryRaw.value.filter((v) => v.authority === authority.value).map((v) => v.name),

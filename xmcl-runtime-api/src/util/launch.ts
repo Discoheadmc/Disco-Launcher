@@ -11,6 +11,24 @@ function tryParseUrl(url: string) {
   }
 }
 
+/**
+ * Ely.by documents its authlib-injector repository under the bare alias
+ * "ely.by" (https://ely.by answers with the ALI header that points to
+ * https://account.ely.by/api/authlib-injector). The game's javaagent argument
+ * must therefore be that alias, not the full authority URL.
+ */
+export function getAuthlibInjectorServer(authority: string): string {
+  try {
+    const host = new URL(authority).host.toLowerCase()
+    if (host === 'authserver.ely.by') {
+      return 'ely.by'
+    }
+  } catch {
+    // Not an URL: use it as-is (offline accounts are rewritten by the launcher).
+  }
+  return authority
+}
+
 export interface GenerateLaunchOptions {
   token: string
   operationId: string
@@ -97,7 +115,7 @@ export async function generateLaunchOptionsWithGlobal(
     try {
       yggdrasilAgent = {
         jar: await track(token, getOrInstallAuthlibInjector, 'preparing-authlib', operationId),
-        server: userProfile.authority,
+        server: getAuthlibInjectorServer(userProfile.authority),
       }
     } catch {
       // TODO: notify user

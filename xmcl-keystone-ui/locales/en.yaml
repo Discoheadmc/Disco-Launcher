@@ -814,6 +814,8 @@ logView:
   searchPlaceholder: Search logs...
 login:
   dropHint: Drop the link with authcode here to manually login
+  method: Sign-in method
+  signInMicrosoft: Sign in with Microsoft
   createAccount: Create Account
   forgetPassword: Forget Password?
   login: Login
@@ -2186,6 +2188,8 @@ shaderPack:
   selectSearchHint: Search and select Shader Pack
   showDirectory: Show shader pack directory
   showFile: Show this shader pack in folder
+  showPassword: Show password
+  hidePassword: Hide password
 shared:
   pressKeyCombination: Press key combination...
   add: Add
@@ -2518,8 +2522,24 @@ userService:
   title: Third-party User Services
   version: Version
 userServices:
+  yggdrasil:
+    account: Username or E-mail
+    password: Password
+  elyby:
+    createAccount: Create an Ely.by account
+    description: Ely.by skin and auth service
+    forgetPassword: Reset your Ely.by password
+    hint: >-
+      Sign in with your Ely.by username or email. Accounts with two-factor
+      authentication need the code appended to the password as
+      "password:code".
+    name: Ely.by
+    twoFactorRequired: >-
+      This account has two-factor authentication. Enter the current code after
+      your password as "password:code" and try again.
   microsoft:
     account: Microsoft Account
+    description: Sign in with the Microsoft account that owns Minecraft Java Edition.
     deviceCode: Device Code
     deviceCodeHint: Device code will be generated after you click login
     name: Microsoft
@@ -2531,6 +2551,7 @@ userServices:
     password: Password
   offline:
     account: Username
+    description: No account, singleplayer only
     hint: Offline accounts work in singleplayer, LAN and offline-mode (online-mode=false) servers; they cannot join official servers or Realms.
     name: Offline
     password: No Password

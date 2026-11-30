@@ -36,6 +36,11 @@ import { pluginOfficialUserApi } from '@xmcl/runtime/user/pluginOfficialUserApi'
 import { pluginOffineUser } from '@xmcl/runtime/user/pluginOfflineUser'
 import { pluginLocalYggdrasilHandler } from '@xmcl/runtime/user/pluginLocalYggdrasilHandler'
 import { pluginUserTokenStorage } from '@xmcl/runtime/user/pluginUserTokenStorage'
+// Disco Launcher: third-party auth servers (Ely.by etc.) were removed with the
+// agent features, but Ely.by sign-in is a supported feature again, so the
+// Yggdrasil account system + registry are mounted. It only registers account
+// systems and the authlib-injector metadata; no P2P/telemetry code runs.
+import { pluginYggdrasilApi } from '@xmcl/runtime/user/pluginYggdrasilApi'
 
 import { LauncherAppPlugin } from '~/app'
 import { definedServices } from './definedServices'
@@ -91,6 +96,7 @@ export const definedPlugins: LauncherAppPlugin[] = [
   pluginUserTokenStorage,
   pluginOfficialUserApi,
   pluginOffineUser,
+  pluginYggdrasilApi,
   pluginLocalYggdrasilHandler,
   pluginUndiciLogger,
 
