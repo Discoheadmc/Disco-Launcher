@@ -105,7 +105,9 @@ export function deserialize(data: ThemeData): UIThemeDataV1 {
     backgroundMusicPlayOrder: 'sequential',
     backgroundImageFit: 'cover',
     backgroundType: BackgroundType.NONE,
-    backgroundVolume: 1,
+    // Disco: the video background starts muted; the sound level is a user
+    // choice from appearance settings (0-100).
+    backgroundVolume: 0,
     blur: {},
     customCssEnabled: false,
   }

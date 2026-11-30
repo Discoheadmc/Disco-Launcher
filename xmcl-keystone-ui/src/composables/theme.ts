@@ -137,7 +137,9 @@ export function getDefaultTheme(): UIThemeDataV1 {
       lightCardColor: '#e0e0e080',
       launchButtonColor: '' },
     backgroundColorOverlay: true,
-    backgroundVolume: 1,
+    // Disco: the video background starts muted; the sound level is a user
+    // choice from appearance settings (0-100).
+    backgroundVolume: 0,
     backgroundImage: undefined,
     backgroundImageDark: undefined,
     backgroundImageFit: 'cover',

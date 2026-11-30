@@ -1872,7 +1872,13 @@ setting:
     none: None
     video: Video
   backgroundVideo: Background video
-  backgroundVideoDescription: 'Muted and looping. It uses a lot of RAM: 720p is recommended and the file should be as short as possible. The video is fully unloaded (not just paused) whenever the launcher is not visible - minimized, hidden, unfocused, or while a game runs - and reloads when you come back. The file is copied into the launcher''s own data folder (150 MB max, mp4/webm).'
+  backgroundVideoDescription: >-
+    Uses a lot of RAM. A short, 720p video is recommended.
+    mp4 / webm · up to 150 MB
+  backgroundVideoVolume: Video sound
+  backgroundVideoVolumeDescription: Muted by default. Applied right away.
+  backgroundVideoMute: Mute the video sound
+  backgroundVideoUnmute: Unmute the video sound
   backgroundVideoFailed: The background video could not be loaded or played. Falling back to a flat color.
   backgroundVideoCleanupTitle: Delete the copied video?
   backgroundVideoCleanup: The video background was turned off. Do you want to delete the video file copied into the launcher's data folder?

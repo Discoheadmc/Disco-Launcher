@@ -1448,7 +1448,13 @@ setting:
     none: Yok
     video: Video
   backgroundVideo: Arka plan videosu
-  backgroundVideoDescription: 'Sessiz ve döngüde oynar. Çok fazla RAM kullanır: 720p önerilir ve dosya olabildiğince kısa olmalıdır. Launcher görünür olmadığında (küçültülünce, gizlenince, odağı kaybedince veya oyun çalışırken) video yalnızca duraklatılmaz, tamamen boşaltılır; geri geldiğinizde yeniden yüklenir. Dosya uygulamanın kendi veri klasörüne kopyalanır (en fazla 150 MB, mp4/webm).'
+  backgroundVideoDescription: >-
+    RAM'i çok kullanır. Kısa ve 720p bir video önerilir.
+    mp4 / webm · en fazla 150 MB
+  backgroundVideoVolume: Video sesi
+  backgroundVideoVolumeDescription: Varsayılan sessiz. Değişiklik anında uygulanır.
+  backgroundVideoMute: Video sesini kapat
+  backgroundVideoUnmute: Video sesini aç
   backgroundVideoFailed: Arka plan videosu yüklenemedi veya oynatılamadı. Düz renge dönüldü.
   backgroundVideoCleanupTitle: Kopyalanan video silinsin mi?
   backgroundVideoCleanup: Video arka planı kapatıldı. Uygulamanın veri klasörüne kopyalanan video dosyasını silmek ister misiniz?

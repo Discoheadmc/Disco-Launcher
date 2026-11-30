@@ -188,6 +188,43 @@
           </v-btn>
         </template>
       </SettingItem>
+      <!-- Disco: video sound. Defaults to muted (backgroundVolume 0); the value
+           is applied live by AppBackground and persisted with the theme. -->
+      <SettingItem
+        :title="t('setting.backgroundVideoVolume')"
+        :description="t('setting.backgroundVideoVolumeDescription')"
+        long-action
+      >
+        <template #action>
+          <v-btn
+            icon
+            variant="outlined"
+            class="appearance-audio-mute mr-3"
+            :aria-label="volumePercent > 0 ? t('setting.backgroundVideoMute') : t('setting.backgroundVideoUnmute')"
+            data-testid="background-video-mute"
+            @click="toggleVideoMute"
+          >
+            <v-icon>{{ volumePercent > 0 ? 'volume_up' : 'volume_off' }}</v-icon>
+          </v-btn>
+          <v-slider
+            v-model="volumePercent"
+            class="appearance-slider"
+            :min="0"
+            :max="100"
+            :step="1"
+            density="compact"
+            color="primary"
+            hide-details
+            data-testid="background-video-volume"
+          >
+            <template #append>
+              <span class="appearance-slider__value" data-testid="background-video-volume-value">
+                {{ volumePercent }}
+              </span>
+            </template>
+          </v-slider>
+        </template>
+      </SettingItem>
     </template>
     <!-- Disco (task 5): background music was removed together with the
          particle/halo/video backgrounds. -->
@@ -391,6 +428,7 @@ const {
   backgroundColorOverlay,
   backgroundType,
   backgroundImageFit,
+  volume,
   appBarColor,
   sideBarColor,
   primaryColor,
@@ -571,6 +609,23 @@ function clearVideo() {
   clearBackgroundImage()
 }
 
+// Disco: video sound. The theme stores a 0..1 fraction (what <video>.volume
+// takes); the slider speaks 0-100 like the rest of the launcher.
+const volumePercent = computed<number>({
+  get: () => Math.round((volume.value ?? 0) * 100),
+  set: (v: number) => {
+    volume.value = Math.max(0, Math.min(100, Math.round(v))) / 100
+  },
+})
+function toggleVideoMute() {
+  // One press mutes, the next restores the last audible level.
+  if (volumePercent.value > 0) {
+    volume.value = 0
+    return
+  }
+  volume.value = 30 / 100
+}
+
 // When the user leaves the video type, offer to delete the copied file: it is
 // the only place that video lives, and it can be tens of megabytes.
 const videoCleanupShown = ref(false)
@@ -685,5 +740,43 @@ function onRevertFont() {
   gap: 16px;
   flex-shrink: 0;
   margin-left: 16px;
+}
+
+/* Disco: video sound slider + mute button. Same square, thin-track look as the
+   Minecraft settings sliders, so both places read as one control family. */
+.appearance-slider {
+  flex: 1 1 auto;
+  min-width: 120px;
+  max-width: 260px;
+}
+
+.appearance-slider__value {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.appearance-slider :deep(.v-slider-thumb) {
+  border-radius: 2px;
+  height: 14px;
+  width: 8px;
+}
+
+.appearance-slider :deep(.v-slider-track__fill),
+.appearance-slider :deep(.v-slider-track__background) {
+  height: 3px;
+}
+
+.appearance-slider :deep(.v-slider-thumb__label) {
+  border-radius: 3px;
+}
+
+.appearance-audio-mute {
+  border-radius: 0;
+  min-width: 40px;
+  width: 40px;
+  height: 40px;
 }
 </style>
