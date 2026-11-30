@@ -2,7 +2,14 @@ import { Platform } from '@xmcl/runtime-api'
 import { isSystemError } from '@xmcl/utils'
 import { randomBytes } from 'crypto'
 import { existsSync, mkdir, readdir, rmdir, stat, unlink, writeFile } from 'fs-extra'
+import { statfs } from 'fs/promises'
 import { dirname, join, resolve } from 'path'
+
+/** Free space under this many bytes triggers the "low disk space" warning. */
+const LOW_SPACE_BYTES = 5 * 1024 * 1024 * 1024
+
+/** Windows paths this close to (or beyond) MAX_PATH get the long-path warning. */
+const LONG_PATH_CHARS = 200
 
 async function isExistedXMCLDir(path: string) {
   const versions = join(path, 'versions')
@@ -79,7 +86,9 @@ export async function validateDirectory(platform: Platform, path: string, skipCh
       return undefined
     }
     const files = await readdir(path)
-    return files.length > 0 ? 'exists' : undefined
+    if (files.length > 0) {
+      return 'exists'
+    }
   } else {
     // Check if we have permission to create the directory
     try {
@@ -93,6 +102,42 @@ export async function validateDirectory(platform: Platform, path: string, skipCh
       }
       return 'bad'
     }
+  }
+
+  // Warnings only: the launcher still works, but tell the user why the choice
+  // is risky. These never block the wizard's Next button.
+  const warning = await getDirectoryWarning(platform, path)
+  return warning ?? undefined
+}
+
+async function getDirectoryWarning(platform: Platform, path: string) {
+  // A standard .minecraft folder is shared with vanilla; our layout differs.
+  if (/(^|[\\/])\.minecraft[\\/]?$/i.test(path)) {
+    return 'minecraft'
+  }
+  if (platform.os === 'windows') {
+    if (/(^|[\\/])program files( \(x86\))?([\\/]|$)/i.test(path)) {
+      return 'programfiles'
+    }
+    if (path.length >= LONG_PATH_CHARS) {
+      return 'longpath'
+    }
+  }
+  const spaceWarning = await getFreeSpaceWarning(path)
+  return spaceWarning ?? undefined
+}
+
+async function getFreeSpaceWarning(path: string) {
+  try {
+    const info = await statfs(path)
+    if (info && typeof info.bavail === 'number' && info.bsize > 0) {
+      const freeBytes = info.bavail * info.bsize
+      if (freeBytes < LOW_SPACE_BYTES) {
+        return 'lowspace'
+      }
+    }
+  } catch {
+    // statfs unavailable or the path is not mounted: skip the check silently.
   }
   return undefined
 }

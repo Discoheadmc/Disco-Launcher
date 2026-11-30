@@ -1,29 +1,31 @@
 <template>
   <div class="setup-footer flex-shrink-0">
     <v-divider />
-    <div class="flex flex-1 flex-grow-0 items-center px-6 py-4">
-      <v-btn
-        v-if="prev"
-        data-testid="setup-prev"
-        :disabled="disabled"
-        :loading="loading"
-        @click="emit('prev')"
-        size="large"
-        variant="tonal"
-      >
-        {{ t('shared.previous') }}
-      </v-btn>
-      <div class="flex-grow" />
+    <div class="setup-footer__row">
+      <div class="setup-footer__left">
+        <v-btn
+          v-if="prev"
+          data-testid="setup-prev"
+          :disabled="disabled"
+          :loading="loading"
+          size="large"
+          variant="tonal"
+          @click="emit('prev')"
+        >
+          {{ t('shared.previous') }}
+        </v-btn>
+        <span v-if="finish && finishHint" class="setup-footer__hint">
+          {{ finishHint }}
+        </span>
+      </div>
       <v-btn
         v-if="next"
         data-testid="setup-next"
         color="primary"
         :disabled="disabled"
         :loading="loading"
-        @click="emit('next')"
         size="large"
-        rounded="xl"
-        elevation="2"
+        @click="emit('next')"
       >
         {{ finish ? t('confirm') : t('shared.next') }}
       </v-btn>
@@ -38,6 +40,7 @@ const props = defineProps<{
   finish?: boolean
   prev?: boolean
   next?: boolean
+  finishHint?: string
 }>()
 const emit = defineEmits<{
   (event: 'next'): void
@@ -48,34 +51,49 @@ const { t } = useI18n()
 
 <style scoped>
 .setup-footer {
-  background: color-mix(in srgb, rgb(var(--v-theme-surface)) 82%, transparent);
-  backdrop-filter: blur(10px);
+  background: rgb(var(--v-theme-surface));
+}
+
+.setup-footer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+
+.setup-footer__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.setup-footer__hint {
+  font-size: 0.8rem;
+  opacity: 0.7;
 }
 
 .setup-footer :deep(.v-btn) {
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    filter 0.18s ease;
+    filter 0.18s ease,
+    transform 0.18s ease;
 }
 
 .setup-footer :deep(.v-btn:hover) {
-  transform: translateY(-1px);
   filter: brightness(1.04);
 }
 
 .setup-footer :deep(.v-btn:active) {
-  transform: translateY(0) scale(0.99);
+  transform: scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .setup-footer :deep(.v-btn) {
     transition: none;
-  }
-
-  .setup-footer :deep(.v-btn:hover),
-  .setup-footer :deep(.v-btn:active) {
-    transform: none;
   }
 }
 </style>

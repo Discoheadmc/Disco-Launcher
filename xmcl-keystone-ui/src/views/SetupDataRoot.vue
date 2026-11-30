@@ -1,79 +1,61 @@
 <template>
-  <v-list
+  <div
     data-testid="setup-data-root"
     class="setup-step-content"
-    lines="three"
-    bg-color="transparent"
   >
-    <v-list-item class="px-6 pt-5">
-      <v-list-item-title class="whitespace-pre-wrap">
-        <div class="text-lg font-semibold mb-2">{{ t('setup.dataRoot.name') }}</div>
-        {{ t('setup.dataRoot.description') }}
-      </v-list-item-title>
-    </v-list-item>
-    <v-list-item class="px-6">
-      <v-list-item-title>{{ t('setup.path') }}</v-list-item-title>
-      <v-list-item-subtitle>{{ modelValue }}</v-list-item-subtitle>
-      <template #append>
-        <div class="flex items-center gap-2 flex-wrap justify-end">
-          <v-btn
-            :disabled="modelValue === defaultPath"
-            @click="restore"
-            variant="tonal"
-          >
-            {{ t('setup.defaultPath') }}
-          </v-btn>
-          <v-btn color="primary" @click="browse" variant="flat">
-            {{ t('shared.browse') }}
-          </v-btn>
-        </div>
-      </template>
-    </v-list-item>
-    <v-alert v-if="error" class="mx-6 my-2" :type="error === 'exists' ? 'warning' : 'error'" variant="tonal">
+    <div class="setup-path-row">
+      <div class="setup-path-row__info">
+        <div class="setup-path-row__label">{{ t('setup.path') }}</div>
+        <div class="setup-path-row__value">{{ modelValue }}</div>
+      </div>
+      <div class="setup-path-row__actions">
+        <v-btn
+          :disabled="modelValue === defaultPath"
+          variant="tonal"
+          @click="restore"
+        >
+          {{ t('setup.defaultPath') }}
+        </v-btn>
+        <v-btn color="primary" variant="flat" @click="browse">
+          {{ t('shared.browse') }}
+        </v-btn>
+      </div>
+    </div>
+
+    <v-alert v-if="error" class="my-2" :type="isWarning ? 'warning' : 'error'" variant="tonal">
       {{ errorText }}
     </v-alert>
-    <v-list-subheader class="px-6 pt-2">
-      {{ t('setup.dataRoot.drives') }}
-    </v-list-subheader>
-    <v-list-item
-      v-for="d of drives"
-      :key="d.mounted"
-      v-ripple
-      class="mx-6 mb-2 cursor-pointer rounded-xl border before:rounded-xl"
-      :class="{ 'v-list-item--active': d.selectedPath === modelValue }"
-      @click="onSelect(d)"
-    >
-      <template #prepend
-        ><v-avatar>
-          <v-icon>storage</v-icon>
-        </v-avatar></template
+
+    <div class="setup-drives__header">{{ t('setup.dataRoot.drives') }}</div>
+    <div class="setup-drives">
+      <button
+        v-for="d of readyDrives"
+        :key="d.mounted"
+        type="button"
+        class="setup-drive"
+        :class="{ 'setup-drive--active': d.selectedPath === modelValue }"
+        @click="onSelect(d)"
       >
-
-      <v-list-item-title class="flex w-full flex-grow-0 p-0 align-baseline">
-        {{ d.mounted }}
-        <div class="flex-grow" />
-
-        <span class="whitespace-normal text-[hsla(0,0%,100%,.7)] text-[14px]">
-          {{ d.selectedPath }}
+        <span class="setup-drive__head">
+          <v-icon size="18">storage</v-icon>
+          <span class="setup-drive__name">{{ d.mounted }}</span>
+          <span class="setup-drive__path">{{ d.selectedPath }}</span>
         </span>
-      </v-list-item-title>
-      <v-progress-linear class="my-2 p-0" :model-value="(d.used / (d.available + d.used)) * 100" />
-      <v-list-item-subtitle class="flex">
-        <span class="">
-          {{ t('disk.available') }}: {{ (d.available / 1024 / 1024 / 1024).toFixed(2) }}G
-          {{ t('disk.used') }}: {{ (d.used / 1024 / 1024 / 1024).toFixed(2) }}G
+        <span class="setup-drive__bar">
+          <span class="setup-drive__bar-fill" :style="{ width: usagePercent(d) + '%' }" />
         </span>
-        <div class="flex-grow" />
-        <span>
-          {{ d.capacity }}
-        </span>
-      </v-list-item-subtitle>
-    </v-list-item>
-  </v-list>
+        <span class="setup-drive__size">{{ formatFree(d) }}</span>
+      </button>
+      <div v-if="readyDrives.length === 0" class="setup-drives__empty">
+        {{ t('setup.dataRoot.noDrives') }}
+      </div>
+    </div>
+  </div>
 </template>
+
 <script lang="ts" setup>
 import { useGetDataDirErrorText } from '@/composables/dataRootErrors'
-import { Drive, InvalidDirectoryErrorCode } from '@xmcl/runtime-api'
+import { DATA_ROOT_WARNING_CODES, Drive, InvalidDirectoryErrorCode } from '@xmcl/runtime-api'
 
 const props = defineProps<{
   defaultPath: string
@@ -90,6 +72,36 @@ const { t } = useI18n()
 const getDataDirErrorText = useGetDataDirErrorText()
 
 const errorText = computed(() => getDataDirErrorText(props.error))
+const isWarning = computed(() => !!props.error && DATA_ROOT_WARNING_CODES.includes(props.error))
+
+/** Drives with no capacity (no media / not ready) are hidden entirely. */
+const readyDrives = computed(() => props.drives.filter(d => (d.available + d.used) > 0))
+
+const KIB = 1024
+const MIB = KIB * 1024
+const GIB = MIB * 1024
+
+/** 1024-based readable sizes: "129.96 GB free of 454.36 GB". */
+function formatBytes(bytes: number) {
+  if (bytes >= GIB) { return (bytes / GIB).toFixed(2) + ' GB' }
+  if (bytes >= MIB) { return (bytes / MIB).toFixed(1) + ' MB' }
+  return Math.round(bytes / KIB) + ' KB'
+}
+
+function formatFree(d: Drive) {
+  const total = d.available + d.used
+  return t('setup.dataRoot.freeOf', {
+    free: formatBytes(d.available),
+    total: formatBytes(total),
+  })
+}
+
+function usagePercent(d: Drive) {
+  const total = d.available + d.used
+  if (total <= 0) { return 0 }
+  return Math.round((d.used / total) * 100)
+}
+
 async function browse() {
   const { filePaths } = await showOpenDialog({
     title: t('shared.browse'),
@@ -100,45 +112,117 @@ async function browse() {
     emit('update:modelValue', filePaths[0])
   }
 }
+
 function onSelect(drive: Drive) {
   emit('update:modelValue', drive.selectedPath)
 }
+
 function restore() {
   emit('update:modelValue', props.defaultPath)
 }
 </script>
 
 <style scoped>
-.setup-step-content :deep(.v-list-item) {
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+.setup-path-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.setup-step-content :deep(.v-list-item.v-list-item--active) {
-  border-color: rgba(var(--v-theme-primary), 0.45) !important;
-  background: rgba(var(--v-theme-primary), 0.1) !important;
+.setup-path-row__label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-bottom: 2px;
 }
 
-.setup-step-content :deep(.v-list-item:not(.v-list-item--active)) {
-  border-color: rgba(var(--v-theme-on-surface), 0.1);
+.setup-path-row__value {
+  font-size: 0.875rem;
+  word-break: break-all;
 }
 
-.setup-step-content :deep(.v-list-item:not(.v-list-item--active):hover) {
-  background: rgba(var(--v-theme-on-surface), 0.05) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+.setup-path-row__actions {
+  display: flex;
+  gap: 8px;
 }
 
-.setup-step-content :deep(.v-list-item.v-list-item--active) {
-  box-shadow: 0 8px 24px rgba(var(--v-theme-primary), 0.14);
+.setup-drives__header {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin: 16px 0 8px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .setup-step-content :deep(.v-list-item) {
-    transition: none;
-  }
+.setup-drives {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
 
-  .setup-step-content :deep(.v-list-item:not(.v-list-item--active):hover) {
-    transform: none;
-  }
+.setup-drive {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 2px solid rgba(var(--v-theme-on-surface), 0.15);
+  border-radius: 0;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  color: rgb(var(--v-theme-on-surface));
+  cursor: pointer;
+  text-align: left;
+}
+
+.setup-drive--active {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.1);
+}
+
+.setup-drive:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.setup-drive__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.setup-drive__name {
+  font-weight: 600;
+}
+
+.setup-drive__path {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setup-drive__bar {
+  position: relative;
+  display: block;
+  height: 6px;
+  background: rgba(var(--v-theme-on-surface), 0.12);
+}
+
+.setup-drive__bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgb(var(--v-theme-primary));
+}
+
+.setup-drive__size {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.setup-drives__empty {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  padding: 16px 0;
 }
 </style>

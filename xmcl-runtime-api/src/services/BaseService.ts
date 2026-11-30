@@ -88,7 +88,13 @@ export interface PoolStats {
   size: number
 }
 
-export type InvalidDirectoryErrorCode = 'bad' | 'invalidchar' | 'nondictionary' | 'noperm' | 'exists' | undefined
+export type InvalidDirectoryErrorCode = 'bad' | 'invalidchar' | 'nondictionary' | 'noperm' | 'exists' | 'lowspace' | 'longpath' | 'programfiles' | 'minecraft' | undefined
+
+/**
+ * Codes that are warnings, not errors: the setup wizard keeps its Next button
+ * enabled and shows the message below the field.
+ */
+export const DATA_ROOT_WARNING_CODES = ['exists', 'lowspace', 'longpath', 'programfiles', 'minecraft']
 
 export interface BaseServiceEventMap {
   'network-status-activity': boolean
