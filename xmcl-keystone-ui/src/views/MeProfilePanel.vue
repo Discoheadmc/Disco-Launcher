@@ -17,7 +17,7 @@
       </div>
 
       <!-- Skin Library Button (Prism-style flat outline button) -->
-      <div v-if="canUploadSkin" class="skin-row px-3 py-2"
+      <div v-if="canUploadSkin && !isThirdPartyAuthority" class="skin-row px-3 py-2"
         style="border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);"
       >
         <v-btn
@@ -34,7 +34,26 @@
       </div>
 
       <!-- Official cape row (Microsoft-owned capes only) -->
-      <div v-if="capes.length > 0" class="cape-row px-3 py-2.5"
+      <div v-if="isThirdPartyAuthority && !hasLocalSkinOverride" class="skin-row px-3 py-2"
+        style="border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);"
+      >
+        <div class="text-[11px] leading-relaxed opacity-70 mb-2">
+          {{ t('userServices.elyby.manageOnSiteHint') }}
+        </div>
+        <v-btn
+          variant="outlined"
+          size="small"
+          block
+          color="primary"
+          class="prism-flat-btn font-medium text-xs tracking-normal"
+          data-testid="elyby-manage-skins"
+          @click="openElyBySkinPage"
+        >
+          <v-icon start size="16">open_in_new</v-icon>
+          {{ t('userServices.elyby.manageOnSite') }}
+        </v-btn>
+      </div>
+      <div v-if="capes.length > 0 && !isThirdPartyAuthority" class="cape-row px-3 py-2.5"
         style="border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);"
       >
         <div class="text-[10px] font-semibold uppercase tracking-widest opacity-50 mb-1.5">
@@ -136,6 +155,7 @@ import { UserSkinModel, UserSkinRenderPaused, useUserSkin } from '@/composables/
 import { vRovingTabindex } from '@/directives/rovingTabindex'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
+import { AUTHORITY_DEV, AUTHORITY_MICROSOFT, AUTHORITY_MOJANG } from '@xmcl/runtime-api'
 
 const { t } = useI18n()
 const { notify } = useNotifier()
@@ -182,6 +202,22 @@ const isCustomCapeDialogOpen = ref(false)
 
 const capes = computed(() => gameProfile.value?.capes ?? [])
 const capeScroller = ref<HTMLElement | null>(null)
+
+const ELYBY_AUTHORITY = 'https://authserver.ely.by/api/authlib-injector'
+const ELYBY_SKIN_PAGE = 'https://account.ely.by/skins'
+const isThirdPartyAuthority = computed(() => {
+  const authority = userProfile.value?.authority
+  return !!authority && authority !== AUTHORITY_MICROSOFT && authority !== AUTHORITY_DEV && authority !== AUTHORITY_MOJANG
+})
+const hasLocalSkinOverride = computed(() => !!skinModel.skin.value && !skinModel.skin.value.startsWith('http'))
+function openElyBySkinPage() {
+  window.open(ELYBY_SKIN_PAGE, 'browser')
+}
+const elyByManageHint = computed(() => {
+  if (isElyByAuthority.value) return t('userServices.elyby.manageOnSiteHint')
+  return t('userServices.yggdrasil.manageOnSiteHint')
+})
+const isElyByAuthority = computed(() => userProfile.value?.authority === ELYBY_AUTHORITY)
 
 // Custom cape: launcher-local overlay, per account+profile.
 const customCapeSet = computed(() => !!customCape.capeUrl.value)

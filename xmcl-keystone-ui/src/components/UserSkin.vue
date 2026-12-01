@@ -47,9 +47,9 @@
     <SkinView
       :paused="paused"
       :height="300"
-      :skin="skin"
+      :skin="skinDataUrl"
       :slim="inferModelType ? undefined : slim"
-      :cape="cape"
+      :cape="capeDataUrl"
       :name="name"
       :animation="'none'"
       @model="onModelChange"
@@ -100,6 +100,7 @@
 
 <script lang="ts" setup>
 import SkinView from '@/components/SkinView.vue'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { getDropFilePaths } from '@/composables/dropHandler'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { GameProfileAndTexture, UserProfile } from '@xmcl/runtime-api'
@@ -157,6 +158,19 @@ const {
 )
 const paused = inject(UserSkinRenderPaused, () => ref(false), true)
 const pending = computed(() => loading.value)
+
+const { dataUrl: skinDataUrl } = useSkinTextureUrl(
+  computed(() => skin.value),
+  computed(() => props.user.authority),
+  computed(() => props.profile.id),
+  'skin',
+)
+const { dataUrl: capeDataUrl } = useSkinTextureUrl(
+  computed(() => cape.value),
+  computed(() => props.user.authority),
+  computed(() => props.profile.id),
+  'cape',
+)
 
 const slimToggle = computed({
   get: () => slim.value,

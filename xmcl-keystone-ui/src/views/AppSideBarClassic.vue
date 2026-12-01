@@ -30,7 +30,7 @@
       >
         <PlayerAvatar
           class="overflow-hidden rounded-full"
-          :src="gameProfile?.textures?.SKIN?.url"
+          :src="skinUrl"
           :dimension="32"
         />
       </AppSideBarItem>
@@ -104,7 +104,7 @@
       >
         <PlayerAvatar
           class="overflow-hidden rounded-full"
-          :src="gameProfile?.textures?.SKIN?.url"
+          :src="skinUrl"
           :dimension="28"
         />
       </v-btn>
@@ -147,15 +147,22 @@ import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import { useInjectSidebarSettings } from '@/composables/sidebarSettings'
 import { kTheme } from '@/composables/theme'
 import { kUserContext } from '@/composables/user'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { vRovingTabindex } from '@/directives/rovingTabindex'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
 import { useEventListener } from '@vueuse/core'
+import { computed } from 'vue'
 import AppSideBarInstanceMenu from './AppSideBarInstanceMenu.vue'
 import AppSideBarItem from './AppSideBarItem.vue'
 
 const { blurSidebar, sideBarColor } = injection(kTheme)
-const { gameProfile } = injection(kUserContext)
+const { gameProfile, userProfile } = injection(kUserContext)
+const { dataUrl: skinUrl } = useSkinTextureUrl(
+  computed(() => gameProfile.value?.textures?.SKIN?.url),
+  computed(() => userProfile.value?.authority),
+  computed(() => gameProfile.value?.id),
+)
 const { position } = useInjectSidebarSettings()
 
 const isHorizontal = computed(() => position.value === 'top' || position.value === 'bottom')

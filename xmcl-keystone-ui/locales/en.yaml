@@ -2531,10 +2531,14 @@ userServices:
   yggdrasil:
     account: Username or E-mail
     password: Password
+    manageOnSite: Manage on the auth service
+    manageOnSiteHint: Skins and capes for this account are managed on the auth service website.
   elyby:
     createAccount: Create an Ely.by account
     description: Ely.by skin and auth service
     forgetPassword: Reset your Ely.by password
+    manageOnSite: Manage skins on Ely.by
+    manageOnSiteHint: Skins and capes for this account are managed on the Ely.by website.
     hint: >-
       Sign in with your Ely.by username or email. Accounts with two-factor
       authentication need the code appended to the password as

@@ -2035,10 +2035,14 @@ userServices:
   yggdrasil:
     account: Kullanici adi veya e-posta
     password: Sifre
+    manageOnSite: Kimlik servisinde yönet
+    manageOnSiteHint: Bu hesabın skin ve pelerinleri kimlik servisinin web sitesinde yönetilir.
   elyby:
     createAccount: Ely.by hesabi olustur
     description: Ely.by skin ve kimlik dogrulama servisi
     forgetPassword: Ely.by sifrenizi sifirlayin
+    manageOnSite: Ely.by'da skinleri yönet
+    manageOnSiteHint: Bu hesabın skin ve pelerinleri Ely.by web sitesinde yönetilir.
     hint: >-
       Ely.by kullanici adiniz veya e-postanizla giris yapin. Iki asamali
       dogrulamasi acik hesaplarda kodu sifrenizin sonuna "sifre:kod"

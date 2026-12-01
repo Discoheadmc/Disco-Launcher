@@ -34,7 +34,7 @@
         >
           <PlayerAvatar
             class="overflow-hidden rounded-full"
-            :src="gameProfile?.textures?.SKIN?.url"
+            :src="skinUrl"
             :dimension="28"
           />
         </AppSideBarNotchItem>
@@ -113,6 +113,7 @@ import { kInstances } from '@/composables/instances'
 import { useInjectSidebarSettings } from '@/composables/sidebarSettings'
 import { kTheme } from '@/composables/theme'
 import { kUserContext } from '@/composables/user'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { injection } from '@/util/inject'
 import { computed, ref } from 'vue'
 import AppSideBarNotchItem from './AppSideBarNotchItem.vue'
@@ -121,7 +122,12 @@ import AppSideBarNotchItemInstance from './AppSideBarNotchItemInstance.vue'
 
 const { blurSidebar, sideBarColor } = injection(kTheme)
 const { instances } = injection(kInstances)
-const { gameProfile } = injection(kUserContext)
+const { gameProfile, userProfile } = injection(kUserContext)
+const { dataUrl: skinUrl } = useSkinTextureUrl(
+  computed(() => gameProfile.value?.textures?.SKIN?.url),
+  computed(() => userProfile.value?.authority),
+  computed(() => gameProfile.value?.id),
+)
 const { position, align, scale, autoHide } = useInjectSidebarSettings()
 const { show: showAddInstance } = useDialog(AddInstanceDialogKey)
 
