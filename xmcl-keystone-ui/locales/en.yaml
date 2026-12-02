@@ -1896,6 +1896,10 @@ setting:
   backgroundVideoCleanupAction: Delete
   browseRoot: Browse
   checkUpdate: Check Update
+  autoDownloadUpdate: Download updates automatically
+  autoDownloadUpdateHint: Off by default. A new version is only downloaded when you press the button in the update card.
+  autoInstallOnAppQuit: Install the update when the launcher quits
+  autoInstallOnAppQuitHint: On by default. A downloaded update is applied the next time the launcher restarts.
   colorTheme:
     appBarColor: App Bar
     backgroundColor: Background Color

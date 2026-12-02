@@ -1472,6 +1472,10 @@ setting:
   backgroundVideoCleanupAction: Sil
   browseRoot: Gözat
   checkUpdate: Güncellemeyi Kontrol Et
+  autoDownloadUpdate: Güncellemeleri otomatik indir
+  autoDownloadUpdateHint: Varsayılan olarak kapalı. Yeni sürüm yalnızca güncelleme kartındaki düğmeye bastığınızda indirilir.
+  autoInstallOnAppQuit: Uygulama kapanınca güncellemeyi kur
+  autoInstallOnAppQuitHint: Varsayılan olarak açık. İndirilen güncelleme, başlatıcı bir sonraki yeniden başlatmada uygulanır.
   colorTheme:
     appBarColor: Uygulama Çubuğu
     backgroundColor: Arka Plan Rengi

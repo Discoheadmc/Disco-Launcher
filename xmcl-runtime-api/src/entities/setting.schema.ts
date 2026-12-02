@@ -29,7 +29,7 @@ export const SettingSchema = z.object({
   /** Should launcher auto download new update */
   autoDownload: z.boolean().catch(false),
   /** Should launcher auto install new update after app quit */
-  autoInstallOnAppQuit: z.boolean().catch(false),
+  autoInstallOnAppQuit: z.boolean().catch(true),
   /** Should launcher show the pre-release */
   allowPrerelease: z.boolean().catch(false),
   /** The download API set preferences */

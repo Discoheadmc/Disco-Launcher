@@ -233,6 +233,14 @@ export function useSettings() {
     get: () => state.value?.showMinecraftSnapshots ?? false,
     set: v => state.value?.showMinecraftSnapshotsSet(v),
   })
+  const autoDownload = computed({
+    get: () => state.value?.autoDownload ?? false,
+    set: v => state.value?.autoDownloadSet(v),
+  })
+  const autoInstallOnAppQuit = computed({
+    get: () => state.value?.autoInstallOnAppQuit ?? true,
+    set: v => state.value?.autoInstallOnAppQuitSet(v),
+  })
   const backgroundHomePage = computed({
     get: () => state.value?.backgroundHomePage ?? false,
     set: v => state.value?.backgroundHomePageSet(v),
@@ -326,6 +334,8 @@ export function useSettings() {
     inventoryTheme,
     dashboardHome,
     showMinecraftSnapshots,
+    autoDownload,
+    autoInstallOnAppQuit,
     backgroundHomePage,
     backgroundInstancePages,
     backgroundStorePage,

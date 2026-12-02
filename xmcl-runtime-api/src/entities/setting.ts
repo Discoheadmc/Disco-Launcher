@@ -80,7 +80,7 @@ export class Settings implements SettingSchema {
   updateInfo: ReleaseInfo | null = null
   updateStatus: 'ready' | 'none' | 'pending' = 'none'
   allowPrerelease = false
-  autoInstallOnAppQuit = false
+  autoInstallOnAppQuit = true
   autoDownload = false
   enableDedicatedGPUOptimization = true
   apiSetsPreference: 'mojang' | 'bmcl' | '' = ''
@@ -120,7 +120,7 @@ export class Settings implements SettingSchema {
   config(config: SettingSchema) {
     this.locale = config.locale
     this.autoDownload = config.autoDownload || false
-    this.autoInstallOnAppQuit = config.autoInstallOnAppQuit || false
+    this.autoInstallOnAppQuit = config.autoInstallOnAppQuit ?? true
     this.allowPrerelease = config.allowPrerelease || false
     this.apiSetsPreference = config.apiSetsPreference
     this.httpProxy = config.httpProxy

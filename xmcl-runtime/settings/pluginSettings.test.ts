@@ -337,7 +337,7 @@ describe('pluginSettings', () => {
       {
         locale: 'tr',
         autoDownload: false,
-        autoInstallOnAppQuit: false,
+        autoInstallOnAppQuit: true,
         allowPrerelease: false,
         apiSetsPreference: '',
         apiSets: [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }],
@@ -418,7 +418,7 @@ describe('pluginSettings', () => {
       {
         locale: 'tr',
         autoDownload: false,
-        autoInstallOnAppQuit: false,
+        autoInstallOnAppQuit: true,
         allowPrerelease: false,
         apiSetsPreference: '',
         apiSets: [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }],

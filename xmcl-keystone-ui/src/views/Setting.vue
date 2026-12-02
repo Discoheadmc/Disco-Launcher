@@ -84,6 +84,13 @@
           />
           <SettingNetwork />
         </section>
+        <section id="update" class="mb-12 scroll-target" role="region" :aria-label="t('setting.update')">
+          <SettingHeader
+            :title="t('setting.update')"
+            icon="rocket_launch"
+          />
+          <SettingUpdate />
+        </section>
         <section id="about" class="mb-12 scroll-target" role="region" :aria-label="t('setting.about')">
           <SettingHeader
             :title="t('setting.about')"
@@ -114,6 +121,7 @@ import { kTheme } from '@/composables/theme'
 import SettingGlobalUI from './SettingGlobalUI.vue'
 import { useMediaQuery } from '@vueuse/core'
 import SettingAdvanced from './SettingAdvanced.vue'
+import SettingUpdate from './SettingUpdate.vue'
 import SettingHeader from '@/components/SettingHeader.vue'
 
 const { t } = useI18n()
@@ -145,6 +153,7 @@ const sections = [
   { id: 'appearance', title: 'setting.appearance', icon: 'palette' },
   { id: 'global', title: 'setting.globalSetting', icon: 'videogame_asset' },
   { id: 'network', title: 'setting.network', icon: 'wifi' },
+  { id: 'update', title: 'setting.update', icon: 'rocket_launch' },
   { id: 'about', title: 'setting.about', icon: 'info' },
 ]
 
