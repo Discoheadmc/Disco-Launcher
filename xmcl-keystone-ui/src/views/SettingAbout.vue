@@ -14,7 +14,6 @@
           <div>
             <div class="text-h5 font-weight-bold d-flex align-center">
               Disco Launcher
-              <BetaBadge />
             </div>
             <div class="text-caption opacity-70">
               {{ t('setting.aboutPage.tagline') }}
@@ -88,7 +87,6 @@
 </template>
 
 <script lang="ts" setup>
-import BetaBadge from '@/components/BetaBadge.vue'
 import SettingCard from '@/components/SettingCard.vue'
 import { kEnvironment } from '@/composables/environment'
 import { useNotifier } from '@/composables/notifier'
