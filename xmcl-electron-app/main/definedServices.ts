@@ -38,8 +38,6 @@ import { LocalCapeService, LocalSkinService, OfficialUserService, SkinTextureSer
 import { ServerService } from './ServerService'
 
 export const definedServices = [
-  // Main-process-only: it deliberately has no service key, so token access
-  // cannot be invoked through renderer service IPC.
   ExternalCredentialService,
   VersionMetadataService,
   BaseService,

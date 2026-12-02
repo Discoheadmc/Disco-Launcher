@@ -4,9 +4,6 @@ import { kTasks } from '@xmcl/runtime/infra'
 import { Notification } from 'electron'
 import { ControllerPlugin } from './plugin'
 
-/**
- * Setup task progress bar
- */
 export const taskProgressPlugin: ControllerPlugin = function (this: ElectronController) {
   const notify = (type: 'finish' | 'fail') => {
     const t = this.i18n.t

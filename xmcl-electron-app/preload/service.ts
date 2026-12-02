@@ -4,14 +4,6 @@ import type { ServiceChannels, ServiceKey, SharedState } from '@xmcl/runtime-api
 import { contextBridge, ipcRenderer } from 'electron'
 import EventEmitter from 'events'
 
-// NOTE: this preload is intentionally a "dumb pipe". It does NOT import the
-// state classes from `@xmcl/runtime-api` (doing so drags the whole command
-// registry + zod schemas into every preload bundle). Because the main window
-// uses contextIsolation, the renderer keeps its own copy of each state object
-// and applies mutations itself using the class it already passes to `useState`
-// (see xmcl-keystone-ui/src/composables/syncableState.ts). The renderer also
-// installs the mutation-forwarding methods there, calling the generic
-// `commit(method, ...args)` channel exposed below.
 
 const kEmitter = Symbol('Emitter')
 
@@ -66,13 +58,11 @@ async function receive(
   }
 
   if (result && typeof result === 'object' && '__state__' in result) {
-    // recover state object
     const id = result.id
 
     if (states[id] && states[id].deref()) {
       console.log(`reuse state ${id}`)
       const state = states[id].deref()
-      // try to overwrite the state
       Object.assign(state, result)
       return states[id].deref()
     }
@@ -130,7 +120,6 @@ function createServiceChannels(): ServiceChannels {
       ;(state as any)[kEmitter].emit(type, payload)
       ;(state as any)[kEmitter].emit('*', type, payload)
     } else {
-      // pending commit
       if (!pendingCommits[id]) {
         pendingCommits[id] = []
       }

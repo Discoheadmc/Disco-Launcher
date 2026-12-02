@@ -39,7 +39,6 @@ export const pluginPowerMonitor: LauncherAppPlugin = async (app) => {
             const result = await queryGPUStatus(javaPath)
             log(`JVM GPU setting: ${result}`)
           } catch (e) {
-            // No GPU status
             warn(`No GPU assignment: ${(e as any).message}`)
             try {
               await addRegistryKey(app, javaPath, powerMonitor.onBatteryPower ? PerformanceType.POWER_SAVING : PerformanceType.HIGH_PERFORMANCE)

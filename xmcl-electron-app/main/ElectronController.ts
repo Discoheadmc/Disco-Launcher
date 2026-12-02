@@ -38,9 +38,6 @@ export class ElectronController implements LauncherAppController {
 
   protected tray: Tray | undefined
 
-  /**
-   * During the app is parking, even if the all windows are closed, the app will keep open.
-   */
   protected parking = false
 
   protected activatedManifest: InstalledAppManifest | undefined
@@ -61,7 +58,6 @@ export class ElectronController implements LauncherAppController {
     const minWidth = parseInt(features.find(f => f.startsWith('min-width'))?.split('=')[1] ?? '600', 10)
     const minHeight = parseInt(features.find(f => f.startsWith('min-height'))?.split('=')[1] ?? '600', 10)
     const man = this.activatedManifest!
-    // Determine if translucency should be enabled (from user settings or app manifest)
     const enableTranslucency = this.settings?.windowTranslucent || man.vibrancy
     if (url.host === 'app' || detail.frameName === 'app' || (url.host.startsWith('localhost') && HAS_DEV_SERVER)) {
       return {
@@ -86,10 +82,6 @@ export class ElectronController implements LauncherAppController {
       }
     }
 
-    // Disco: only https targets leave the app. Every link the launcher renders
-    // (repo, releases, docs, curseforge console, modrinth…) is https, and this
-    // keeps a stray file://, xmcl:// or javascript: target from being handed
-    // to the OS shell by a third-party page.
     let externalUrl: URL | undefined
     try {
       const parsed = new URL(detail.url)
@@ -144,9 +136,6 @@ export class ElectronController implements LauncherAppController {
           }
           this.mainWin.focus()
         } else if (this.activatedManifest) {
-          // The window was released for memory while a game runs
-          // (Settings > General > Free memory while the game is running):
-          // recreate it through the normal activation flow.
           this.activate(this.activatedManifest).catch((error) => this.logger.warn(error))
         }
       }
@@ -232,9 +221,6 @@ export class ElectronController implements LauncherAppController {
   }
 
   async startMigrate() {
-    // The migration runs from `LauncherApp.setup()`, which races with the
-    // engine becoming ready. Creating a BrowserWindow before the app is ready
-    // throws, so wait for readiness before showing the progress window.
     await app.whenReady()
     const restoredSession = this.app.session.getSession(defaultApp.url)
     const browser = new BrowserWindow({
@@ -264,7 +250,6 @@ export class ElectronController implements LauncherAppController {
     this.logger.log(`Activate app ${manifest.name} ${manifest.url}`)
     this.parking = true
 
-    // close the old window
     if (this.mainWin && !this.mainWin.isDestroyed()) {
       this.mainWin.close()
     }
@@ -279,7 +264,6 @@ export class ElectronController implements LauncherAppController {
   }
 
   async createBrowseWindow() {
-    // Determine if translucency should be enabled
     const enableTranslucency = this.settings?.windowTranslucent ?? false
 
     const browser = new BrowserWindow({
@@ -324,12 +308,10 @@ export class ElectronController implements LauncherAppController {
     const defaultWidth = man.defaultWidth ?? 800
     const defaultHeight = man.defaultHeight ?? 600
 
-    // Ensure the settings is loaded for translucency and Linux titlebar options
     if (!this.settings) {
       this.settings = await this.app.registry.get(kSettings)
     }
 
-    // Determine if translucency should be enabled (from user settings or app manifest)
     const enableTranslucency = this.settings?.windowTranslucent || man.vibrancy
 
     const browser = new BrowserWindow({
@@ -420,7 +402,6 @@ export class ElectronController implements LauncherAppController {
 
   async createMonitorWindow() {
     const tracker = createWindowTracker(this.app, 'monitor', this.activatedManifest!)
-    // Determine if translucency should be enabled
     const enableTranslucency = this.settings?.windowTranslucent ?? false
 
     const config = await tracker.getConfig()

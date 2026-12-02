@@ -32,13 +32,8 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
     }
     this.tray?.setContextMenu(createMenu())
   }
-  // nativeTheme.addListener('updated', () => {
-  //   if (nativeTheme.shouldUseDarkColors) {
 
-  //   } else {
 
-  //   }
-  // })
   const createMenu = () => {
     const app = this.app
     const onBrowseAppClicked = () => {
@@ -62,17 +57,7 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
           this.app.registry.get(BaseService).then(service => service.makeDesktopShortcut())
         },
       },
-      // {
-      //   label: t('browseApps'),
-      //   type: 'normal',
-      //   click: onBrowseAppClicked,
-      // },
       { type: 'separator' },
-      // {
-      //   label: t('showLogsFolder'),
-      //   type: 'normal',
-      //   click: showLogs,
-      // },
       {
         label: t('showDiagnosis'),
         type: 'normal',
@@ -99,7 +84,6 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
         label: t('quit'),
         type: 'normal',
         click: async () => {
-          // Quitting must not kill a running game; warn when one is still active.
           if (this.parking) {
             const { response } = await dialog.showMessageBox({
               type: 'warning',
@@ -163,7 +147,6 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
       tray.on('double-click', () => {
         const window = this.mainWin
         if (!window || window.isDestroyed()) {
-          // The window was released for memory while a game runs: recreate it.
           if (this.activatedManifest) {
             this.activate(this.activatedManifest).catch((error) => this.logger.warn(error))
           }
