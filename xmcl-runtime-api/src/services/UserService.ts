@@ -15,47 +15,19 @@ export interface RefreshSkinOptions {
 export interface LoginOptions {
   username: string
   password?: string
-  /**
-   * The authority url.
-   */
   authority: string
-  /**
-   * Custom property for special login service
-   */
   properties?: Record<string, string>
 }
 
 export type SkinPayload = Pick<UploadSkinOptions, 'skin' | 'cape'>
 
 export interface UploadSkinOptions {
-  /**
-   * The game profile id of this skin
-   */
   gameProfileId?: string
-  /**
-   * The user id of this skin
-   */
   userId: string
-  /**
-   * The player skin data.
-   * - `undefined` means we don't want to change skin
-   * - `null` means we want to reset texture
-   */
   skin?: {
-    /**
-     * The skin url. Can be either a http/https url or a file: protocol url.
-     */
     url: string
-    /**
-     * If the skin is using slim model.
-     */
     slim: boolean
   } | null
-  /**
-   * The cape url.
-   * - `undefined` means we don't want to set cape texture
-   * - empty string means we want to reset cape texture
-   */
   cape?: string
 }
 
@@ -65,13 +37,7 @@ export interface SaveSkinOptions {
 }
 
 export interface SwitchProfileOptions {
-  /**
-   * The user id of the user
-   */
   userId: string
-  /**
-   * The game profile id of the user
-   */
   profileId: string
 }
 
@@ -93,9 +59,6 @@ interface UserServiceEventMap {
 }
 
 export class UserState {
-  /**
-   * The user id to user profile mapping
-   */
   users: Record<string, UserProfile> = {}
 
   userData(data: { users: Record<string, UserProfile> }) {
@@ -135,83 +98,24 @@ export class UserState {
 }
 
 export interface RefreshUserOptions {
-  /**
-   * Use cached token to refresh user and won't trigger popup window.
-   */
   silent?: boolean
-  /**
-   * Igore cache and force to refresh user.
-   */
   force?: boolean
-  /**
-   * Force to validate the user token with joinServer.
-   */
   validate?: boolean
 }
 
 export interface UserService extends GenericEventEmitter<UserServiceEventMap> {
   getUserState(): Promise<SharedState<UserState>>
-  /**
-   * Refresh the current user login status.
-   *
-   * This will also refresh the game profiles with skins.
-   *
-   * This will failed if user need to re-login the user.
-   *
-   * @throw 'userAccessTokenExpired'
-   */
   refreshUser(userId: string, options?: RefreshUserOptions): Promise<UserProfile>
-  /**
-   * Upload the skin to server. If the userId and profileId is not assigned,
-   * it will use the selected user and selected profile.
-   *
-   * This will update the user profile state.
-   *
-   * Notice that this operation might fail if the user is not authorized (accessToken is not valid).
-   * If that happened, please let user refresh it credential or re-login.
-   */
   uploadSkin(options: UploadSkinOptions): Promise<void>
-  /**
-   * Save the skin to the disk.
-   */
   saveSkin(options: SaveSkinOptions): Promise<void>
-  /**
-   * Remove the user profile. This will logout to the user
-   */
   removeUser(userProfile: UserProfile): Promise<void>
-  /**
-   * Select game profile of a user.
-   */
   selectUserGameProfile(userProfile: UserProfile, gameProfileId: string): Promise<void>
-  /**
-   * Remove the game profile of a user. This only supported for offline user currently.
-   */
   removeUserGameProfile(userProfile: UserProfile, gameProfileId: string): Promise<void>
-  /**
-   * Login new user account.
-   */
   login(options: LoginOptions): Promise<UserProfile>
-  /**
-   * Abort current login
-   */
   abortLogin(): Promise<void>
-  /**
-   * Abort the refresh user operation
-   */
   abortRefresh(): Promise<void>
-  /**
-   * Get the supported authorities for login
-   */
   getSupportedAuthorityMetadata(): Promise<AuthorityMetadata[]>
-  /**
-   * Add a third-party account system satisfy the authlib-injector format
-   * @param url The account api url
-   */
   addYggdrasilService(url: string): Promise<void>
-  /**
-   * Remove a third-party account system satisfy the authlib-injector format
-   * @param url The account api url
-   */
   removeYggdrasilService(url: string): Promise<void>
 
   loginModrinth(invalidate?: boolean): Promise<void>
@@ -220,31 +124,11 @@ export interface UserService extends GenericEventEmitter<UserServiceEventMap> {
 }
 
 export interface AuthorityMetadata {
-  /**
-   * The url of the authority
-   */
   authority: string
-  /**
-   * Is this a built-in service
-   */
   kind: 'builtin' | 'yggdrasil'
-  /**
-   * The cache for authlib injector compatible api.
-   *
-   * This is only available for authlib-injector compatible service.
-   */
   authlibInjector?: AuthlibInjectorApiProfile
-  /**
-   * The favicon of the service
-   */
   favicon?: string
-  /**
-   * The login flow of the service
-   */
   flow: Array<'grant-code' | 'device-code' | 'password' | 'anonymous'>
-  /**
-   * Only allow email login
-   */
   emailOnly?: boolean
 }
 
@@ -260,17 +144,9 @@ export type UserExceptions = {
   | 'loginTwoFactorRequired'
 } | {
   type: 'userAcquireMicrosoftTokenFailed'
-  /** The user closed the Windows native-broker account picker. */
   reason?: 'USER_CANCELED' | 'NETWORK_ERROR'
 } | {
   type: 'userExchangeXboxTokenFailed'
-  /**
-    * The classified reason for the failure. New granular reasons were added
-    * for issue #1445 so the UI can show the user what exactly went wrong
-    * (and, where applicable, deep-link the Microsoft fix-it URL via
-    * {@link xErrRedirect}). `NO_ACCOUNT` / `BAD_AGE` / `BAD_XSTS` are kept
-    * for backwards compatibility with older renderers.
-    */
   reason?: 'NO_ACCOUNT' | 'BAD_AGE' | 'BAD_XSTS'
     | 'NO_XBOX_PROFILE'
     | 'CHILD_ACCOUNT'
@@ -279,23 +155,15 @@ export type UserExceptions = {
     | 'BANNED'
     | 'RATE_LIMITED'
     | 'TIMEOUT'
-  /** Raw XErr code from the XSTS /authorize 401 body, if any. */
   xErr?: number
-  /** The Message field from the XErr body (often empty). */
   xErrMessage?: string
-  /** The Redirect URL Microsoft returns alongside the XErr (e.g. AddChildToFamily, CreateAccount). */
   xErrRedirect?: string
 } | {
   type: 'userLoginMinecraftByXboxFailed'
-  /** HTTP status code from /authentication/login_with_xbox, if available. */
   status?: number
-  /** Raw response body (truncated by the catch site) — useful when debugging. */
   statusBody?: string
-  /** Whether the failure was a transient HTTP code retried by the client. */
   retryable?: boolean
-  /** Effective Retry-After (ms) the server asked us to wait, if any. */
   retryAfter?: number
-  /** A permanent account-state failure returned by Minecraft authentication. */
   reason?: 'ACCOUNT_SUSPENDED'
 } | {
   type: 'userCheckGameOwnershipFailed'

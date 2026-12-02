@@ -10,11 +10,6 @@ export { launchInstanceCommand, LaunchInstanceInputSchema } from './launch'
 export type { LaunchInstanceInput, LaunchInstanceResult } from './launch'
 export { listInstancesCommand } from './list'
 
-/**
- * Built-in instance commands. Calling this idempotently registers them
- * on the process-wide registry — safe to invoke from both renderer and
- * backend host bootstrapping.
- */
 export function registerInstanceCommands() {
   for (const cmd of [launchInstanceCommand, listInstancesCommand, createInstanceCommand, deleteInstanceCommand]) {
     if (!commands.has(cmd.id)) commands.register(cmd)

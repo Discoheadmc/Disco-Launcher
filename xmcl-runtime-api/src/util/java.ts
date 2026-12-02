@@ -11,25 +11,10 @@ export enum JavaCompatibleState {
 }
 
 export interface AutoDetectedJava {
-  /**
-   * The prerference of the java version
-   */
   preference: VersionPreference
-  /**
-   * The auto detected java version
-   */
   javaVersion: JavaVersion
-  /**
-   * The java will be used
-   */
   java: JavaRecord | undefined
-  /**
-   * No any java found
-   */
   noJava?: boolean
-  /**
-   * The version is not installed, so result might be inaccurate
-   */
   noVersion?: boolean
 }
 
@@ -41,8 +26,6 @@ export interface VersionPreference {
 
 export function selectJavaByPreference(allJava: JavaRecord[], { match, okay }: VersionPreference, preferredPath?: string) {
   const records = allJava.filter(v => v.valid)
-  // const root = this.getPath('jre')
-  // const isUnderPath = (p: string) => !relative(root, p).startsWith('..')
   const bestMatched: JavaRecord[] = []
   const fine: JavaRecord[] = []
   const bad: JavaRecord[] = []
@@ -56,9 +39,6 @@ export function selectJavaByPreference(allJava: JavaRecord[], { match, okay }: V
     }
   }
   if (bestMatched.length > 0) {
-    // Honor the user's globally preferred Java only when it is fully
-    // compatible with this version — otherwise we fall through to the
-    // regular auto-selection (or a download) instead of forcing it.
     if (preferredPath) {
       const preferred = bestMatched.find(j => j.path === preferredPath)
       if (preferred) {
@@ -66,7 +46,6 @@ export function selectJavaByPreference(allJava: JavaRecord[], { match, okay }: V
       }
     }
     if (bestMatched.length > 1) {
-      // Deprioritize OpenJ9 — HotSpot is the de-facto compatibility baseline.
       bestMatched.sort((a, b) => {
         const ao = a.path.toLowerCase().includes('openj9')
         const bo = b.path.toLowerCase().includes('openj9')
@@ -88,13 +67,6 @@ export function getVersionPreference<T extends object>(
   forge: string | undefined,
   selectedVersion?: InstanceResolvedVersion<T>,
 ) {
-  // Java 16 is the first JDK with the modular cleanup Minecraft 1.17+ was
-  // designed against, and the JVM has been broadly forward-compatible from
-  // that point on (Mojang's own bootstrap accepts any newer LTS). Treat any
-  // requirement >= 16 as forward-compatible so that, e.g., Java 25 is a
-  // perfect match for a Java 21 *or* Java 17 requirement instead of being
-  // rejected as "no compatible Java found". Java 8 stays strict because
-  // legacy MC depends on Java 8 internals removed in 9+.
   const JAVA_FORWARD_COMPAT_THRESHOLD = 16
 
   let javaVersion = selectedVersion && 'javaVersion' in selectedVersion ? selectedVersion?.javaVersion : undefined
@@ -126,22 +98,17 @@ export function getVersionPreference<T extends object>(
 
   if (javaVersion) {
     const v = javaVersion
-    // For older versions, require exact match to avoid compatibility issues
     preferredMatchedVersion = v.majorVersion >= JAVA_FORWARD_COMPAT_THRESHOLD
       ? (j) => j.majorVersion >= v.majorVersion
       : (j) => j.majorVersion === v.majorVersion
   }
 
-  // Helper to format requirement string based on Java version
   const getRequirement = (version: number) => {
     return version >= JAVA_FORWARD_COMPAT_THRESHOLD ? `>=${version}` : `=${version}`
   }
 
   let versionPref: VersionPreference
-  // instance version is not installed
   if (minecraftMinor < 13) {
-    // need java 8 for version below 1.13; tolerate 9–11 as a close-enough
-    // alternative when no Java 8 is installed.
     versionPref = {
       match: preferredMatchedVersion || ((j) => j.majorVersion === 8),
       okay: j => j.majorVersion >= 8 && j.majorVersion <= 11,
@@ -154,20 +121,6 @@ export function getVersionPreference<T extends object>(
       }
     }
   } else if (minecraftMinor >= 13 && minecraftMinor < 17) {
-    // if (forge) {
-    //   // use java 8 if forge as forge only compatible with jre8
-    //   versionPref = {
-    //     match: (j) => j.majorVersion === 8 && getBuilderNumber(j.version) < 321,
-    //     okay: (j) => j.majorVersion === 8,
-    //     requirement: '<8_321',
-    //   }
-    //   if (!javaVersion) {
-    //     javaVersion = {
-    //       component: 'jre-legacy',
-    //       majorVersion: 8,
-    //     }
-    //   }
-    // } else {
     versionPref = {
       match: preferredMatchedVersion || (j => j.majorVersion >= 8 && j.majorVersion <= 16),
       okay: _ => true,
@@ -181,7 +134,6 @@ export function getVersionPreference<T extends object>(
     }
     // }
   } else {
-    // new mc use new java
     versionPref = {
       match: preferredMatchedVersion || (j => j.majorVersion >= 16),
       okay: _ => true,
@@ -211,7 +163,6 @@ export function getAutoSelectedJava<T extends object>(
   const { javaVersion, versionPref } = getVersionPreference(minecraft, forge, selectedVersion)
 
   if (all.length === 0) {
-    // No java installed
     return {
       preference: versionPref,
       javaVersion,
@@ -247,7 +198,6 @@ export async function getAutoOrManuallJava(
   javaPath: string | undefined,
 ) {
   if (criteria.noJava) {
-    // No java installed
     return {
       auto: criteria,
     }
@@ -255,11 +205,9 @@ export async function getAutoOrManuallJava(
 
   const userAssigned = javaPath && javaPath !== ''
   if (userAssigned) {
-    // User assigned java path, revalidate it
     const record = await resolveJava(javaPath)
 
     if (!record) {
-      // Invalid java
       return {
         auto: criteria,
         java: {
@@ -271,14 +219,9 @@ export async function getAutoOrManuallJava(
       }
     }
 
-    // Trust the resolver's verdict: if it tells us the record is invalid
-    // (stale cache entry pointing at a deleted JDK, etc.), preserve that.
-    // Lying with `valid: true` here causes launch to spawn a missing
-    // executable instead of falling back to the auto-detected Java.
     const resolvedValid = (record as Partial<JavaRecord>).valid !== false
 
     let resultQuality: JavaCompatibleState
-    // check if this version matched
     if (criteria.preference.match(record)) {
       resultQuality = JavaCompatibleState.Matched
     } else if (criteria.preference.okay(record)) {

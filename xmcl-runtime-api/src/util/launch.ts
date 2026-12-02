@@ -11,12 +11,6 @@ function tryParseUrl(url: string) {
   }
 }
 
-/**
- * Ely.by documents its authlib-injector repository under the bare alias
- * "ely.by" (https://ely.by answers with the ALI header that points to
- * https://account.ely.by/api/authlib-injector). The game's javaagent argument
- * must therefore be that alias, not the full authority URL.
- */
 export function getAuthlibInjectorServer(authority: string): string {
   try {
     const host = new URL(authority).host.toLowerCase()

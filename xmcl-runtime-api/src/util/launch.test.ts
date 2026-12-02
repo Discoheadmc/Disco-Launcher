@@ -44,9 +44,6 @@ function makeOptions(overrides: Partial<GenerateLaunchOptions> = {}): GenerateLa
 
 describe('getAuthlibInjectorServer', () => {
   test('maps the Ely.by authority to the bare alias documented by Ely.by', () => {
-    // Ely.by answers https://ely.by with an ALI header pointing at
-    // https://account.ely.by/api/authlib-injector, so the javaagent argument
-    // must be the alias, not the full authority URL.
     expect(getAuthlibInjectorServer(ELYBY_AUTHORITY)).toBe('ely.by')
   })
 

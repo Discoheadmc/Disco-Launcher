@@ -1,16 +1,7 @@
 import type { GameType } from '@xmcl/game-data'
 
-/**
- * The brief metadata of a save
- */
 export interface SaveMetadata {
-  /**
-   * The level name
-   */
   levelName: string
-  /**
-   * The game mode
-   */
   mode: GameType
   cheat: boolean
   gameVersion: string
@@ -19,32 +10,14 @@ export interface SaveMetadata {
   time: number
 
   advancements: number
-  /**
-   * The world seed
-   */
   seed: string
 }
 
 export interface InstanceSaveHeader {
-  /**
-   * The path of the save directory
-   */
   path: string
-  /**
-   * The instance name
-   */
   instanceName: string
-  /**
-   * The file name of the save
-   */
   name: string
-  /**
-   * The icon url
-   */
   icon: string
-  /**
-   * If this save is a soft link to another save
-   */
   linkTo?: string
 
   curseforge?: {
@@ -53,16 +26,10 @@ export interface InstanceSaveHeader {
   }
 }
 
-/**
- * The brief info for a save under an instance
- */
 export interface InstanceSave extends SaveMetadata, InstanceSaveHeader {
 }
 
 export interface ResourceSaveMetadata extends SaveMetadata {
-  /**
-   * The relative path of the save root
-   */
   root: string
 }
 
@@ -87,41 +54,14 @@ export class Saves {
   }
 }
 
-/**
- * A datapack installed under a save's `datapacks/` folder.
- */
 export interface InstanceDatapack {
-  /**
-   * The full path of the datapack file (zip) or folder.
-   */
   path: string
-  /**
-   * The owner save folder path.
-   */
   savePath: string
-  /**
-   * The file/folder name (basename) of the datapack.
-   */
   fileName: string
-  /**
-   * The display name of the datapack.
-   */
   name: string
-  /**
-   * The icon data url (from pack.png). Empty string if not present.
-   */
   icon: string
-  /**
-   * The datapack description text.
-   */
   description: string
-  /**
-   * The pack format declared in pack.mcmeta.
-   */
   packFormat: number
-  /**
-   * The last modified time.
-   */
   mtime: number
 }
 

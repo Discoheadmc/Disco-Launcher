@@ -2,11 +2,6 @@ import { type InvalidDirectoryErrorCode } from '../services/BaseService'
 import { type SettingSchema } from './setting.schema'
 import { type ReleaseInfo } from './update'
 
-/**
- * The basic setting of the launcher.
- *
- * It also contains the some state properties of the launcher.
- */
 export class Settings implements SettingSchema {
   globalDisableAuthlibInjector = false
   globalDisableElyByAuthlib = false
@@ -20,35 +15,19 @@ export class Settings implements SettingSchema {
   globalPreExecuteCommand: string = ''
   globalFastLaunch = false
   globalHideLauncher = false
-  // Disco Launcher: close the window completely (not just hide) while a game
-  // runs. The app keeps running in the tray and recreates the window when the
-  // last game exits. See the measurement in the RAM audit report.
   globalFreeMemoryWhileGameRunning = true
-  // Disco Launcher: software compositing (no GPU). ~90 MB less RAM, ~3x idle
-  // CPU; applies after a restart.
   globalDisableHardwareAcceleration = false
   globalShowLog = false
   globalEnv: Record<string, string> = {}
   globalResolution: { width?: number; height?: number; fullscreen?: boolean; monitor?: string } = {}
   discordPresence = false
   developerMode = false
-  // Disco Launcher: gates the experimental layout features (inventory theme,
-  // new home). Off by default; an install that predates betaMode is migrated
-  // in the settings loader (xmcl-runtime/settings/pluginSettings.ts). The
-  // field stays undefined until then/on a fresh install.
   betaMode: boolean | undefined = false
-  // Disco Launcher: telemetry off by default.
   disableTelemetry = true
   linuxTitlebar = false
   windowTranslucent = false
   quickActionShortcut = ''
 
-  // Disco: UI identity. The inventory layout replaces the top menu bar and
-  // the left icon bar with a bottom hotbar, square instance slots and a
-  // tooltip detail panel. The new lobby replaces the instance grid with a
-  // large "last played" card plus a compact list. Both are independent.
-  // Defaults are ON (see setting.schema.ts); a missing key in an existing
-  // setting.json is filled with the default by the zod `.catch(true)`.
   inventoryTheme = true
   dashboardHome = true
   showMinecraftSnapshots = false
@@ -63,17 +42,8 @@ export class Settings implements SettingSchema {
   locale = ''
 
   theme = 'dark' as 'dark' | 'light' | 'system'
-  /**
-   * All supported languages of the launcher
-   */
   locales: {
-    /**
-     * The i18n locale key
-     */
     locale: string
-    /**
-     * The human readable name of the locale
-     */
     name: string
   }[] = []
 
@@ -85,9 +55,6 @@ export class Settings implements SettingSchema {
   enableDedicatedGPUOptimization = true
   apiSetsPreference: 'mojang' | 'bmcl' | '' = ''
   apiSets = [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }]
-  /**
-   * Is current environment connecting to internet?
-   */
   online = false
   replaceNatives: 'all' | 'legacy-only' | false = 'legacy-only'
 
@@ -95,7 +62,6 @@ export class Settings implements SettingSchema {
 
   httpProxyEnabled = false
 
-  /** User-provided CurseForge API key (Settings > Network > API Keys). */
   curseforgeApiKey = ''
 
   maxSockets = 0
@@ -106,13 +72,6 @@ export class Settings implements SettingSchema {
 
   databaseReady = false
 
-  /**
-   * Number of resource DB rows whose curseforge/modrinth metadata was
-   * detected as corrupted (e.g. a file path leaked into modrinth.versionId)
-   * during the startup sweep. The rows have already been healed
-   * (offending fields nulled); this count is purely a UI hint so the
-   * user knows some resource attribution was lost.
-   */
   corruptedResourceCount = 0
 
   invalidGameDataPath: InvalidDirectoryErrorCode = undefined
@@ -239,13 +198,7 @@ export class Settings implements SettingSchema {
   }
 
   localesSet(languages: {
-    /**
-     * The i18n locale key
-     */
     locale: string
-    /**
-     * The human readable name of the locale
-     */
     name: string
   }[]) {
     this.locales = languages

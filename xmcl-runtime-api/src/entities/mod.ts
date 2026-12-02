@@ -2,30 +2,15 @@ import type { ForgeModMetadata, ForgeModParseFailedError, ForgeModTOMLData } fro
 
 export interface ForgeModCommonMetadata extends ForgeModMetadata {
   modid: string
-  /**
-     * Display name
-     */
   name: string
-  /**
-     * Logo file path
-     */
   logoFile: string
 
-  /**
-     * Description of the mod
-     */
   description: string
 
   authors: string[]
 
   version: string
-  /**
-   * Accept minecraft version range
-   */
   acceptMinecraft: string
-  /**
-   * Accept forge version range
-   */
   acceptForge: string
 }
 
@@ -95,7 +80,6 @@ export function normalizeForgeModMetadata(metadata: ForgeModMetadata): ForgeModC
     result.logoFile = modInfo.logoFile
 
     if (modInfo.modid === 'optifine') {
-      // handle optifine explicitly
       result.modid = annotation.modid || modInfo.modid
       result.version = annotation.version || result.version
       result.description = modInfo.description || annotation.description || ''

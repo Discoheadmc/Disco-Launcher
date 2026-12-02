@@ -6,27 +6,12 @@ export function getInstanceModStateKey(path: string) {
   return `instance-mods://${path}`
 }
 
-/**
- * Provide the abilities to import/export mods files to instance
- */
 export interface InstanceModsService extends InstanceResourcesService {
-  /**
-   * Mark mods enabled
-   */
   enable(options: UpdateInstanceResourcesOptions): Promise<void>
-  /**
-   * Mark mods disabled
-   */
   disable(options: UpdateInstanceResourcesOptions): Promise<void>
-  /**
-   * Install mods to the server instance.
-   */
   installToServerInstance(options: UpdateInstanceResourcesOptions): Promise<void>
 
   getServerInstanceMods(path: string): Promise<Array<{ fileName: string; ino: number }>>
-  /**
-   * Search the installed mods cache.
-   */
   searchInstalled(keyword: string): Promise<Resource[]>
 }
 
