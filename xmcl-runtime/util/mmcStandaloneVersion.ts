@@ -13,17 +13,12 @@ export interface MmcStandaloneVersionOptions {
   refreshVersion: (id: string) => Promise<unknown>
 }
 
-/**
- * Persist only a version reconstructed from the supported MultiMC patch fields.
- * ZIP and directory imports share IDs, local-library validation and registration.
- */
 export async function persistMmcStandaloneVersion({
   manifest, name, gameDirectory, readLocalLibrary, refreshVersion,
 }: MmcStandaloneVersionOptions): Promise<string | undefined> {
   const version = getMmcVersionFromManifest(manifest, 'mmc')
   if (!version) return undefined
 
-  // Names alone collide across packs (and with installed vanilla versions).
   const hash = createHash('sha256').update(JSON.stringify(version)).digest('hex').slice(0, 16)
   const id = `mmc-${filenamify(name || 'instance', { maxLength: 80 }).trim() || 'instance'}-${hash}`
   version.id = id

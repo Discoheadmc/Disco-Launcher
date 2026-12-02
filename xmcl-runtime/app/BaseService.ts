@@ -119,7 +119,6 @@ export class BaseService extends AbstractService implements IBaseService {
   }
 
   async addSteamShortcut(): Promise<boolean> {
-    // Find Steam userdata directory
     const steamPaths: string[] = []
     if (process.platform === 'win32') {
       if (process.env['PROGRAMFILES(X86)']) {
@@ -133,7 +132,6 @@ export class BaseService extends AbstractService implements IBaseService {
     } else if (process.platform === 'darwin') {
       steamPaths.push(join(os.homedir(), 'Library/Application Support/Steam'))
     } else {
-      // Linux
       steamPaths.push(join(os.homedir(), '.steam/steam'))
       steamPaths.push(join(os.homedir(), '.local/share/Steam'))
     }
@@ -194,25 +192,14 @@ export class BaseService extends AbstractService implements IBaseService {
     return false
   }
 
-  /**
-   * A electron provided function to show item in directory
-   * @param item The path to the file item
-   */
   showItemInDirectory(item: string) {
     this.app.shell.showItemInFolder(item)
   }
 
-  /**
-   * A safe method that only open directory. If the `path` is a file, it won't execute it.
-   * @param path The directory path.
-   */
   openDirectory(path: string) {
     return this.app.shell.openDirectory(path)
   }
 
-  /**
-   * Quit and install the update once the update is ready
-   */
   @Singleton()
   async quitAndInstall() {
     const settings = await this.getSettings()
@@ -231,20 +218,12 @@ export class BaseService extends AbstractService implements IBaseService {
     }
   }
 
-  /**
-   * Check launcher update.
-   * Disco Launcher: update checking is disabled entirely. The method stays as
-   * a no-op so existing IPC callers (e.g. a stale renderer bundle) succeed.
-   */
   @Singleton()
   async checkUpdate() {
     const settings = await this.getSettings()
     settings.updateStatusSet('none')
   }
 
-  /**
-   * Download the update if there is available update
-   */
   @Singleton()
   async downloadUpdate() {
     const settings = await this.getSettings()
@@ -269,7 +248,6 @@ export class BaseService extends AbstractService implements IBaseService {
         tracker: getTracker(task),
         abortSignal: task.controller.signal,
       }).then(() => {
-        // A host updater may swallow AbortError rather than reject its download.
         task.controller.signal.throwIfAborted()
       }),
     )
@@ -293,11 +271,6 @@ export class BaseService extends AbstractService implements IBaseService {
       const filePath = join(logsDir, file)
       const fStat = await stat(filePath).catch(() => undefined)
       if (fStat?.isFile()) {
-        // Read the log into a buffer first. Log files may still be written to
-        // while we export, and yazl's addFile defers reading until the zip is
-        // finalized. If the file size changes between stat and read, the entry
-        // becomes corrupt. Snapshotting via addBuffer captures size + content
-        // atomically and avoids producing a broken zip.
         const content = await readFile(filePath).catch(() => undefined)
         if (content) {
           zipFile.addBuffer(content, join('logs', file))
@@ -336,22 +309,16 @@ export class BaseService extends AbstractService implements IBaseService {
       })
     }
 
-    // Nothing to do if the destination is already the current root. Without
-    // this guard the launcher would relaunch and re-migrate into itself.
     const current = await this.app.registry.get(kGameDataPath).then((f) => f())
     if (resolve(current) === resolve(destination)) {
       return
     }
 
-    // Drop any stale migration arguments left in argv by a previous migration.
-    // The relaunched process reads the migration target from argv, so a
-    // leftover flag would otherwise win over the new destination and make the
-    // migration silently do nothing.
     const argv = process.argv.slice(1)
     const cleaned: string[] = []
     for (let i = 0; i < argv.length; i++) {
       if (argv[i] === '--migrate' || argv[i] === '--migration-traceparent') {
-        i++ // also skip its value
+        i++
         continue
       }
       cleaned.push(argv[i])

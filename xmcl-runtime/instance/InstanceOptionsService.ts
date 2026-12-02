@@ -29,11 +29,6 @@ import {
 import { requireString } from '../util/object'
 import { existsSync } from 'fs'
 
-/**
- * Top-level files under `<instance>/server/` that the agent / UI may read &
- * write directly. Restricted to a fixed allowlist so callers cannot read or
- * overwrite arbitrary paths.
- */
 const SERVER_FILES = new Set([
   'server.properties',
   'eula.txt',
@@ -44,14 +39,6 @@ const SERVER_FILES = new Set([
   'usercache.json',
 ])
 
-/**
- * Disco: display names for the Minecraft language codes the asset index lists.
- *
- * Versions from 1.19.2 on ship no `pack.mcmeta` in the client jar, and the
- * per-language files only carry `language.name` once downloaded, so the
- * launcher keeps its own table for the well-known codes. A code that is not
- * listed still shows in the dropdown - it just displays as its own code.
- */
 const GAME_LANGUAGE_NAMES: Record<string, [string, string]> = {
   af_za: ['Afrikaans', ''],
   ar_sa: ['العربية', ''],
@@ -154,9 +141,6 @@ const GAME_LANGUAGE_NAMES: Record<string, [string, string]> = {
   yo_ng: ['Yorùbá', ''],
 }
 
-/**
- * The service to watch game setting (options.txt) and shader options (optionsshader.txt)
- */
 @ExposeServiceKey(InstanceOptionsServiceKey)
 export class InstanceOptionsService extends AbstractService implements IInstanceOptionsService {
   constructor(
@@ -192,11 +176,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     await writeFile(path, content)
   }
 
-  /**
-   * Resolve a top-level server file to its absolute path, rejecting anything
-   * that is not in the {@link SERVER_FILES} allowlist (including subpaths and
-   * path traversal).
-   */
   #resolveServerFile(instancePath: string, file: string) {
     if (basename(file) !== file || !SERVER_FILES.has(file)) {
       throw new AnyError('ServerFileError', `Invalid or unsupported server file: ${file}`)
@@ -216,14 +195,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     await writeFile(target, content)
   }
 
-  /**
-   * Disco: the languages the instance's own Minecraft version offers.
-   *
-   * The version may not be downloaded yet (a freshly created instance), so
-   * every source is optional: the asset index decides which languages exist,
-   * the client jar's `pack.mcmeta` supplies their names, and the built-in list
-   * covers the rest.
-   */
   async getGameLanguages(instancePath: string): Promise<{ languages: GameLanguageEntry[]; approximate: boolean }> {
     try {
       const id = await readJson(join(instancePath, 'instance.json'))
@@ -231,7 +202,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
         .catch(() => '')
       if (!id) return this.#fallbackGameLanguages()
 
-      // Which languages the version ships — the asset index.
       const versionJsonPath = this.getPath('versions', id, `${id}.json`)
       const assetsId = await readJson(versionJsonPath)
         .then((v: any) => (typeof v?.assets === 'string' ? v.assets : ''))
@@ -249,7 +219,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
         }
       }
 
-      // Their names/regions — the client jar's pack.mcmeta.
       const meta: Record<string, { name?: string; region?: string }> = {}
       const jarPath = this.getPath('versions', id, `${id}.jar`)
       if (existsSync(jarPath)) {
@@ -274,16 +243,9 @@ export class InstanceOptionsService extends AbstractService implements IInstance
 
       if (codes.size === 0) return this.#fallbackGameLanguages()
 
-      // pack.mcmeta may carry a few codes the asset index lacks (custom
-      // languages); include them so the list stays what the game would show.
       for (const code of Object.keys(meta)) codes.add(code)
-      // en_us ships inside the client jar, so the asset index of a 1.19.2+
-      // version does not list it - it is the game default either way.
       codes.add('en_us')
 
-      // 1.19.2+ ships no pack.mcmeta in the client jar, so the names come from
-      // the launcher's own table for those versions; pack.mcmeta (≤1.19.1) and
-      // the per-language asset objects still take precedence when present.
       const languages = [...codes]
         .map(code => {
           const builtin = GAME_LANGUAGE_NAMES[code]
@@ -302,7 +264,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     }
   }
 
-  /** Disco: a small, always-available list with native names. */
   #fallbackGameLanguages(): { languages: GameLanguageEntry[]; approximate: boolean } {
     const codes = Object.keys(GAME_LANGUAGE_NAMES)
     return {
@@ -313,11 +274,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     }
   }
 
-  /**
-   * Resolve a `config/`-relative path to an absolute path, guarding against
-   * path traversal (e.g. `../options.txt`). Throws if the resolved path would
-   * escape the instance `config` directory.
-   */
   #resolveConfigPath(instancePath: string, filePath: string) {
     const configDir = resolve(instancePath, 'config')
     const target = resolve(configDir, filePath)
@@ -453,9 +409,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     )
   }
 
-  /**
-   * Load `optionsshader.txt` file
-   */
   async getShaderOptions(instancePath: string) {
     const optionsPath = join(instancePath, 'optionsshaders.txt')
 
@@ -509,15 +462,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       try {
         result.resourcePacks = JSON.parse(raw)
       } catch (e) {
-        // options.txt's `resourcePacks:` line stores a JSON array on a
-        // single line. We've observed truncated values in telemetry
-        // (issue #1469 — partial writes by other launchers / crashes
-        // mid-save: `[`, `["`, `["vanilla","fabric","file/Foo.zip"`).
-        // Salvage what we can with a lenient regex, then silently fall
-        // back to `[]`. The previous explicit telemetry probe was kept
-        // only until we could see the pattern — we now have plenty of
-        // samples; sending it as an exception every time pollutes
-        // App Insights for no operational gain.
         const recovered: string[] = []
         const re = /"((?:[^"\\]|\\.)*)"/g
         let m: RegExpExecArray | null
@@ -582,7 +526,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       string,
       string
     >
-    // Decode Java-style unicode escape sequences
     for (const key of Object.keys(options)) {
       if (typeof options[key] === 'string') {
         options[key] = decodeUnicodeEscapes(options[key])
@@ -621,8 +564,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       this.log(`Edit gamesetting: ${JSON.stringify(diff, null, 4)} to ${instancePath}`)
       const optionsTxtPath = join(instancePath, 'options.txt')
 
-      // Patch the raw file line-by-line so keys we are not changing keep their
-      // exact formatting and order — only the changed lines are rewritten.
       let raw = ''
       try {
         raw = await readFile(optionsTxtPath, 'utf-8')
@@ -649,9 +590,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       let content = outLines.join(eol)
       if (!content.endsWith(eol)) content += eol
 
-      // Keep a single rolling backup of the previous file so a bad edit can be
-      // recovered manually, then write through a temp file + rename so an
-      // interrupted write can never leave a half-written options.txt behind.
       if (existsSync(optionsTxtPath)) {
         await copyFile(optionsTxtPath, optionsTxtPath + '.bak').catch(() => undefined)
       }

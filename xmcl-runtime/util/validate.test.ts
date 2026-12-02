@@ -20,7 +20,6 @@ describe('validateDirectory', () => {
   it('warns when the path is a standard .minecraft folder', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'validate-mc-'))
     try {
-      // An existing, writable, empty .minecraft directory reaches the warning.
       await ensureDir(join(dir, '.minecraft'))
       await expect(validateDirectory(platform, join(dir, '.minecraft'))).resolves.toBe('minecraft')
     } finally {

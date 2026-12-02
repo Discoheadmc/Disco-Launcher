@@ -35,7 +35,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
     launchService.on('minecraft-start', () => {
       if (this.active) {
         this.queue.waitForUnlock().then(() => {
-          // deactivate once game started
           this.active = false
           this.resourceManager.clear()
           this.cachedBlocks = undefined
@@ -71,7 +70,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
   }
 
   protected async updateResourcePacks(instancePath: string, resourcePacks: string[]) {
-    // const release = await this.queue.waitInline()
 
     try {
       const loadedPacks = this.resourceManager.list as NamedResourcePackWrapper[]
@@ -82,14 +80,12 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
       }
 
       this.log(`Load resource packs to preview: [${resourcePacks.join(', ')}]`)
-      // load the pack if the present
       if (resourcePacksPaths.length !== loadedPacks.length ||
         resourcePacksPaths.some((path, i) => loadedPacks[i]?.path !== path)) {
         for (let i = 0; i < resourcePacksPaths.length; i++) {
           const path = resourcePacksPaths[i]
           const cached = loadedPacks.find((e) => e.path === path)
           if (!cached) {
-            // if not present, load from file
             await this.loadResourcePack(path)
             this.log(`Load new resource pack: ${path}`)
           } else {
@@ -100,7 +96,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
         this.log('The resource pack content not changed')
       }
 
-      // re-order the list
       const copy = [...loadedPacks]
       if (resourcePacksPaths.some((path, i) => path !== loadedPacks[i].path)) {
         for (let i = 0; i < resourcePacksPaths.length; i++) {
@@ -108,12 +103,10 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
         }
       }
       const toRemove = copy.filter((v) => resourcePacksPaths.indexOf(v.path) === -1)
-      // close redundant
       for (const pack of toRemove) {
         pack.source.fs.close()
       }
       this.log(`Release resource pack [${toRemove.join(', ')}]`)
-      // remove redundant
       while (loadedPacks.length > resourcePacksPaths.length) {
         loadedPacks.pop()
       }
@@ -123,7 +116,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
   }
 
   async loadModel(modelPath: string) {
-    // await this.updateResourcePacks(this.instanceGameSettingService.state.options.resourcePacks)
     this.log(`Load model ${modelPath}`)
 
     const model = await this.modelLoader.loadModel(modelPath)
@@ -136,10 +128,7 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
   }
 
   async getBlockStates(gameVersion: string): Promise<BlockStateJson[]> {
-    // TODO: handle error
-    // const gameVersion = this.instanceVersionService.state.version!.id
     if (this.cachedJsonVersion === gameVersion && this.cachedBlocks) {
-      // cache hit
       this.log(`Use cached ${this.cachedBlocks.length} blockstates from ${gameVersion}.jar`)
       return this.cachedBlocks
     }
@@ -147,7 +136,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
     this.active = true
 
     if (this.resourceManager.list.length === 0) {
-      // if no resource packs loaded, load it...
       if (!this.queue.isLocked()) {
         // TODO: fix this
         // await this.updateResourcePacks(this.instanceGameSettingService.state.resourcePacks)

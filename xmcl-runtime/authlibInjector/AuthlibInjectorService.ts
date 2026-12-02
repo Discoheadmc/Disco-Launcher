@@ -21,9 +21,6 @@ import { getTracker } from '~/util/taskHelper'
 
 const AUTHLIB_ORG_NAME = 'org.to2mbn:authlibinjector'
 
-/**
- * Majorly support the third party skin using authlib injector
- */
 @ExposeServiceKey(AuthlibInjectorServiceKey)
 export class AuthlibInjectorService extends AbstractService implements IAuthlibInjectorService {
   #abortController = new AbortController()
@@ -54,7 +51,6 @@ export class AuthlibInjectorService extends AbstractService implements IAuthlibI
       const info = LibraryInfo.resolve(name)
       const path = mc.getLibraryByPath(info.path)
 
-      // Skip download if the file already exists with matching checksum
       if (content.checksums?.sha256) {
         const valid = await validateSha256(path, content.checksums.sha256)
         if (valid) {
@@ -64,9 +60,6 @@ export class AuthlibInjectorService extends AbstractService implements IAuthlibI
       }
 
       const url = new URL(content.download_url)
-      // Only fall back to third-party mirrors when the user's api-set
-      // preference allows it (bmcl, or "auto" inside the GFW). Official /
-      // outside-GFW users download straight from the original host.
       const allSets = shouldOverrideApiSet(this.settings, this.gfw.inside)
         ? getApiSets(this.settings)
         : []

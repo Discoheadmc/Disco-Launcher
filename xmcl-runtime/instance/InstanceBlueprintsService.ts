@@ -27,36 +27,15 @@ import { LauncherApp } from '../app/LauncherApp'
 import { AbstractInstanceDomainService } from './AbstractInstanceDomainService'
 
 interface TexContext {
-  /** namespace (modid) -> jar path */
   nsJar: Map<string, string>
-  /**
-   * namespace -> opened jar (null = no jar / failed to open). The value is the
-   * in-flight open promise, memoized synchronously so concurrent requests for
-   * the same namespace share a single open instead of racing to open (and leak)
-   * duplicate handles.
-   */
   fs: Map<string, Promise<FileSystem | null>>
-  /** memo of resolved block-texture PNGs (null = negative) keyed by block id */
   png: Map<string, Buffer | null>
-  /** in-flight/parsed lang files keyed by `${namespace}|${mcLang}` */
   lang: Map<string, Promise<Record<string, string>>>
-  /** reset the idle-eviction timer */
   touch: () => void
 }
 
-/**
- * Manage blueprint / schematic files of an instance, with conversion, smart
- * block replacement, material list and 3D preview support.
- */
 @ExposeServiceKey(InstanceBlueprintsServiceKey)
 export class InstanceBlueprintsService extends AbstractInstanceDomainService implements IInstanceBlueprintsService {
-  /**
-   * Global texture lookup cache: the resolved `namespace -> jar` map, the
-   * lazily-opened jars, and the memoized lang files and block-texture PNGs.
-   * Evicted together after a short idle so file handles aren't held open and
-   * the memoized buffers don't grow unbounded. A block id (`namespace:id`) maps
-   * to immutable texture content, so the cache is shared across instances.
-   */
   private texContext?: Promise<TexContext>
 
   constructor(
@@ -65,10 +44,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
   ) {
     super(app, ResourceDomain.Blueprints)
 
-    // Serve block textures over a cacheable, instance-independent URL so the
-    // renderer leverages the browser HTTP cache instead of round-tripping
-    // base64 through IPC. The block id is unique and its texture is immutable,
-    // so it is the whole cache key: http://launcher/block-texture?block=ns:id
     app.protocol.registerHandler('http', async ({ request, response }) => {
       if (request.url.host !== 'launcher' || request.url.pathname !== '/block-texture') {
         return
@@ -125,12 +100,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
     }
   }
 
-  /**
-   * Resolve a single block's texture PNG, reusing a global cache of the
-   * `namespace -> jar` map and opened jars so concurrent per-block requests
-   * don't reopen jars. The resolved PNG (or a negative result) is memoized per
-   * block id so repeated requests skip all jar I/O entirely.
-   */
   private async getBlockTexturePng(block: string): Promise<Buffer | undefined> {
     if (!block || block === 'minecraft:air') return undefined
     const ctx = await this.getTexContext()
@@ -144,17 +113,12 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
   }
 
   private async resolveBlockTexturePng(ctx: TexContext, block: string): Promise<Buffer | undefined> {
-    // Read a jar entry directly and treat a missing entry as `undefined`.
-    // Probing with `existsFile` first is O(N) over every jar entry on a miss
-    // (tens of thousands in a vanilla client jar), and most blocks miss the
-    // direct-texture path, so we rely on the O(1) entry lookup inside readFile.
     const read = async (namespace: string, assetPath: string): Promise<Buffer | undefined> => {
       const fs = await this.ensureNamespaceFs(ctx, namespace)
       if (!fs) return undefined
       try {
         return Buffer.from(await fs.readFileBuffered(assetPath))
       } catch {
-        // missing entry or broken source
         return undefined
       }
     }
@@ -198,15 +162,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
     return result
   }
 
-  /**
-   * Load and cache a namespace's lang file (en_us merged with the requested
-   * locale, locale taking precedence).
-   *
-   * For the vanilla `minecraft` namespace only `en_us.json` ships inside the
-   * client jar — every other language lives in the shared assets-objects store
-   * referenced by the asset index — so non-English vanilla translations are read
-   * from there.
-   */
   private getLang(ctx: TexContext, namespace: string, mcLang: string): Promise<Record<string, string>> {
     const cacheKey = `${namespace}|${mcLang}`
     let pending = ctx.lang.get(cacheKey)
@@ -215,13 +170,10 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
       const lang: Record<string, string> = {}
       const fs = await this.ensureNamespaceFs(ctx, namespace)
 
-      // Base: en_us from the jar.
       await assignJarLang(fs, namespace, 'en_us', lang)
 
       if (mcLang !== 'en_us') {
-        // The locale file may be in the jar (mods bundle theirs; resource packs).
         await assignJarLang(fs, namespace, mcLang, lang)
-        // Vanilla locales live in the shared assets store, not the jar.
         if (namespace === 'minecraft') {
           const fromAssets = await this.getVanillaLangFromAssets(mcLang).catch(() => undefined)
           if (fromAssets) Object.assign(lang, fromAssets)
@@ -234,10 +186,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
     return pending
   }
 
-  /**
-   * Read a vanilla lang file (e.g. `zh_cn`) from the shared assets-objects store
-   * via the newest asset index.
-   */
   private async getVanillaLangFromAssets(mcLang: string): Promise<Record<string, string> | undefined> {
     const root = this.getPath()
     const indexesDir = join(root, 'assets', 'indexes')
@@ -298,12 +246,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
     return pending.then((fs) => fs ?? undefined)
   }
 
-  /**
-   * Open an installed Minecraft client jar that actually contains vanilla block
-   * textures. Modded version folders (forge/fabric) often ship a thin jar with
-   * no `assets/minecraft/...`, so we prefer pure-vanilla version folders
-   * (newest first) and verify a sentinel texture before accepting a jar.
-   */
   private async resolveVanillaFs(): Promise<FileSystem | undefined> {
     const versionsDir = join(this.getPath(), 'versions')
     const dirs = await readdir(versionsDir).catch(() => [] as string[])
@@ -330,11 +272,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
     return undefined
   }
 
-  /**
-   * Build a global `namespace -> jar path` map from the cached mod metadata of
-   * every known mod (a texture namespace equals the modid for the vast majority
-   * of mods), so a namespace resolves to a single jar without scanning files.
-   */
   private async buildNamespaceJarMap(): Promise<Map<string, string>> {
     const map = new Map<string, string>()
     const resourceManager = await this.app.registry.getOrCreate(kResourceManager)
@@ -394,10 +331,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
   }
 }
 
-/**
- * Merge a namespace's lang file from an opened jar into `target`. Missing or
- * malformed files are ignored.
- */
 async function assignJarLang(
   fs: FileSystem | undefined,
   namespace: string,
@@ -422,10 +355,6 @@ function stripExtension(name: string) {
   return dot === -1 ? name : name.slice(0, dot)
 }
 
-/**
- * Map an app/vue-i18n locale (e.g. `zh-CN`, `en`) to a Minecraft lang code
- * (e.g. `zh_cn`, `en_us`).
- */
 function toMcLang(locale: string): string {
   const lower = (locale || 'en').toLowerCase().replace('-', '_')
   if (lower.includes('_')) return lower
@@ -438,22 +367,12 @@ function toMcLang(locale: string): string {
   return defaults[lower] ?? `${lower}_${lower}`
 }
 
-/**
- * Split a namespaced id like `mcwroofs:deepslate_roof` or
- * `minecraft:block/deepslate` into `[namespace, path]`. Defaults the namespace
- * to `minecraft` when absent.
- */
 function splitNamespaced(id: string): [string, string] {
   const colon = id.indexOf(':')
   if (colon === -1) return ['minecraft', id]
   return [id.slice(0, colon), id.slice(colon + 1)]
 }
 
-/**
- * Pick a representative texture reference from a model's `textures` map,
- * resolving `#variable` indirections. Returns a concrete reference (possibly
- * namespaced) or `undefined`.
- */
 function pickTextureRef(textures: Record<string, string>): string | undefined {
   const order = ['all', 'top', 'side', 'end', 'front', 'texture', 'particle', 'cross', 'rail', 'wall', 'pane']
   const keys = [...order.filter((k) => k in textures), ...Object.keys(textures)]
@@ -470,10 +389,6 @@ function pickTextureRef(textures: Record<string, string>): string | undefined {
   return undefined
 }
 
-/**
- * Collect the mod ids declared by a resource's metadata. The asset namespace
- * equals the modid for the vast majority of mods.
- */
 function modIdsOf(meta: any): string[] {
   const ids: string[] = []
   if (meta.forge?.modid) ids.push(meta.forge.modid)

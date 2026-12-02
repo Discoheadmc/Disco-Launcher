@@ -49,17 +49,6 @@ export const pluginServicesHandler =
       return instances[skey as string] as T
     }
 
-    /**
-     * Handle a service call from a client.
-     *
-     * If the result of the service call is a state object, this will try to trace the sync state of the state object.
-     *
-     * @param client The client calling this service
-     * @param serviceName The service name
-     * @param serviceMethod The service function name
-     * @param payload The payload
-     * @returns The service call result
-     */
     const handleServiceCall = async (
       client: Client,
       serviceName: string,
@@ -160,7 +149,6 @@ export const pluginServicesHandler =
           logger.error(err, serviceName)
         }
 
-        // serailize the error and send to client
         const error = await getSerializedError(exception || e, {
           origin: 'runtime-service',
           serviceName,

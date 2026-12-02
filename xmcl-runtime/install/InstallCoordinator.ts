@@ -104,9 +104,6 @@ import { selectLocalVersion } from './versionSelection'
 
 const DIAGNOSIS_FRESHNESS_MS = 30_000
 
-/**
- * Version install service provide some functions to install Minecraft/Forge/Liteloader, etc. version
- */
 export class InstallCoordinator {
   private installContext = new AsyncLocalStorage<{
     timings: Array<{ task: string; type: InstallTask['type']; startedAt: number; duration: number }>
@@ -177,9 +174,6 @@ export class InstallCoordinator {
   ): (url: string, init?: RequestInit) => Promise<Response> {
     return (i, init) => {
       const url = new URL(i)
-      // When mirrors must NOT be used (official preference, or "auto"
-      // outside the GFW), ignore the configured api-sets entirely so we
-      // never touch a third-party mirror — even as a parallel fallback.
       const apis = (preferDefault ? apiSets : []).map((a) => a + metaPath)
       if (preferDefault) {
         apis.unshift(url.protocol + '//' + url.host)
@@ -229,15 +223,8 @@ export class InstallCoordinator {
     const allSets = getApiSets(this.settings)
 
     if (shouldOverrideApiSet(this.settings, this.gfw.inside)) {
-      // `getApiSets` already puts the preferred (e.g. bmcl) set first.
-      // The adaptive controller drops slow mirror assignments and
-      // re-requests the signed API for a faster one, so the previous
-      // "list bmcl three extra times" fallback trick is no longer
-      // needed. Official is kept as the final hard-failure fallback.
       allSets.push({ name: 'mojang', url: '' })
     } else {
-      // Official / non-bmcl users must never touch third-party mirrors,
-      // even as a fallback — download straight from the official source.
       allSets.length = 0
       allSets.push({ name: 'mojang', url: '' })
     }
@@ -302,7 +289,6 @@ export class InstallCoordinator {
         })
         .filter((v) => !!v)
 
-    // forge
     options.mavenHost = allSets.map((api) => (api.url ? `${api.url}/maven` : DEFAULT_FORGE_MAVEN))
     options.java = overrides.java || this.javaService.getPreferredJava()?.path || ''
     options.spawn = (cmd, args, opts) => {
@@ -317,7 +303,6 @@ export class InstallCoordinator {
             `-Dhttps.proxyPort=${parsed.port}`,
           )
         } else {
-          // use system proxy
           a.unshift('-Djava.net.useSystemProxies=true')
         }
       }
@@ -361,8 +346,6 @@ export class InstallCoordinator {
     if (installer) {
       return installer(version)
     }
-    // OptiFine is served only from BMCLAPI. Respect the user's api-set
-    // preference: official / outside-GFW users must not touch the mirror.
     if (!shouldOverrideApiSet(this.settings, this.gfw.inside)) {
       throw new AnyError(
         'OptifineNoMirrorError',
@@ -1472,8 +1455,6 @@ export class InstallCoordinator {
         { count: (issue.libraries?.length ?? 0) + (issue.assets?.length ?? 0) + (issue.jar ? 1 : 0) },
       )
       const resolved = await this.versionService.resolveLocalVersion(recipe.version)
-      // Standalone Prism versions contain their own Java requirements and may
-      // have no separate vanilla version JSON installed.
       const java = resolveJava(recipe.version)
       const jarFile = issue.jar ? resolveMinecraftJarInstallFile(resolved, options) : undefined
       const jar = jarFile

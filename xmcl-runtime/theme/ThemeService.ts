@@ -12,18 +12,8 @@ import { LauncherApp } from '../app/LauncherApp'
 import { ZipFile } from 'yazl'
 import { getDesktopWallpaper } from './getDesktopWallpaper'
 
-const MAX_CSS_SIZE = 1024 * 1024 // 1 MB
-/**
- * Disco: upper bound for theme media (background image / video). The file is
- * copied into the launcher's own data folder, so an unbounded pick would let a
- * raw screen capture balloon the app data. 150 MB still fits a long loop.
- */
+const MAX_CSS_SIZE = 1024 * 1024
 const MAX_THEME_MEDIA_SIZE = 150 * 1024 * 1024
-/**
- * The single custom CSS file for the current theme. It lives next to theme.json
- * and is bundled into / replaced by the theme zip. The enable/disable state is
- * stored in theme.json (settings.customCssEnabled).
- */
 const CUSTOM_CSS_FILE = 'theme.css'
 
 @ExposeServiceKey(ThemeServiceKey)
@@ -32,29 +22,21 @@ export class ThemeService extends AbstractService implements IThemeService {
     super(app, () => this.migrateThemeFolder())
   }
 
-  /**
-   * Migrate from old folder structure (themes/) to new structure (theme-media/ + theme.json)
-   */
   private async migrateThemeFolder() {
     const oldThemesFolder = this.getAppDataPath('themes')
     const newMediaFolder = this.getAppDataPath('theme-media')
     const themeJsonPath = this.getAppDataPath('theme.json')
 
-    // Check if migration is needed
     if (!existsSync(oldThemesFolder)) {
       return
     }
 
-    // Check if there's a default.json in the old themes folder (old format)
     const defaultThemeFile = join(oldThemesFolder, 'default.json')
     if (!existsSync(defaultThemeFile)) {
-      // No default theme to migrate, but might have media files
-      // Check for any json files that might be theme configs
       const files = await readdir(oldThemesFolder).catch(() => [])
       const jsonFiles = files.filter(f => f.endsWith('.json'))
 
       if (jsonFiles.length === 0) {
-        // No theme configs, just media files - move them to new location
         const mediaFiles = files.filter(f => !f.endsWith('.json') && !f.endsWith('.xtheme'))
         if (mediaFiles.length > 0 && !existsSync(newMediaFolder)) {
           this.log(`Migrating ${mediaFiles.length} media files from themes/ to theme-media/`)
@@ -68,7 +50,6 @@ export class ThemeService extends AbstractService implements IThemeService {
         return
       }
 
-      // Use the first json file found as the theme to migrate
       const themeFile = join(oldThemesFolder, jsonFiles[0])
       const themeData = await readJSON(themeFile).catch(() => undefined) as ThemeData | undefined
       if (themeData) {
@@ -77,7 +58,6 @@ export class ThemeService extends AbstractService implements IThemeService {
       return
     }
 
-    // Read the default theme
     const themeData = await readJSON(defaultThemeFile).catch(() => undefined) as ThemeData | undefined
     if (!themeData) {
       return
@@ -89,7 +69,6 @@ export class ThemeService extends AbstractService implements IThemeService {
   private async migrateThemeData(themeData: ThemeData, oldThemesFolder: string, newMediaFolder: string, themeJsonPath: string) {
     this.log('Migrating theme from old format to new format')
 
-    // Collect all media URLs from the theme
     const mediaUrls = new Set<string>()
     for (const asset of Object.values(themeData.assets ?? {})) {
       if (Array.isArray(asset)) {
@@ -103,10 +82,8 @@ export class ThemeService extends AbstractService implements IThemeService {
       }
     }
 
-    // Create new media folder
     await ensureDir(newMediaFolder)
 
-    // Move only the media files referenced by the theme
     for (const url of mediaUrls) {
       const fileName = url.substring('http://launcher/theme-media/'.length)
       const srcPath = join(oldThemesFolder, fileName)
@@ -118,23 +95,19 @@ export class ThemeService extends AbstractService implements IThemeService {
       }
     }
 
-    // Write the theme.json
     if (!existsSync(themeJsonPath)) {
       await writeJson(themeJsonPath, themeData, { spaces: 2 })
     }
 
-    // Convert remaining .json files to .xtheme in themes folder
     const files = await readdir(oldThemesFolder).catch(() => [])
     for (const file of files) {
       if (file.endsWith('.json')) {
         const srcPath = join(oldThemesFolder, file)
         const themeName = file.replace('.json', '')
-        // Skip if already migrated as current theme
         if (themeName === 'default' && existsSync(themeJsonPath)) {
           await unlink(srcPath).catch(() => { })
           continue
         }
-        // Convert to xtheme
         const storedThemeData = await readJSON(srcPath).catch(() => undefined) as ThemeData | undefined
         if (storedThemeData) {
           await this.createXTheme(storedThemeData, oldThemesFolder, join(oldThemesFolder, `${themeName}.xtheme`))
@@ -168,8 +141,6 @@ export class ThemeService extends AbstractService implements IThemeService {
       }
     }
     zipFile.addBuffer(Buffer.from(JSON.stringify(data, null, 2)), 'theme.json')
-    // Bundle the single custom CSS file so it travels with the theme. The
-    // enable/disable state lives in theme.json (settings.customCssEnabled).
     const css = await this.getCustomCss()
     if (css) {
       zipFile.addBuffer(Buffer.from(css, 'utf-8'), CUSTOM_CSS_FILE)
@@ -190,9 +161,6 @@ export class ThemeService extends AbstractService implements IThemeService {
   }
 
   async addMedia(filePath: string): Promise<MediaData> {
-    // Disco: a background video is copied into the launcher's own data folder
-    // and re-read on every launch, so keep every theme media file bounded.
-    // 150 MB still allows a long 1080p loop while blocking raw screen captures.
     const fileStat = await stat(filePath).catch(() => undefined)
     if (fileStat && fileStat.size > MAX_THEME_MEDIA_SIZE) {
       throw new Error(`Media file is too large: ${Math.round(fileStat.size / 1024 / 1024)} MB (limit ${MAX_THEME_MEDIA_SIZE / 1024 / 1024} MB)`)
@@ -214,7 +182,6 @@ export class ThemeService extends AbstractService implements IThemeService {
 
   async removeMedia(url: string): Promise<void> {
     const path = this.getAppDataPath('theme-media', url.substring('http://launcher/theme-media/'.length))
-    // path should be under appdata/theme-media
     if (!path.startsWith(this.getAppDataPath('theme-media'))) {
       return
     }
@@ -274,7 +241,6 @@ export class ThemeService extends AbstractService implements IThemeService {
       throw new Error('Theme not found')
     }
 
-    // Import the theme, which will replace current theme
     return this.importTheme(themeFile)
   }
 
@@ -313,7 +279,6 @@ export class ThemeService extends AbstractService implements IThemeService {
       throw new Error('Invalid theme file: missing theme.json')
     }
 
-    // Read theme.json from zip
     const readable = await openEntryReadStream(zipFile, themeEntry)
     const themeJsonContent = await new Promise<Buffer>((resolve, reject) => {
       const buffers: Buffer[] = []
@@ -323,11 +288,9 @@ export class ThemeService extends AbstractService implements IThemeService {
     })
     const data = JSON.parse(themeJsonContent.toString()) as ThemeData
 
-    // Clear and recreate theme-media folder
     const mediaFolder = this.getAppDataPath('theme-media')
     await emptyDir(mediaFolder)
 
-    // Extract assets to the media folder and capture the single custom CSS file.
     let importedCss = ''
     const promises: Promise<void>[] = []
     for (const e of entries) {
@@ -356,18 +319,14 @@ export class ThemeService extends AbstractService implements IThemeService {
 
     await Promise.all(promises)
 
-    // Write theme.json
     await this.setCurrentTheme(data)
 
-    // Automatically save the imported theme to store
     const themeName = basename(zipFilePath, '.xtheme')
     const themesPath = this.getAppDataPath('themes')
     await ensureDir(themesPath)
     const destinationFile = join(themesPath, `${themeName}.xtheme`)
     await copyFile(zipFilePath, destinationFile)
 
-    // Custom CSS lifecycle is bound to the theme: replace the current css file
-    // with whatever the imported theme ships (empty if it ships none).
     await this.setCustomCss(importedCss)
 
     return data

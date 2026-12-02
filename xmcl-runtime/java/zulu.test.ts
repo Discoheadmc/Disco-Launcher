@@ -5,7 +5,6 @@ import { join } from 'path'
 import bundledIndex from './zulu.json'
 import { getZuluJRE, setupZuluCache } from './zulu'
 
-// Build a per-test temp appDataPath so cache writes are isolated.
 function makeApp(fetchImpl: (url: string, init: any) => Promise<Response>) {
   const dir = mkdtempSync(join(tmpdir(), 'xmcl-zulu-'))
   return {
@@ -20,8 +19,6 @@ describe('zulu', () => {
     test('falls back to bundled index when on-disk cache is missing keys (#1459)', async () => {
       const app = makeApp(() => Promise.resolve(new Response('', { status: 304 })))
       try {
-        // Simulate a corrupted on-disk cache that parses but lacks the
-        // required `java-runtime-*` arrays (the regression).
         writeFileSync(
           join(app.appDataPath, 'zulu.json'),
           JSON.stringify({ modified: 'broken', 'java-runtime-alpha': [] }),
@@ -58,7 +55,6 @@ describe('zulu', () => {
     test('error message records which sources were tried', async () => {
       const app = makeApp(() => Promise.resolve(new Response('', { status: 304 })))
       try {
-        // Force selection failure by asking for an unknown component.
         await expect(getZuluJRE(app as any, 'java-runtime-unknown' as any))
           .rejects.toThrow(/No zulu jre found.*tried/)
       } finally {
@@ -73,7 +69,6 @@ describe('zulu', () => {
       const app = makeApp(fetchImpl)
       try {
         await setupZuluCache(app as any)
-        // Cache file must still resolve to a healthy index.
         const jre = await getZuluJRE(app as any, 'java-runtime-alpha')
         expect(jre).toBeDefined()
       } finally {

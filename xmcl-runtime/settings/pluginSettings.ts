@@ -17,13 +17,6 @@ export const pluginSettings: LauncherAppPlugin = async (app) => {
     try {
       await writeJson(settingJsonPath, data, { spaces: 2 })
     } catch (e) {
-      // Best-effort: do NOT propagate as an unhandled rejection.
-      // This saver runs on every state change; if writeJson fails
-      // (EPERM/EBUSY/EROFS because of OneDrive sync, antivirus,
-      // read-only mount on Linux, ...), reporting every retry as a
-      // trackException creates a per-user storm and we still cannot
-      // recover from the underlying environment issue. The next state
-      // change re-triggers the saver, so transient locks self-heal.
       logger.warn(`Fail to save ${settingJsonPath}`)
       logger.warn(e as Error)
     }
@@ -33,9 +26,6 @@ export const pluginSettings: LauncherAppPlugin = async (app) => {
     return saver.flush()
   })
 
-  // Disco Launcher defaults to Turkish on first launch. A locale explicitly
-  // saved from Settings > General > Language always wins. E2E runs keep
-  // English so Playwright text assertions stay deterministic.
   const DEFAULT_LOCALE = 'tr'
 
   const normalizeLocale = (locale: string) => {
@@ -49,15 +39,8 @@ export const pluginSettings: LauncherAppPlugin = async (app) => {
   }
 
   readJson(settingJsonPath).catch(() => ({})).then((rawData) => {
-    // SettingSchema uses .catch() for each field, so invalid fields fallback to defaults automatically
     const data = SettingSchema.parse(rawData)
 
-    // Disco Launcher: Beta Mode migration. Before Beta Mode existed the two
-    // layout features defaulted to ON, so an existing install with at least
-    // one of them on is migrated to Beta Mode on. An absent betaMode key on
-    // an empty/missing settings file is a fresh install and stays off. This
-    // whole block is the single migration place - remove it together with
-    // the betaMode key once the migration is obsolete.
     if (data.betaMode === undefined) {
       const isFreshInstall = Object.keys(rawData as Record<string, unknown>).length === 0
       data.betaMode = isFreshInstall ? false : (data.inventoryTheme || data.dashboardHome)
@@ -67,7 +50,6 @@ export const pluginSettings: LauncherAppPlugin = async (app) => {
     state.config(data)
   }).catch((e) => {
     logger.error(e)
-    // Still normalize locale with defaults when everything fails
     const data = SettingSchema.parse({})
     data.locale = normalizeLocale(data.locale)
     state.config(data)

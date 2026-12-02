@@ -99,33 +99,15 @@ export interface LogEmitter extends EventEmitter {
 }
 
 export class LauncherApp extends EventEmitter {
-  /**
-   * Launcher %APPDATA%/xmcl path
-   */
   readonly appDataPath: string
 
-  /**
-   * The .minecraft folder in Windows or minecraft folder in linux/mac
-   */
   readonly minecraftDataPath: string
 
   readonly mutex: MutexManager
   readonly launcherAppManager: LauncherAppManager
-  /**
-   * The log event emitter. This should only be used for log consumer like telemetry or log file writer.
-   */
   readonly logEmitter: LogEmitter = new EventEmitter()
-  /**
-   * Current normalized platform information
-   */
   readonly platform: Platform
-  /**
-   * The build number of the launcher
-   */
   readonly build: number = Number.parseInt(process.env.BUILD_NUMBER ?? '0', 10)
-  /**
-   * The version of the launcher
-   */
   get version() { return this.host.getVersion() }
 
   get systemLocale() { return this.host.getLocale() }
@@ -137,13 +119,7 @@ export class LauncherApp extends EventEmitter {
 
   #disposed = false
 
-  /**
-   * The launcher server/non-server protocol handler. Register the protocol handler to handle the request.
-   */
   readonly protocol = new LauncherProtocolHandler()
-  /**
-   * The server to handle the launcher server protocol.
-   */
   readonly server: Server = createServer((req, res) => {
     this.protocol.handle({
       method: req.method,
@@ -166,35 +142,12 @@ export class LauncherApp extends EventEmitter {
     })
   })
 
-  /**
-   * The actual server port that the server is listening on.
-   */
   readonly serverPort: Promise<number>
-  /**
-   * The controller is response to keep the communication between main process and renderer process
-   */
   readonly controller: LauncherAppController
-  /**
-   * The updater of the launcher
-   */
   readonly updater: LauncherAppUpdater
-  /**
-   * The app object registry for DI
-   */
   readonly registry: ObjectFactory = new ObjectFactory()
-  /**
-    * The game data path is the root of the game data. It's the path where the game data is stored.
-    *
-    * This will be set by user.
-    */
   #gamePath: string = ''
-  /**
-   * Whether the app is bootstrapping. If it's bootstrapping, it will start window with bootstrap search param.
-   */
   #isBootstrapSignal = createPromiseSignal<boolean>()
-  /**
-   * The disposers to dispose when the app is going to quit.
-   */
   #disposers: (() => (Promise<void> | void))[] = []
 
   deferredWindowOpen = false
@@ -241,8 +194,6 @@ export class LauncherApp extends EventEmitter {
       }
     }
 
-    // A2: Non-blocking port listener — resolve the promise but don't block
-    // constructor completion. The port is only read lazily via app.serverPort.
     this.serverPort = listen(this.server, 25555, (cur) => cur + 7).then((port) => {
       this.logger.log(`Localhost server is listening on port ${port}`)
       return port
@@ -257,10 +208,6 @@ export class LauncherApp extends EventEmitter {
     return createDummyLogger(tag, destination, this.logEmitter)
   }
 
-  /**
-   * Reigster the disposer. The disposer will be called when the app is going to quit.
-   * @param disposer The function to dispose the resource
-   */
   registryDisposer(disposer: () => Promise<void> | void) {
     this.#disposers.push(disposer)
   }
@@ -273,9 +220,6 @@ export class LauncherApp extends EventEmitter {
     await Promise.allSettled(this.#disposers.map(m => m()))
   }
 
-  /**
-   * Quit the app gently.
-   */
   async quit() {
     this.logger.log('Try to gently close the app')
 
@@ -292,9 +236,6 @@ export class LauncherApp extends EventEmitter {
     }
   }
 
-  /**
-   * Force exit the app with exit code
-   */
   exit(code?: number): void {
     this.host.exit(code)
   }
@@ -305,7 +246,6 @@ export class LauncherApp extends EventEmitter {
 
   relaunch(args?: string[]): void { this.host.relaunch({ args }) }
 
-  // setup code
 
   async start(): Promise<void> {
     await Promise.all([
@@ -314,15 +254,11 @@ export class LauncherApp extends EventEmitter {
     ])
   }
 
-  /**
-   * Determine the root of the project. By default, it's %APPDATA%/xmcl
-   */
   protected async setup() {
     process.on('SIGINT', () => {
       this.host.quit()
     })
 
-    // singleton lock
     if (!this.host.requestSingleInstanceLock()) {
       this.host.quit()
       return
@@ -330,7 +266,6 @@ export class LauncherApp extends EventEmitter {
 
     this.logger.log(`Boot from ${this.appDataPath}`)
 
-    // register disco protocol (legacy xmcl links still accepted below)
     if (!this.host.isDefaultProtocolClient('disco')) {
       const result = this.host.setAsDefaultProtocolClient('disco')
       if (result) {
@@ -349,7 +284,6 @@ export class LauncherApp extends EventEmitter {
       this.#isBootstrapSignal.resolve(false)
     } catch (e) {
       if (isSystemError(e) && e.code === 'ENOENT') {
-        // first launch
         this.#isBootstrapSignal.resolve(true)
         const path = await new Promise<string>((resolve) => {
           this.controller.handle('bootstrap', (_, path) => {
@@ -432,7 +366,6 @@ export class LauncherApp extends EventEmitter {
   protected async onEngineReady() {
     this.logger.log(`cwd: ${process.cwd()}. env: ${process.env.NODE_ENV}`)
 
-    // start the app
     let app: InstalledAppManifest
     try {
       const url = await this.getStartupUrl()

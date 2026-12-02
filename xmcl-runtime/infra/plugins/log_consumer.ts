@@ -148,7 +148,6 @@ export const pluginLogConsumer: LauncherAppPlugin = (app) => {
   }
 
   setTimeout(async () => {
-    // remove the zips older than a week
     const root = logRoot!
     const files = await readdir(root)
     const zips = files.filter(f => f.endsWith('.zip'))

@@ -11,13 +11,7 @@ export interface SaveRegionInfo {
 export interface RenderedRegion {
   regionX: number
   regionZ: number
-  /**
-   * RGBA pixel buffer of the 512x512 region image (top-down surface colors).
-   */
   data: Uint8Array
-  /**
-   * Length 1024. Whether a chunk exists at local index `(x & 31) + (z & 31) * 32`.
-   */
   chunks: boolean[]
 }
 
@@ -42,7 +36,6 @@ function getDimensionDir(savePath: string, dimension: string): string {
   if (known) {
     return known === '.' ? savePath : join(savePath, known)
   }
-  // Custom dimension: namespace:path -> dimensions/namespace/path
   return dimensionPath ?? savePath
 }
 
@@ -50,9 +43,6 @@ function getRegionDir(savePath: string, dimension: string): string {
   return join(getDimensionDir(savePath, dimension), 'region')
 }
 
-/**
- * List the dimensions that contain region data for a save.
- */
 export async function listSaveDimensions(savePath: string): Promise<string[]> {
   const result = new Set<string>()
   for (const [dimension] of Object.entries(DIMENSION_DIRS)) {
@@ -60,7 +50,6 @@ export async function listSaveDimensions(savePath: string): Promise<string[]> {
       result.add(dimension)
     }
   }
-  // Custom datapack dimensions under `dimensions/<namespace>/<path>`
   const dimensionsRoot = join(savePath, 'dimensions')
   if (await pathExists(dimensionsRoot)) {
     const namespaces = await readdir(dimensionsRoot).catch(() => [])
@@ -78,9 +67,6 @@ export async function listSaveDimensions(savePath: string): Promise<string[]> {
   return [...result]
 }
 
-/**
- * List the available region files (each covers 32x32 chunks) of a dimension.
- */
 export async function getSaveRegions(savePath: string, dimension: string): Promise<SaveRegionInfo[]> {
   const dir = getRegionDir(savePath, dimension)
   const files = await readdir(dir).catch(() => [] as string[])
@@ -94,14 +80,6 @@ export async function getSaveRegions(savePath: string, dimension: string): Promi
   return result
 }
 
-/**
- * Read a packed value from a Minecraft long array (read lazily from the raw
- * decompressed chunk buffer) using the post-1.16 non value-spanning scheme.
- *
- * Uses two 32-bit reads and integer bit math instead of BigInt — values are at
- * most 12 bits and never span a long, so this stays well within 32-bit range
- * and avoids the heavy BigInt allocations in the hot per-block path.
- */
 function readPacked(raw: Buffer, byteOffset: number, longCount: number, bits: number, index: number): number {
   if (bits <= 0 || longCount === 0) return 0
   const valuesPerLong = Math.floor(64 / bits)
@@ -109,8 +87,8 @@ function readPacked(raw: Buffer, byteOffset: number, longCount: number, bits: nu
   if (longIndex >= longCount) return 0
   const bitStart = (index % valuesPerLong) * bits
   const byteBase = byteOffset + longIndex * 8
-  const hi = raw.readUInt32BE(byteBase) // bits 63..32
-  const lo = raw.readUInt32BE(byteBase + 4) // bits 31..0
+  const hi = raw.readUInt32BE(byteBase)
+  const lo = raw.readUInt32BE(byteBase + 4)
   const mask = (1 << bits) - 1
   if (bitStart + bits <= 32) {
     return (lo >>> bitStart) & mask
@@ -118,7 +96,6 @@ function readPacked(raw: Buffer, byteOffset: number, longCount: number, bits: nu
   if (bitStart >= 32) {
     return (hi >>> (bitStart - 32)) & mask
   }
-  // The value straddles the 32-bit boundary between the two halves.
   const lowBits = 32 - bitStart
   const lowPart = lo >>> bitStart
   const highPart = (hi & ((1 << (bits - lowBits)) - 1)) << lowBits
@@ -127,30 +104,23 @@ function readPacked(raw: Buffer, byteOffset: number, longCount: number, bits: nu
 
 interface DecodedSection {
   paletteNames: string[]
-  /** Byte offset of the block-state long array in `raw`, or -1 if absent. */
   dataOffset: number
-  /** Number of longs in the block-state array. */
   dataLen: number
   bits: number
-  /** True when the whole section is a single block id (no per-block data). */
   uniform: boolean
-  /** True when a uniform section's single block is transparent (e.g. air). */
   uniformTransparent: boolean
 }
 
 interface DecodedChunk {
-  /** The decompressed chunk NBT buffer; long arrays are read lazily from it. */
   raw: Buffer
   sections: Map<number, DecodedSection>
   minSectionY: number
   maxSectionY: number
-  /** Byte offset of MOTION_BLOCKING long array in `raw`, or -1 if absent. */
   heightmapOffset: number
   heightmapLen: number
   heightmapBits: number
 }
 
-// NBT tag ids.
 const TAG_END = 0
 const TAG_BYTE = 1
 const TAG_INT = 3
@@ -159,13 +129,6 @@ const TAG_LIST = 9
 const TAG_COMPOUND = 10
 const TAG_LONG_ARRAY = 12
 
-/**
- * A minimal cursor over a decompressed chunk NBT buffer. Instead of building a
- * full JS object tree (the dominant cost of a generic deserializer), it walks
- * the buffer and only materializes the handful of tags the map renderer needs;
- * everything else (entities, block entities, biomes, extra heightmaps) is
- * skipped by simply advancing the cursor.
- */
 class ChunkNbtReader {
   pos = 0
   constructor(public readonly buf: Buffer) {}
@@ -184,26 +147,25 @@ class ChunkNbtReader {
 
   skipStr(): void { const len = this.u16(); this.pos += len }
 
-  /** Advance the cursor past a payload of the given tag type without decoding it. */
   skip(type: number): void {
     switch (type) {
-      case 1: this.pos += 1; break // byte
-      case 2: this.pos += 2; break // short
-      case 3: this.pos += 4; break // int
-      case 4: this.pos += 8; break // long
-      case 5: this.pos += 4; break // float
-      case 6: this.pos += 8; break // double
-      case 7: { const n = this.i32(); this.pos += n; break } // byte array
-      case 8: { const n = this.u16(); this.pos += n; break } // string
+      case 1: this.pos += 1; break
+      case 2: this.pos += 2; break
+      case 3: this.pos += 4; break
+      case 4: this.pos += 8; break
+      case 5: this.pos += 4; break
+      case 6: this.pos += 8; break
+      case 7: { const n = this.i32(); this.pos += n; break }
+      case 8: { const n = this.u16(); this.pos += n; break }
       case 9: { // list
         const et = this.u8()
         const n = this.i32()
         for (let i = 0; i < n; i++) this.skip(et)
         break
       }
-      case 10: this.skipCompound(); break // compound
-      case 11: { const n = this.i32(); this.pos += n * 4; break } // int array
-      case 12: { const n = this.i32(); this.pos += n * 8; break } // long array
+      case 10: this.skipCompound(); break
+      case 11: { const n = this.i32(); this.pos += n * 4; break }
+      case 12: { const n = this.i32(); this.pos += n * 8; break }
       default: break
     }
   }
@@ -217,7 +179,6 @@ class ChunkNbtReader {
     }
   }
 
-  /** Read a long-array header and skip its body; returns its offset and length. */
   readLongArrayRef(): { offset: number; len: number } {
     const len = this.i32()
     const offset = this.pos
@@ -267,7 +228,6 @@ function parseSection(r: ChunkNbtReader, out: DecodedChunk): void {
     if (t === TAG_BYTE && key === 'Y') {
       y = r.i8()
     } else if (t === TAG_COMPOUND && key === 'block_states') {
-      // Modern (1.18+) format.
       for (;;) {
         const tt = r.u8()
         if (tt === TAG_END) break
@@ -283,7 +243,6 @@ function parseSection(r: ChunkNbtReader, out: DecodedChunk): void {
         }
       }
     } else if (t === TAG_LIST && key === 'Palette') {
-      // 1.13-1.17 format.
       paletteNames = parsePalette(r)
     } else if (t === TAG_LONG_ARRAY && key === 'BlockStates') {
       const ref = r.readLongArrayRef()
@@ -330,14 +289,12 @@ function parseHeightmaps(r: ChunkNbtReader, out: DecodedChunk): void {
   }
 }
 
-/** Walk a chunk-root compound body, extracting sections and the heightmap. */
 function parseChunkBody(r: ChunkNbtReader, out: DecodedChunk): void {
   for (;;) {
     const t = r.u8()
     if (t === TAG_END) break
     const key = r.str()
     if (t === TAG_COMPOUND && key === 'Level') {
-      // Pre-1.18 worlds nest chunk data under a `Level` compound.
       parseChunkBody(r, out)
     } else if (t === TAG_LIST && (key === 'sections' || key === 'Sections')) {
       parseSectionsList(r, out)
@@ -349,15 +306,11 @@ function parseChunkBody(r: ChunkNbtReader, out: DecodedChunk): void {
   }
 }
 
-/**
- * Parse a decompressed chunk NBT buffer into the minimal structure the map
- * renderer needs, skipping all unused tags.
- */
 function decodeChunk(raw: Buffer): DecodedChunk | undefined {
   const r = new ChunkNbtReader(raw)
   const rootType = r.u8()
   if (rootType !== TAG_COMPOUND) return undefined
-  r.skipStr() // root compound name
+  r.skipStr()
 
   const out: DecodedChunk = {
     raw,
@@ -383,14 +336,6 @@ function isTransparent(name: string): boolean {
   return TRANSPARENT_BLOCKS.has(id)
 }
 
-/**
- * Resolve the surface block color and height for a single column of a chunk.
- *
- * Empty and uniformly-transparent (e.g. all-air) sections are skipped in O(1)
- * by jumping straight to the section below, so columns without a usable
- * heightmap no longer pay for scanning every air block from the world ceiling.
- * @returns `[r, g, b, worldY]` or `undefined` if the column is empty.
- */
 function getColumnSurface(chunk: DecodedChunk, x: number, z: number, maxHeight: number): [number, number, number, number] | undefined {
   const minY = chunk.minSectionY * 16
   const maxY = chunk.maxSectionY * 16 + 15
@@ -402,14 +347,12 @@ function getColumnSurface(chunk: DecodedChunk, x: number, z: number, maxHeight: 
       worldY = Math.min(maxY, minY + hm - 1)
     }
   }
-  // Cap the scan at the requested height to peel away layers above it.
   if (worldY > maxHeight) worldY = maxHeight
 
   while (worldY >= minY) {
     const sectionY = Math.floor(worldY / 16)
     const section = chunk.sections.get(sectionY)
     if (!section) {
-      // No data for this whole 16-block slice: jump below it.
       worldY = sectionY * 16 - 1
       continue
     }
@@ -418,7 +361,6 @@ function getColumnSurface(chunk: DecodedChunk, x: number, z: number, maxHeight: 
         const [r, g, b] = getBlockColor(section.paletteNames[0] ?? 'air')
         return [r, g, b, worldY]
       }
-      // Whole section is a transparent block (e.g. air): skip it entirely.
       worldY = sectionY * 16 - 1
       continue
     }
@@ -435,11 +377,6 @@ function getColumnSurface(chunk: DecodedChunk, x: number, z: number, maxHeight: 
   return undefined
 }
 
-/**
- * Render a region file into a 512x512 RGBA top-down surface map.
- * @param maxHeight The highest world Y to consider; blocks above are peeled
- * away. Defaults to no cap (the visible surface).
- */
 export async function renderSaveRegion(
   savePath: string,
   dimension: string,
@@ -501,7 +438,6 @@ export async function renderSaveRegion(
     }
   }
 
-  // North-facing relief shading based on height differences.
   for (let pz = 1; pz < 512; pz++) {
     for (let px = 0; px < 512; px++) {
       const pixel = pz * 512 + px
@@ -520,10 +456,6 @@ export async function renderSaveRegion(
   return { regionX, regionZ, data, chunks }
 }
 
-/**
- * Delete the given chunks from a dimension by clearing their region-file header
- * entries. Empty region files are removed entirely.
- */
 export async function deleteSaveChunks(
   savePath: string,
   dimension: string,
@@ -531,7 +463,6 @@ export async function deleteSaveChunks(
 ): Promise<void> {
   const dir = getRegionDir(savePath, dimension)
 
-  // Group chunks by their region file.
   const byRegion = new Map<string, Array<{ chunkX: number; chunkZ: number }>>()
   for (const chunk of chunks) {
     const regionX = chunk.chunkX >> 5
@@ -555,7 +486,6 @@ export async function deleteSaveChunks(
       buffer.writeUInt32BE(0, timeOffset)
     }
 
-    // If no chunk remains in the region, delete the file.
     let hasChunk = false
     for (let i = 0; i < 1024; i++) {
       if (buffer.readUInt32BE(i * 4) !== 0) {
@@ -572,20 +502,10 @@ export async function deleteSaveChunks(
   }
 }
 
-/**
- * The raw, still-compressed payload of a single chunk extracted from a region
- * file. This is exactly the bytes a region file stores for a chunk (minus the
- * 4-byte length and 1-byte compression prefix), so it can be written back
- * verbatim into another region file without re-encoding the NBT.
- */
 export interface SaveChunkData {
-  /** Absolute chunk x coordinate. */
   chunkX: number
-  /** Absolute chunk z coordinate. */
   chunkZ: number
-  /** Region-file compression type (1 = gzip, 2 = zlib, 3 = uncompressed). */
   compression: number
-  /** The compressed chunk payload. */
   data: Uint8Array
 }
 
@@ -595,10 +515,6 @@ interface StoredChunk {
   timestamp: number
 }
 
-/**
- * Parse every chunk stored in a region-file buffer into a map keyed by the
- * local chunk index `(x & 31) + (z & 31) * 32`.
- */
 function parseRegionChunks(buffer: Buffer): Map<number, StoredChunk> {
   const map = new Map<number, StoredChunk>()
   if (buffer.length < 8192) return map
@@ -618,22 +534,17 @@ function parseRegionChunks(buffer: Buffer): Map<number, StoredChunk> {
   return map
 }
 
-/**
- * Serialize a set of chunks back into a region-file buffer, laying out the
- * location/timestamp headers and packing each chunk into 4096-byte sectors.
- */
 function serializeRegionChunks(entries: Map<number, StoredChunk>): Buffer {
   const locations = Buffer.alloc(4096)
   const timestamps = Buffer.alloc(4096)
   const sectors: Buffer[] = []
-  let sectorPointer = 2 // sectors 0 and 1 are the two header tables
+  let sectorPointer = 2
   for (const [index, { compression, data, timestamp }] of entries) {
     const recordLength = 5 + data.length
     const sectorCount = Math.ceil(recordLength / 4096)
-    // A region-file location entry stores the sector count in a single byte.
     if (sectorCount > 255) continue
     const padded = Buffer.alloc(sectorCount * 4096)
-    padded.writeUInt32BE(1 + data.length, 0) // length covers the compression byte + data
+    padded.writeUInt32BE(1 + data.length, 0)
     padded.writeUInt8(compression, 4)
     Buffer.from(data.buffer, data.byteOffset, data.byteLength).copy(padded, 5)
     sectors.push(padded)
@@ -659,10 +570,6 @@ function groupChunksByRegion<T extends { chunkX: number; chunkZ: number }>(chunk
   return byRegion
 }
 
-/**
- * Read the raw compressed payload of the given chunks so they can be copied
- * into another save. Missing chunks are silently skipped.
- */
 export async function readSaveChunks(
   savePath: string,
   dimension: string,
@@ -691,10 +598,6 @@ export async function readSaveChunks(
   return result
 }
 
-/**
- * Write the given chunks into a dimension, overwriting any chunk that already
- * exists at the same coordinates. Region files are created when needed.
- */
 export async function writeSaveChunks(
   savePath: string,
   dimension: string,
@@ -716,12 +619,6 @@ export async function writeSaveChunks(
   }
 }
 
-/**
- * Overwrite the `xPos`/`zPos` integer tags of a chunk root compound (and the
- * legacy `Level.xPos`/`Level.zPos`) in place, so a relocated chunk reports the
- * coordinates of its new home. Without this Minecraft detects a mismatch
- * between the region-file slot and the stored position and regenerates it.
- */
 function patchChunkPositionInCompound(r: ChunkNbtReader, chunkX: number, chunkZ: number): void {
   for (;;) {
     const t = r.u8()
@@ -734,7 +631,6 @@ function patchChunkPositionInCompound(r: ChunkNbtReader, chunkX: number, chunkZ:
       r.buf.writeInt32BE(chunkZ | 0, r.pos)
       r.pos += 4
     } else if (t === TAG_COMPOUND && key === 'Level') {
-      // Pre-1.18 worlds nest xPos/zPos inside a `Level` compound.
       patchChunkPositionInCompound(r, chunkX, chunkZ)
     } else {
       r.skip(t)
@@ -745,19 +641,10 @@ function patchChunkPositionInCompound(r: ChunkNbtReader, chunkX: number, chunkZ:
 function patchChunkPosition(raw: Buffer, chunkX: number, chunkZ: number): void {
   const r = new ChunkNbtReader(raw)
   if (r.u8() !== TAG_COMPOUND) return
-  r.skipStr() // root compound name
+  r.skipStr()
   patchChunkPositionInCompound(r, chunkX, chunkZ)
 }
 
-/**
- * Return a copy of `chunks` moved by `(offsetX, offsetZ)` chunks. Each chunk's
- * NBT position is rewritten to match its new coordinates so the game loads it
- * at the chosen location.
- *
- * Block entities keep their original absolute coordinates, so tile entities
- * (chests, signs, etc.) in relocated chunks may be dropped by the game — the
- * terrain itself relocates correctly.
- */
 export function relocateSaveChunks(chunks: SaveChunkData[], offsetX: number, offsetZ: number): SaveChunkData[] {
   if (offsetX === 0 && offsetZ === 0) return chunks
   return chunks.map((c) => {
@@ -769,7 +656,6 @@ export function relocateSaveChunks(chunks: SaveChunkData[], offsetX: number, off
       else if (c.compression === 2) raw = inflateSync(c.data)
       else raw = Buffer.from(c.data)
     } catch {
-      // Undecodable payload: relocate the region slot without touching the NBT.
       return { chunkX, chunkZ, compression: c.compression, data: c.data }
     }
     patchChunkPosition(raw, chunkX, chunkZ)

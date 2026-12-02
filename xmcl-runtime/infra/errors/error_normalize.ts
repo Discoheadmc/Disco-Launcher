@@ -4,10 +4,6 @@ import { Dispatcher, errors } from 'undici'
 export { AnyError, isSystemError } from "@xmcl/utils"
 export type { SystemError } from "@xmcl/utils"
 
-/**
- * Convert some common error to exception.
- * @returns The exception or `undefined` if the error is not recognized.
- */
 export async function getNormalizeException(e: unknown) {
   if (e instanceof Error && e.name === 'AbortError') {
     return new CancelledException({

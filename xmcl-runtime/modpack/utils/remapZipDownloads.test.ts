@@ -37,7 +37,6 @@ describe('remapModpackZipDownloads', () => {
     expect(result.downloads).toEqual([
       `zip:///${newPath}?entry=${encodeURIComponent(entry)}`,
     ])
-    // The decoded entry round-trips correctly.
     const url = new URL(result.downloads![0])
     expect(url.searchParams.get('entry')).toBe(entry)
   })

@@ -24,11 +24,6 @@ export class LocalSkinService extends AbstractService implements ILocalSkinServi
 
   constructor(
     @Inject(LauncherAppKey) app: LauncherApp,
-    // The yggdrasil registry is registered by pluginYggdrasilApi, which is
-    // not loaded in this build (third-party accounts removed). It must stay
-    // optional: a hard DI dependency on an unregistered symbol key would
-    // hang getOrCreate forever (symbols never fail fast) and block every
-    // closet call from the renderer.
     private readonly yggdrasilRegistry?: YggdrasilSeriveRegistry,
   ) {
     super(app, async () => {

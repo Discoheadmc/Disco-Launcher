@@ -84,7 +84,6 @@ describe('pluginSettings', () => {
     const { pluginSettings } = await import('./pluginSettings')
     await pluginSettings(mockApp, mockManifest)
 
-    // Wait for the async readJson to complete
     await vi.waitFor(() => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
@@ -93,7 +92,6 @@ describe('pluginSettings', () => {
   })
 
   test('should default to Turkish (tr) when no locale is set', async () => {
-    // Disco Launcher ships with Turkish as the out-of-box language.
     vi.mocked(fsExtra.readJson).mockResolvedValue({})
 
     const { pluginSettings } = await import('./pluginSettings')
@@ -116,7 +114,6 @@ describe('pluginSettings', () => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
 
-    // The state.config should be called with locale normalized to 'en'
     expect(mockState.locale).toBe('en')
   })
 
@@ -130,7 +127,6 @@ describe('pluginSettings', () => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
     
-    // Verify settings are initialized with defaults (locale defaults to 'tr')
     expect(mockState.locale).toBe('tr')
     expect(mockState.theme).toBe('dark')
     expect(mockState.developerMode).toBe(false)
@@ -138,7 +134,7 @@ describe('pluginSettings', () => {
     expect(mockState.httpProxy).toBe('')
     expect(mockState.httpProxyEnabled).toBe(false)
     expect(mockState.globalHideLauncher).toBe(true)
-    expect(mockState.discordPresence).toBe(false) // Disco default: off
+    expect(mockState.discordPresence).toBe(false)
     expect(mockState.enableDedicatedGPUOptimization).toBe(true)
   })
 
@@ -154,10 +150,8 @@ describe('pluginSettings', () => {
       expect(subscribeCallback).not.toBeNull()
     })
 
-    // Trigger a state change
     subscribeCallback!()
 
-    // Fast-forward past the debounce time (1000ms)
     await vi.advanceTimersByTimeAsync(1100)
 
     expect(fsExtra.writeJson).toHaveBeenCalledWith(
@@ -179,22 +173,15 @@ describe('pluginSettings', () => {
       expect(subscribeCallback).not.toBeNull()
     })
 
-    // Trigger a state change
     subscribeCallback!()
 
-    // Call the disposer before the debounce time
     expect(registeredDisposer).not.toBeNull()
     await registeredDisposer!()
 
-    // Should have flushed the save
     expect(fsExtra.writeJson).toHaveBeenCalled()
   })
 
   test('should not propagate writeJson failure as unhandled rejection', async () => {
-    // Regression: 0.56.7 telemetry showed `Error: EPERM ... open setting.json`
-    // hitting 153 users (1.48%→2.44%). The saver previously let writeJson
-    // errors bubble up as unhandled rejections that landed in trackException.
-    // The fix logs the error and swallows it so the next state change retries.
     vi.useFakeTimers()
     vi.mocked(fsExtra.readJson).mockResolvedValue({})
     const epermErr: any = new Error("EPERM: operation not permitted, open 'setting.json'")
@@ -231,12 +218,10 @@ describe('pluginSettings', () => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
 
-    // Settings should still be registered even if parsing has issues
     expect(mockApp.registry.register).toHaveBeenCalled()
   })
 
   test('should re-normalize malformed setting json to valid settings object', async () => {
-    // Malformed settings with wrong types - zod will coerce or use defaults
     vi.mocked(fsExtra.readJson).mockResolvedValue({
       locale: '', // empty locale will use host locale
       autoDownload: false,
@@ -253,18 +238,16 @@ describe('pluginSettings', () => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
 
-    // Verify settings are normalized - empty locale defaults to 'tr'
-    expect(mockState.locale).toBe('tr') // default locale, not from host
+    expect(mockState.locale).toBe('tr')
     expect(mockState.theme).toBe('dark')
     expect(mockState.autoDownload).toBe(false)
-    expect(mockState.maxSockets).toBe(32) // value from file
+    expect(mockState.maxSockets).toBe(32)
     expect(mockState.globalVmOptions).toEqual([])
-    expect(mockState.developerMode).toBe(false) // default value
-    expect(mockState.discordPresence).toBe(false) // Disco default: off
+    expect(mockState.developerMode).toBe(false)
+    expect(mockState.discordPresence).toBe(false)
   })
 
   test('should salvage valid fields and use defaults for invalid fields', async () => {
-    // Malformed settings with some valid and some invalid fields
     vi.mocked(fsExtra.readJson).mockResolvedValue({
       locale: 12345, // invalid - should be string, will use default
       theme: 'light', // valid - should be preserved
@@ -280,18 +263,15 @@ describe('pluginSettings', () => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
 
-    // Valid fields should be preserved
-    expect(mockState.theme).toBe('light') // valid value from file
-    expect(mockState.maxSockets).toBe(128) // valid value from file
-    expect(mockState.httpProxy).toBe('http://proxy.example.com') // valid value from file
+    expect(mockState.theme).toBe('light')
+    expect(mockState.maxSockets).toBe(128)
+    expect(mockState.httpProxy).toBe('http://proxy.example.com')
 
-    // Invalid fields should use defaults (locale defaults to 'tr')
-    expect(mockState.locale).toBe('tr') // default locale
-    expect(mockState.developerMode).toBe(false) // default value
+    expect(mockState.locale).toBe('tr')
+    expect(mockState.developerMode).toBe(false)
   })
 
   test('should use default settings when json has invalid types and parsing throws', async () => {
-    // Malformed settings with types that cause zod parsing to fail
     vi.mocked(fsExtra.readJson).mockResolvedValue({
       locale: 12345, // should be string - causes parse error
       theme: { invalid: 'object' }, // should be enum string
@@ -304,10 +284,8 @@ describe('pluginSettings', () => {
       expect(mockApp.registry.register).toHaveBeenCalled()
     })
 
-    // Invalid fields use defaults, but settings are still normalized
-    // Settings are initialized with normalized defaults
-    expect(mockState.locale).toBe('tr') // default locale
-    expect(mockState.theme).toBe('dark') // default value (invalid value was rejected)
+    expect(mockState.locale).toBe('tr')
+    expect(mockState.theme).toBe('dark')
     expect(mockState.developerMode).toBe(false)
   })
 
@@ -323,13 +301,10 @@ describe('pluginSettings', () => {
       expect(subscribeCallback).not.toBeNull()
     })
 
-    // Simulate user changing developerMode from false to true
     mockState.developerMode = true
 
-    // Trigger the subscription callback (simulating state change notification)
     subscribeCallback!()
 
-    // Fast-forward past the debounce time (1000ms)
     await vi.advanceTimersByTimeAsync(1100)
 
     expect(fsExtra.writeJson).toHaveBeenCalledWith(
@@ -401,18 +376,14 @@ describe('pluginSettings', () => {
 
     // Simulate user setting malformed values directly to the state object
     // These would be invalid according to the schema
-    ;(mockState as any).theme = 'invalid-theme' // should be 'dark' | 'light' | 'system'
-    ;(mockState as any).maxSockets = 'not-a-number' // should be number
-    ;(mockState as any).globalVmOptions = 'not-an-array' // should be array
+    ;(mockState as any).theme = 'invalid-theme'
+    ;(mockState as any).maxSockets = 'not-a-number'
+    ;(mockState as any).globalVmOptions = 'not-an-array'
 
-    // Trigger the subscription callback
     subscribeCallback!()
 
-    // Fast-forward past the debounce time
     await vi.advanceTimersByTimeAsync(1100)
 
-    // The saved data should have default values for malformed fields
-    // and preserve valid values for other fields
     expect(fsExtra.writeJson).toHaveBeenCalledWith(
       join('/mock/app/data', 'setting.json'),
       {
@@ -468,9 +439,6 @@ describe('pluginSettings', () => {
     )
   })
 
-  // Disco Launcher: Beta Mode migration. A settings file written before the
-  // betaMode key existed migrates to Beta Mode on when at least one of the
-  // two layout features is on; an explicit decision is always preserved.
   test('should migrate an existing install to Beta Mode on', async () => {
     vi.mocked(fsExtra.readJson).mockResolvedValue({
       locale: 'tr',

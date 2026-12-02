@@ -15,8 +15,6 @@ import { LauncherApp } from '../app/LauncherApp'
 const MCS_PAGE_SIZE = 15
 const CMS_PAGE_SIZE = 20
 
-// minecraft-schematics.com sits behind a Cloudflare challenge that rejects
-// non-browser clients, so requests must present a realistic browser UA.
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 
 const MCS_TYPE_EXT: Record<number, string> = {
@@ -27,10 +25,6 @@ const MCS_TYPE_EXT: Record<number, string> = {
   4: 'mcstruct',
 }
 
-/**
- * Browse and install blueprints from mcschematic.top,
- * creativemechanicserver.com and minecraft-schematics.com.
- */
 @ExposeServiceKey(BlueprintMarketServiceKey)
 export class BlueprintMarketService extends AbstractService implements IBlueprintMarketService {
   constructor(@Inject(LauncherAppKey) app: LauncherApp) {
@@ -86,8 +80,6 @@ export class BlueprintMarketService extends AbstractService implements IBlueprin
   private async searchCms(options: BlueprintMarketSearchOptions): Promise<BlueprintMarketSearchResult> {
     const page = options.page ?? 0
     const form = new FormData()
-    // These tokens are the public, hard-coded values used by McSTools' CMS
-    // integration; the search endpoint accepts them anonymously.
     form.append('csrfmiddlewaretoken', 'jslSdvIXi6Xr7oTmLqLXa0ldpQRoYuGZCUk7dh4fws8EYwJC9EGiELBW4KsAaMWE')
     form.append('search_type', 't')
     form.append('q', options.keyword ?? '')
@@ -123,8 +115,6 @@ export class BlueprintMarketService extends AbstractService implements IBlueprin
 
   private async searchMinecraftSchematics(options: BlueprintMarketSearchOptions): Promise<BlueprintMarketSearchResult> {
     const page = options.page ?? 0
-    // The search results page is not paginated, so only the first page yields
-    // items; further pages are empty. This provider is browse-only.
     if (page > 0) {
       return { items: [], page, hasMore: false }
     }
@@ -176,7 +166,6 @@ function formatSize(size: unknown): string | undefined {
     const arr = JSON.parse(size)
     if (Array.isArray(arr) && arr.length >= 3) return `${arr[0]}×${arr[1]}×${arr[2]}`
   } catch {
-    // CMS sizes use the form `10✖8✖12`.
     return size.replaceAll('✖', '×')
   }
   return size
@@ -203,8 +192,6 @@ function parseCmsHtml(html: string): BlueprintMarketItem[] {
     const desc = textOf(inner, /class="desc"[^>]*>([\s\S]*?)</)
     const download = textOf(inner, /class="download"[^>]*>([\s\S]*?)</)
     const uploadTime = /<time[^>]*datetime="([^"]+)"/.exec(inner)?.[1]
-    // Versions live in `.version .tip_box .t` (Minecraft + mod loader version),
-    // feature labels live in `.io .tag`, and the role lives in `.function .c_box`.
     const versionBlock = /<div class="f version">([\s\S]*?)<\/div>\s*<div class="download"/.exec(inner)?.[1] ?? ''
     const allTags = [
       ...matchAll(versionBlock, /class="t"[^>]*>([\s\S]*?)</g),
@@ -231,15 +218,9 @@ function parseCmsHtml(html: string): BlueprintMarketItem[] {
   return items
 }
 
-/**
- * Parse the minecraft-schematics.com search results page. The site is
- * browse-only (downloads require visiting the website), so items only carry
- * enough metadata to preview and link out.
- */
 function parseMinecraftSchematicsHtml(html: string): BlueprintMarketItem[] {
   const items: BlueprintMarketItem[] = []
   const seen = new Set<string>()
-  // Each result card is a `<div class="span4">` block.
   for (const block of html.split('<div class="span4">').slice(1)) {
     const id = /href="\/schematic\/(\d+)\//.exec(block)?.[1]
     if (!id || seen.has(id)) continue
@@ -269,9 +250,6 @@ function parseMinecraftSchematicsHtml(html: string): BlueprintMarketItem[] {
   return items
 }
 
-/**
- * Collect the first capture group of every match of a global regex.
- */
 function matchAll(html: string, re: RegExp): string[] {
   const result: string[] = []
   let m: RegExpExecArray | null
@@ -281,9 +259,6 @@ function matchAll(html: string, re: RegExp): string[] {
   return result
 }
 
-/**
- * Parse a JSON-encoded string array (e.g. mcschematic's `tags` field).
- */
 function parseJsonStringArray(value: unknown): string[] | undefined {
   if (typeof value !== 'string') return undefined
   try {

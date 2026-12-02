@@ -74,10 +74,6 @@ export class SSHManager {
     return await promise
   }
 
-  /**
-   * Close a cached connection (if any) for the given target. Safe to call
-   * even if there is no open connection.
-   */
   async close(options: Pick<SSHConnectOptions, 'host' | 'port' | 'username'>) {
     const key = this.#key(options)
     const promise = this.#connections[key]
@@ -87,9 +83,6 @@ export class SSHManager {
     }
   }
 
-  /**
-   * Run a one-shot command and collect its full stdout/stderr.
-   */
   async exec(client: Client, command: string): Promise<{ stdout: string; stderr: string; code: number | null }> {
     return new Promise((resolve, reject) => {
       client.exec(command, (err, channel) => {
@@ -113,11 +106,6 @@ export class SSHManager {
     })
   }
 
-  /**
-   * Run a long-lived command (e.g. `tail -f`), streaming decoded chunks of
-   * stdout+stderr to `onData` until `close()` is called on the returned
-   * handle or the remote end closes the channel.
-   */
   async execStream(client: Client, command: string, onData: (chunk: string) => void): Promise<{ close: () => void }> {
     return new Promise((resolve, reject) => {
       client.exec(command, (err, channel) => {

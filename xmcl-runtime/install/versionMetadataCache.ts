@@ -111,11 +111,6 @@ async function raceSources<T>(
   return { entry, failures }
 }
 
-/**
- * In-flight background revalidations, keyed by cachePath. Used to dedupe
- * concurrent SWR calls so we don't fire a network storm when several
- * consumers ask for the same metadata in the same tick.
- */
 const inflightRevalidations = new Map<string, Promise<void>>()
 
 export interface FetchVersionMetadataOptions<T> {
@@ -124,45 +119,10 @@ export interface FetchVersionMetadataOptions<T> {
   schema: z.ZodType<T>
   sources: VersionMetadataSource<T>[]
   logger?: Logger
-  /**
-   * Bypass the SWR fast path: always wait for the network before returning,
-   * and overwrite the cache with whatever the network gives back. Used for
-   * explicit refresh actions.
-   */
   force?: boolean
-  /**
-   * Called whenever fresh data is fetched from the network and written to
-   * the cache. Fires on:
-   *
-   * - cold-cache initial fetch (so subscribers that weren't the original
-   *   caller also see the data),
-   * - background revalidation that returns 200,
-   * - `force: true` refresh that returns 200.
-   *
-   * Does **not** fire on 304, on failure, or when the cache is read without
-   * touching the network. The original caller of `fetchVersionMetadata`
-   * receives the same data via the returned promise — handling both is
-   * idempotent.
-   */
   onFresh?: (data: T) => void
 }
 
-/**
- * Fetch version metadata with on-disk JSON caching, etag/if-modified-since
- * revalidation and bmclapi-style mirror fallback.
- *
- * Default mode is **stale-while-revalidate**:
- *
- * - Cache hit → return immediately with the cached data, and schedule a
- *   background revalidation. If revalidation comes back with fresh data,
- *   `onFresh` is invoked so the caller can broadcast the update. If it
- *   comes back 304 or fails, the cache and caller's data stay as-is.
- * - Cache miss → block on a race across every source and write the winner.
- * - `force: true` → ignore SWR, block, and overwrite the cache.
- *
- * A malformed remote response (zod rejection, non-2xx, thrown error) never
- * overwrites a healthy cache.
- */
 export async function fetchVersionMetadata<T>({
   app,
   cachePath,
@@ -196,8 +156,6 @@ async function blockingRefresh<T>(opts: {
   onFresh?: (data: T) => void
 }): Promise<T> {
   const { app, cachePath, schema, sources, logger, cached, onFresh } = opts
-  // Force / cold-cache path: try the preferred (previously cached) source
-  // first with conditional headers if we have any, otherwise race all.
   if (cached) {
     const preferred = sources.find(s => s.url === cached.source)
     if (preferred) {
@@ -269,8 +227,6 @@ async function revalidate<T>(opts: {
 }): Promise<void> {
   const { app, cachePath, schema, sources, logger, cached, onFresh } = opts
 
-  // First try the previously-good source with conditional headers — the
-  // happy path is a 304 with zero body.
   const preferred = sources.find(s => s.url === cached.source)
   if (preferred) {
     const headers: Record<string, string> = {}
@@ -286,9 +242,6 @@ async function revalidate<T>(opts: {
     logger?.warn(`Background revalidation failed for ${preferred.url}: ${String(r.reason)}`)
   }
 
-  // Cached source is gone or broken — try every other source unconditionally.
-  // A failure here is not surfaced to the caller; the stale cache they
-  // already received stays valid and we'll try again next call.
   const fallbackSources = preferred ? sources.filter(s => s.url !== preferred.url) : sources
   if (fallbackSources.length === 0) return
   const { entry } = await raceSources(app, fallbackSources, schema)
@@ -298,10 +251,6 @@ async function revalidate<T>(opts: {
   }
 }
 
-/**
- * Test-only helper: wait for any in-flight background revalidation for the
- * given cachePath to settle. Returns immediately if there is nothing pending.
- */
 export function flushRevalidation(cachePath: string): Promise<void> {
   return inflightRevalidations.get(cachePath) ?? Promise.resolve()
 }

@@ -38,17 +38,6 @@ describe('linkInstanceFiles', () => {
     }
   })
 
-  /**
-   * BUG A: When the source file does not exist on disk (the cache was
-   * evicted between resource discovery and linking), we expect this file
-   * to be reported through the `unhandled` array so the caller can fall
-   * back to downloading. Today the function:
-   *   1. Checks `e.name === 'ENOENT'` — but Node fs errors have `e.code`,
-   *      not `e.name`, so the check is always false.
-   *   2. Even if it were corrected, the catch block re-throws after
-   *      pushing to `unhandled`, causing the whole AggregateError to be
-   *      raised and the install to abort before the fallback runs.
-   */
   it('reports missing source file via unhandled instead of throwing', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'xmcl-link-'))
     try {
@@ -79,9 +68,6 @@ describe('linkInstanceFiles', () => {
   it('still throws AggregateError for unrelated link failures', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'xmcl-link-'))
     try {
-      // src exists, but destination dir is a *file* with the same name as a
-      // path component, so ensureDir will fail. This is one easy way to
-      // produce a non-ENOENT failure.
       const src = join(dir, 'src.jar')
       await writeFile(src, 'hello')
       const blocker = join(dir, 'workspace')

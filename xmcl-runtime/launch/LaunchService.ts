@@ -65,12 +65,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
     return await access(javaPath, constants.X_OK).then(() => true).catch(() => false)
   }
 
-  /**
-   * Execute pre-launch command
-   * @param command The command to execute
-   * @param cwd The working directory
-   * @param operationId The operation id
-   */
   async #execPreCommand(command: string, cwd: string): Promise<void> {
     if (!command.trim()) return;
 
@@ -122,7 +116,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
     let javaPath = options.java
 
     if (javaPath.endsWith('java.exe')) {
-      // use javaw.exe if javaw exists and has permission to execute
       const javawPath = javaPath.substring(0, javaPath.length - 4) + 'w.exe'
       if (await this.#isValidAndExeucatable(javawPath)) {
         javaPath = javawPath
@@ -156,9 +149,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
     ]
     const prepend = normalizeCommandLine(options.prependCommand)
 
-    /**
-     * Build launch condition
-     */
     const launchOptions: ServerOptions & { version: ResolvedServerVersion } = {
       version,
       javaPath,
@@ -202,9 +192,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
     const javawPath = join(dirname(javaPath), process.platform === 'win32' ? 'javaw.exe' : 'javaw')
     const validJavaPath = await this.#isValidAndExeucatable(javawPath) ? javawPath : javaPath
     const prepend = normalizeCommandLine(options.prependCommand)
-    /**
-     * Build launch condition
-     */
     const launchOptions: ResolvedLaunchOptions & { version: ResolvedVersion } = {
       gameProfile,
       accessToken,
@@ -263,11 +250,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
         '-Dauthlibinjector.debug',
       )
 
-      // `get()` on an unregistered key returns a promise that never resolves.
-      // Disco does not mount pluginYggdrasilApi (third-party account systems
-      // were removed), so for AUTHORITY_DEV users this `get` never resolved and
-      // the launch hung silently right after "Will launch" — the game never
-      // started. `getIfPresent` keeps the prefetch purely opportunistic.
       const reg = await this.app.registry.getIfPresent(kYggdrasilSeriveRegistry)
       const auth = reg?.getYggdrasilServices().find(y => y.url === user.authority)
       if (auth?.authlibInjector) {
@@ -363,15 +345,7 @@ export class LaunchService extends AbstractService implements ILaunchService {
     })
   }
 
-  /**
-   * Launch the current selected instance. This will return a boolean promise indeicate whether launch is success.
-   * @returns Does this launch request success?
-   */
   async launch(options: LaunchOptions) {
-    // E2E hook: when XMCL_E2E_NO_LAUNCH is set, never spawn a real Java
-    // process. Emit synthetic minecraft-start / window-ready events so the
-    // renderer reflects a "launched" state, then return a fake pid. The
-    // process is also recorded in #processes so kill() works during tests.
     if (process.env.XMCL_E2E_NO_LAUNCH) {
       const fakePid = Math.floor(Math.random() * 100_000) + 100_000
       const operationId = options.operationId || randomUUID()
@@ -395,7 +369,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
         ...options,
         startTime,
       })
-      // Pretend the window came up after a short delay.
       setTimeout(500).then(() => {
         void this.launchHistory.markReady(options.gameDirectory, launchId, Date.now()).catch(e => this.warn(e))
         this.emit('minecraft-window-ready', { pid: fakePid, launchId, ...options })
@@ -436,7 +409,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
         throw new LaunchException({ type: 'launchNoProperJava', javaPath: javaPath || '' }, 'Cannot launch without a valid java')
       }
 
-      // Execute pre-launch command if specified
       if (options.preExecuteCommand) {
         this.log(`Executing pre-execute command: ${options.preExecuteCommand}`)
         await this.#track(
@@ -728,14 +700,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
     }
   }
 
-  /**
-   * Force-terminate a child process and (best-effort) its descendants.
-   *
-   * On Windows we use `taskkill /F /T /PID <pid>` so child processes spawned
-   * by the JVM (e.g. native helpers) are also killed, since `process.kill()`
-   * only terminates the immediate child. On Unix we send SIGKILL.
-   * See gh #1395.
-   */
   #forceKill(proc: ChildProcess) {
     if (typeof proc.pid !== 'number') return
     if (process.platform === 'win32') {
@@ -746,7 +710,6 @@ export class LaunchService extends AbstractService implements ILaunchService {
         })
         killer.on('error', (e) => {
           this.warn(`Failed to spawn taskkill for pid ${proc.pid}: ${e.message}`)
-          // Fall back to direct termination
           try { proc.kill('SIGKILL' as any) } catch (err) { this.warn(err as any) }
         })
       } catch (e) {

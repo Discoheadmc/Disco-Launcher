@@ -33,12 +33,6 @@ import { createDeploymentFilePlan, type DeploymentManifest } from './deploymentP
 const SECRET_SERVICE = 'xmcl/remote-server'
 const DEPLOYMENT_MANIFEST = '.xmcl-deploy-manifest.json'
 
-/**
- * Top-level files under `remotePath` that the agent / UI may read & write
- * directly over SFTP. Mirrors `InstanceOptionsService`'s local `SERVER_FILES`
- * allowlist. Restricted so callers cannot read or overwrite arbitrary
- * remote paths.
- */
 const REMOTE_SERVER_FILES = new Set([
   'server.properties',
   'eula.txt',
@@ -81,14 +75,6 @@ function buildUnitFile(profile: RemoteServerConnection, serviceName: string, sta
   ].join('\n')
 }
 
-/**
- * Remote SSH server administration: connection test, `systemd --user`
- * lifecycle control, live status probing, and log tailing.
- *
- * Connection metadata lives on `instance.remoteServer`; target-independent
- * service desired state lives on `instance.serverConfig.service`. This service
- * owns only credentials and actions that require an SSH session.
- */
 @ExposeServiceKey(RemoteServerServiceKey)
 export class RemoteServerService extends AbstractService implements IRemoteServerService {
   constructor(
@@ -551,8 +537,6 @@ export class RemoteServerService extends AbstractService implements IRemoteServe
     const write = await manager.exec(client, `cat > ${shQuote(unitPath)} <<'XMCL_UNIT_EOF'\n${unitContent}XMCL_UNIT_EOF`)
     if (write.code !== 0) return { ok: false, message: write.stderr.trim() || 'Failed to write unit file.' }
 
-    // Best-effort: lets the unit keep running after the SSH session/login
-    // ends. Some hosts restrict this to an admin; ignore failures.
     await manager.exec(client, `loginctl enable-linger ${shQuote(profile.username)}`).catch(() => undefined)
 
     const reload = await manager.exec(client, 'systemctl --user daemon-reload')
@@ -620,8 +604,6 @@ export class RemoteServerService extends AbstractService implements IRemoteServe
     return new Promise<string>((resolve, reject) => {
       sftp.readFile(target, 'utf-8' as any, (err, data) => {
         if (err) {
-          // ssh2 surfaces a missing remote file as a generic SFTP status error;
-          // treat it as "no content yet" like the local getServerFile does.
           if ((err as any).code === 2) resolve('')
           else reject(err)
         } else {

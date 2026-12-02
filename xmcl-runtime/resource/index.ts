@@ -1,6 +1,3 @@
-/**
- * This package contains the resource manipulation core logics
- */
 export * from './worker'
 
 import type { ResourceContext, ResourceManager } from '@xmcl/resource'

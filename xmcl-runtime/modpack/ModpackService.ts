@@ -82,11 +82,6 @@ export interface ModpackDownloadableFile {
   metadata: ResourceMetadata
 }
 
-/**
- * Narrow a resolved modpack manifest to a MultiMC / Prism manifest, which carries
- * an `mmc-pack.json` component list (`json.components`) and an `instance.cfg`
- * (`cfg`).
- */
 function isMMCModpackManifest(manifest: unknown): manifest is MMCModpackManifest {
   const m = manifest as MMCModpackManifest | undefined
   return !!m && typeof m === 'object' && !!m.cfg && !!m.json && Array.isArray(m.json.components)
@@ -159,24 +154,15 @@ const transformInstance = <T extends { files: InstanceFile[] }>(o: T) => {
 }
 
 export interface ModpackHandler<M = any> {
-  /**
-   * @return The relative path of the entry after unpack to the instance root. `undefine` means not to unpack.
-   */
   resolveUnpackPath(manifest: M, e: Entry): string | void
 
   readManifest(zipFile: YauzlZipFile, entries: Entry[]): Promise<M | undefined>
   resolveInstanceOptions(manifest: M): ModpackInstallProfile['instance']
   resolveInstanceFiles(manifest: M): Promise<InstanceFile[]>
 
-  /**
-   * Resolve the additional market metadata for the modpack
-   */
   resolveModpackMarketMetadata?(path: string, sha1: string): Promise<ResourceMetadata | undefined>
 }
 
-/**
- * Provide the abilities to import/export instance from/to modpack
- */
 @ExposeServiceKey(ModpackServiceKey)
 export class ModpackService extends AbstractService implements IModpackService {
   private handlers: Record<string, ModpackHandler> = {}
@@ -244,12 +230,6 @@ export class ModpackService extends AbstractService implements IModpackService {
 
     const name = instance.name
 
-    // Prism / MultiMC packs can override the launch configuration (mainClass,
-    // extra classpath libraries, ...) via `patches/*.json`. When they do, bake
-    // the merged result into a standalone version json and pin it, so xmcl does
-    // not regenerate the Forge version json and drop those overrides (gh #1555).
-    // The merged version still carries the loader libraries, so mod-loader
-    // detection keeps working and the runtime is left untouched.
     let mmcVersionId: string | undefined
     if (isMMCModpackManifest(manifest)) {
       mmcVersionId = await this.#applyMmcStandaloneVersion(manifest, zip.file, entries, name)
@@ -276,9 +256,6 @@ export class ModpackService extends AbstractService implements IModpackService {
       ;(options.upstream as any).sha1 = cached.sha1
     }
 
-    // If an existing instance is targeted, update it in place instead of
-    // creating a new one. This backs the "update existing instance" choice
-    // shown when a modpack for an already-installed instance is imported.
     const existing =
       instancePath &&
       (this.instanceService.state.all[instancePath] ||
@@ -357,7 +334,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     const relativePath = relative(instancePath, filePath).replaceAll('\\', '/')
     const lockedFile = lockHashLookup[relativePath] as InstanceFile | undefined
     if (lockedFile) {
-      // check if the file metadata is enough
       const modrinthOk =
         !emitModrinth ||
         (!!lockedFile.modrinth && !!lockedFile.hashes?.sha1 && !!lockedFile.hashes?.sha512)
@@ -385,15 +361,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     }
   }
 
-  /**
-   * Preview which of the given mods/resourcepacks/shaderpacks can be represented
-   * in a Modrinth modpack manifest by a download link (because they are already
-   * linked to a known Modrinth resource with a redistributable download url),
-   * versus which ones will have to be embedded as raw files (overrides) because
-   * they cannot be linked. Files forced as `override`, and files outside of
-   * `mods/`, `resourcepacks/`, `shaderpacks/` (e.g. config files), are always
-   * embedded by design and are not included in this preview.
-   */
   async previewModrinthLinkage(
     instancePath: string,
     files: ExportFileDirective[],
@@ -476,15 +443,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     }
   }
 
-  /**
-   * Compare the given mods/resourcepacks/shaderpacks file selection against the
-   * file set used in the last successful Modrinth publish, to help summarize
-   * what changed for a changelog. This is a best-effort, filename-based diff
-   * (no network calls): a file present now but not in the last publish is
-   * "added", one that was present before but isn't now is "removed", and pairs
-   * of added/removed files that share a common name prefix (e.g. the same mod
-   * updated to a new version) are reported as "updated" instead.
-   */
   async previewModrinthChangelogContext(instancePath: string, files: ExportFileDirective[]) {
     requireObject(files)
     const instance = this.instanceService.state.all[instancePath]
@@ -507,7 +465,6 @@ export class ModpackService extends AbstractService implements IModpackService {
 
     const stemOf = (path: string) => {
       const base = path.substring(path.lastIndexOf('/') + 1).replace(/\.(jar|zip)$/i, '')
-      // Strip a trailing version-looking suffix, e.g. "-1.2.3", "-mc1.20.1-4.5", "+1.2.0"
       return base.replace(/[-_+]v?\d[\w.+-]*$/i, '').toLowerCase()
     }
 
@@ -537,10 +494,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     }
   }
 
-  /**
-   * Export the instance as an modpack
-   * @param options The modpack export options
-   */
   async exportModpack(options: ExportModpackOptions): Promise<ExportModpackResult> {
     requireObject(options)
 
@@ -592,7 +545,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     }
 
     const parentDir = destinationDirectory || this.app.host.getPath('downloads')
-    // Sanitize name and version to ensure they are valid for filenames on all platforms
     const sanitizedName = filenamify(name, { replacement: '_' })
     const sanitizedVersion = filenamify(version, { replacement: '_' })
     const curseforgeZip = emitCurseforge ? new ZipFile() : undefined
@@ -648,7 +600,6 @@ export class ModpackService extends AbstractService implements IModpackService {
 
     for (const file of files) {
       const filePath = join(instancePath, file.source || file.path)
-      // Add offline anyway
       offlineZip?.addFile(filePath, file.path)
       if (isServerOnlyExportFile(file)) {
         addAsOverride(filePath, file.path, file.env)
@@ -675,12 +626,10 @@ export class ModpackService extends AbstractService implements IModpackService {
               required: true,
             })
           } else if (emitCurseforge) {
-            // No curseforge metadata, add to backfill list to try fingerprint lookup
             const sha1 = fileLike.hashes?.sha1 || (await this.worker.checksum(filePath, 'sha1'))
             backfillCurseforge.push({ filePath, relativePath: file.path, sha1 })
           }
           if (fileLike.modrinth) {
-            // modrinth not allowed to include curseforge source by regulation
             const urls = fileLike.downloads || []
             const availableDownloads = urls.filter((u) =>
               isAllowInModrinthModpack(u, options.strictModeInModrinth),
@@ -760,7 +709,6 @@ export class ModpackService extends AbstractService implements IModpackService {
       }
     }
 
-    // Backfill CurseForge metadata using fingerprint matching
     if (backfillCurseforge.length > 0) {
       const curseforgeClient = await this.app.registry.get(CurseforgeV1Client)
       const fingerprintMap: Record<
@@ -768,7 +716,6 @@ export class ModpackService extends AbstractService implements IModpackService {
         { filePath: string; relativePath: string; sha1: string }
       > = {}
 
-      // Calculate fingerprints for all files
       for (const item of backfillCurseforge) {
         try {
           const fingerprint = await this.worker.fingerprint(item.filePath)
@@ -779,7 +726,6 @@ export class ModpackService extends AbstractService implements IModpackService {
         }
       }
 
-      // Query CurseForge API with fingerprints
       const fingerprints = Object.keys(fingerprintMap).map((v) => parseInt(v, 10))
       const result = await curseforgeClient
         .getFingerprintsMatchesByGameId(432, fingerprints)
@@ -795,7 +741,6 @@ export class ModpackService extends AbstractService implements IModpackService {
             fileID: match.file.id,
             required: true,
           })
-          // Update metadata for future exports
           this.resourceManager
             .updateMetadata([
               {
@@ -814,7 +759,6 @@ export class ModpackService extends AbstractService implements IModpackService {
         }
       }
 
-      // Add unmatched files as overrides
       for (const [fingerprint, item] of Object.entries(fingerprintMap)) {
         if (!matchedFingerprints.has(parseInt(fingerprint, 10))) {
           curseforgeZip?.addFile(item.filePath, `overrides/${item.relativePath}`)
@@ -1385,10 +1329,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     return store.registerOrGet(`modpack-file://${modpackFile}`, async () => {
       const cached = await this.getCachedInstallProfile(modpackFile)
       const zip = await zipManager.open(modpackFile).catch((e) => {
-        // User dragged in a non-zip (.rar, .7z, corrupted download).
-        // Convert to a UI-friendly Exception so it doesn't pollute
-        // telemetry (issue #1469 — 79 users in 0.56.4, ~all .rar /
-        // .rar.zip / corrupted Forge installers).
         if (e?.name === 'InvalidZipFile' || e?.name === 'InvalidZipFileError') {
           throw new ModpackException({ type: 'invalidModpack', path: modpackFile }, undefined, {
             cause: e,
@@ -1444,18 +1384,11 @@ export class ModpackService extends AbstractService implements IModpackService {
 
       if (typeof cached === 'object' && cached.instance) {
         this.log(`Use cached modpack profile ${modpackFile}`)
-        // The cached files embed an absolute `zip:///<path>?entry=...` download
-        // URL pointing at the modpack location at cache time. The cache is keyed
-        // by file hash, so if the same file content is later opened from a
-        // different path (e.g. the user moved it into a subfolder), the stale
-        // path no longer exists and the unzip fails with ENOENT ("modpack file
-        // not found"). Re-point the absolute zip URL at the current modpackFile.
         state.files = cached.instance.files.map((f) => remapModpackZipDownloads(f, modpackFile))
         state.ready = true
         return [state, zip.dispose]
       }
 
-      // Update the market metadata
       if (!cached.upstream) {
         this.log(`Update modpack market metadata ${modpackFile}`)
         handler
@@ -1481,7 +1414,6 @@ export class ModpackService extends AbstractService implements IModpackService {
         .then((files) => {
           state.modpackFiles(files)
           this.log(`Update instance resource modpack profile ${modpackFile}`)
-          // cache the manifest
           return this.resourceManager.updateMetadata([
             {
               hash,
@@ -1505,14 +1437,6 @@ export class ModpackService extends AbstractService implements IModpackService {
     })
   }
 
-  /**
-   * Bake the merged Prism / MultiMC `patches/*.json` into a standalone version
-   * json under `versions/<id>/<id>.json`, copy the bundled `MMC-hint: "local"`
-   * libraries into the shared `libraries/` folder, and register the version.
-   *
-   * @returns the pinned version id, or `undefined` when the pack has no launch
-   * overrides (in which case the normal runtime-based install path is used).
-   */
   async #applyMmcStandaloneVersion(
     manifest: MMCModpackManifest,
     zip: YauzlZipFile,

@@ -92,33 +92,6 @@ describe('downloadInstanceFiles', () => {
     }
   })
 
-  /**
-   * BUG K (CRITICAL) — instance file downloads have NO integrity check.
-   *
-   * Trace:
-   *   - InstanceInstallService passes `validator: { algorithm: 'sha1', hash }`
-   *     when building each download payload.
-   *   - That field is silently dropped because:
-   *       1. `DownloadMultipleOption` is a `Pick<>` that does not include
-   *          `validator`.
-   *       2. `downloadInstanceFiles` re-builds the payload with only
-   *          `url, destination, headers, expectedTotal` —
-   *          stripping `validator`.
-   *       3. The `download` function in @xmcl/file-transfer never reads
-   *          `validator` either; the field is documented in the README
-   *          but not implemented.
-   *
-   * Effect: every modpack file ever downloaded by this launcher is
-   * accepted byte-for-byte from whatever server answers. A typo'd
-   * mirror, a poisoned CDN, an HTTP MITM, or a compromised modpack
-   * host can replace mod jars with arbitrary code and the launcher
-   * will install them without warning. The `sha1` field in modpack
-   * manifests is decorative.
-   *
-   * Expected: when the server returns content whose sha1 does NOT
-   * match the manifest, downloadInstanceFiles must reject (and the
-   * destination file must not be left in place).
-   */
   it('rejects downloads whose content sha1 does not match the manifest hash', async () => {
     const wrongContent = 'ATTACKER-INJECTED-CONTENT'
     const expectedContent = 'LEGIT-MOD-CONTENT'
@@ -151,7 +124,6 @@ describe('downloadInstanceFiles', () => {
       ).rejects.toThrow()
 
       expect(finished.has('a.jar')).toBe(false)
-      // Destination must not contain attacker content
       if (await pathExists(dest)) {
         const content = (await readFile(dest)).toString()
         expect(content).not.toBe(wrongContent)

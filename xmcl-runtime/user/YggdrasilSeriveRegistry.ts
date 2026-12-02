@@ -87,7 +87,6 @@ export class YggdrasilSeriveRegistry {
     this.logger.log(`Add ${url} as yggdrasil (authlib-injector) api service ${domain}`)
 
     const api = await loadYggdrasilApiProfile(url)
-    // check dup
     const existed = this.yggdrasilServices.find(a => new URL(a.url).host === new URL(url).host)
     if (existed) {
       if (existed.authlibInjector && !api.authlibInjector) {

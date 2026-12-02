@@ -161,7 +161,6 @@ describe('createMmcHandler', () => {
     })
 
     it('returns undefined for files outside any minecraft game directory', () => {
-      // mmc-pack.json itself, instance.cfg, patches/*.json must not be unpacked.
       const m = { prefix: 'pack/' } as any
       expect(handler.resolveUnpackPath(m, mkEntry('pack/mmc-pack.json'))).toBeUndefined()
       expect(handler.resolveUnpackPath(m, mkEntry('pack/instance.cfg'))).toBeUndefined()

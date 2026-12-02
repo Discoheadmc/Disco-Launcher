@@ -6,9 +6,6 @@ export const isValidUrl = (url: string) => {
     return undefined
   }
 }
-/**
- * Join two urls
- */
 export function joinUrl(a: string, b: string) {
   if (a.endsWith('/') && b.startsWith('/')) {
     return a + b.substring(1)

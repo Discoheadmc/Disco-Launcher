@@ -96,9 +96,6 @@ export class JavaService extends StatefulService<JavaState> implements IJavaServ
     return this.state
   }
 
-  /**
-   * Get java preferred java 8 for installing forge or other purpose. (non launching Minecraft)
-   */
   getPreferredJava() {
     return (
       this.state.all.find((j) => j.valid && j.majorVersion === 8) ||
@@ -117,9 +114,6 @@ export class JavaService extends StatefulService<JavaState> implements IJavaServ
     return result
   }
 
-  /**
-   * Resolve java info. If the java is not known by launcher. It will cache it into the launcher java list.
-   */
   async resolveJava(javaPath: string): Promise<undefined | Java> {
     requireString(javaPath)
 
@@ -147,12 +141,6 @@ export class JavaService extends StatefulService<JavaState> implements IJavaServ
 
       this.state.javaUpdate({ ...java, valid: true, arch: await getJavaArch(this, java.path) })
     } else {
-      // `resolveJava` returned nothing even though the binary exists and is
-      // executable. On Linux the most common non-obvious cause is a libc
-      // mismatch: a musl-linked JRE on a glibc host (or vice versa) cannot be
-      // spawned — the kernel reports ENOENT for the missing dynamic loader,
-      // not for the binary. Inspect the ELF interpreter directly so we can log
-      // an actionable reason instead of a cryptic failure.
       if (this.app.platform.os === 'linux') {
         const exeLibc = await detectExecutableLibc(javaPath)
         const hostLibc = detectLibc()
@@ -188,9 +176,6 @@ export class JavaService extends StatefulService<JavaState> implements IJavaServ
     return java
   }
 
-  /**
-   * scan local java locations and cache
-   */
   @Singleton()
   async refreshLocalJava(force?: boolean) {
     if (this.state.all.length === 0 || force) {

@@ -22,28 +22,11 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
 
   const logger = app.getLogger('LaunchPrecheck')
 
-  // `libraries/` and `versions/` are read-mostly launcher-managed caches
-  // (the game only consumes them, the installer writes the source-of-truth
-  // copy). That matches the safety contract of `linkOrCopyDirectory`, so
-  // we use it here to recover the 2 856 ev / 423 users of `LaunchLinkError`
-  // on 0.56.4 that were caused by users without `SeCreateSymbolicLinkPrivilege`
-  // (no Windows Developer Mode, no admin) where both `symlink('dir')` and
-  // `symlink('junction')` fail with EPERM and the launch never gets the
-  // libraries it needs. See issue #1428 — the v0.56.4 fix was reverted from
-  // this call site (commit d34708ef) out of safety paranoia even though the
-  // doc on `linkOrCopyDirectory` explicitly endorses it for this case.
   const ensureLinkFolder = async (fromPath: string, toPath: string) => {
     if (await missing(fromPath)) {
       await ensureDir(fromPath)
     }
 
-    // Already a link (symlink or win32 junction) pointing at the shared root:
-    // nothing to do. `isLinkTo` normalizes the `\\?\` prefix / trailing sep a
-    // junction reports through `readlink`, which a raw string compare misses —
-    // that mismatch made every launch needlessly unlink+relink and, when the
-    // unlink of a junction failed (common on Windows/Wine), the following
-    // symlink hit EEXIST and surfaced as `LaunchLinkError` (issue #1428 was
-    // the EPERM cousin; this is the EEXIST long tail).
     if (await isLinkTo(toPath, fromPath)) {
       return
     }
@@ -51,7 +34,6 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
     let stage = 'link'
     const linkTarget = await readlinkSafe(toPath).catch(() => undefined)
     if (linkTarget) {
-      // A link that points elsewhere (or is dangling): drop it, then relink.
       stage = 'relink'
       await unlink(toPath).catch(() => {})
     } else {
@@ -60,7 +42,6 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
         throw e
       })
       if (fstat) {
-        // A real directory sits where the link should be: preserve it.
         stage = 'after move'
         try {
           await move(toPath, join(toPath + '.bk'))
@@ -73,10 +54,6 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
     }
 
     await linkOrCopyDirectory(fromPath, toPath, logger).catch(async (e) => {
-      // Idempotent recovery: the destination already links to the shared root
-      // (a concurrent setup won the race, or a stale entry we couldn't remove
-      // is in fact correct). Treat EEXIST as success instead of raising the
-      // `LaunchLinkError` storm that 87/91 of 0.61.0's link failures came from.
       if (isSystemError(e) && e.code === 'EEXIST' && await isLinkTo(toPath, fromPath)) {
         return
       }

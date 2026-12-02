@@ -22,11 +22,6 @@ import { ExposeServiceKey, ServiceStateManager, StatefulService } from '~/servic
 
 const CollectionLoadError = AnyError.make('CollectionLoadError')
 
-/**
- * A launcher-owned collection service. It persists collections on disk under
- * the launcher data root using a versioned, schema-validated format with
- * atomic writes. It never requires or mutates Modrinth authentication.
- */
 @ExposeServiceKey(CollectionServiceKey)
 export class CollectionService extends StatefulService<LocalCollectionState> implements ICollectionService {
   private collectionsJsonPath: string
@@ -37,13 +32,8 @@ export class CollectionService extends StatefulService<LocalCollectionState> imp
         schemaVersion: CURRENT_COLLECTION_SCHEMA_VERSION,
         collections: this.state.collections,
       })
-      // atomically.writeFile writes to a temp file then renames, giving us the
-      // "either the old valid file or the new valid file" guarantee. It never
-      // leaves a half-written collections.json behind.
       await writeFile(this.collectionsJsonPath, JSON.stringify(data, null, 2))
     } catch (e) {
-      // Best-effort: never turn a persistence hiccup (locked file, read-only
-      // mount) into an unhandled rejection. The next mutation retries.
       this.warn(`Fail to save ${this.collectionsJsonPath}`)
       this.warn(e as Error)
     }
@@ -65,18 +55,13 @@ export class CollectionService extends StatefulService<LocalCollectionState> imp
       raw = JSON.parse(await readFile(this.collectionsJsonPath, 'utf-8'))
     } catch (e) {
       if ((e as any)?.code === 'ENOENT') {
-        // No file yet: start from a clean, empty state. Local collections are
-        // only ever created explicitly by the user.
         this.state.collectionsState([])
         return
       }
-      // Malformed JSON: move the bad file aside and recover.
       await this.recoverCorruptFile(e)
       return
     }
 
-    // Reject a file written by a newer launcher schema instead of silently
-    // truncating unknown data. Treat it as corrupt-but-recoverable.
     if (raw && typeof raw === 'object' && typeof (raw as any).schemaVersion === 'number' &&
       (raw as any).schemaVersion > CURRENT_COLLECTION_SCHEMA_VERSION) {
       await this.recoverCorruptFile(new CollectionLoadError(
@@ -146,7 +131,6 @@ export class CollectionService extends StatefulService<LocalCollectionState> imp
 
   async deleteCollection(id: string): Promise<void> {
     await this.initialize()
-    // Purely local mutation. This never calls the Modrinth API.
     this.state.collectionRemove(id)
     this.save()
   }
@@ -185,11 +169,6 @@ export class CollectionService extends StatefulService<LocalCollectionState> imp
   }
 }
 
-/**
- * Migrate persisted collections to the current schema version. Only additive
- * migrations are supported for now; version 1 is the initial format.
- */
 function migrateCollections(fromVersion: number, collections: LocalCollection[]): LocalCollection[] {
-  // No structural migration required yet. Future versions add cases here.
   return collections
 }

@@ -15,7 +15,6 @@ export function createMmcHandler(app: LauncherApp): ModpackHandler<MMCModpackMan
       const prefix = manifest.prefix ?? ''
       if (prefix && !e.fileName.startsWith(prefix)) return
       const rest = e.fileName.substring(prefix.length)
-      // Prism Launcher exports use `minecraft/`; classic MultiMC uses `.minecraft/`.
       for (const overridePrefix of ['.minecraft/', 'minecraft/']) {
         if (rest.startsWith(overridePrefix)) {
           return rest.substring(overridePrefix.length)
@@ -23,8 +22,6 @@ export function createMmcHandler(app: LauncherApp): ModpackHandler<MMCModpackMan
       }
     },
     readManifest: async (zipFile: ZipFile, entries: Entry[]): Promise<MMCModpackManifest | undefined> => {
-      // Accept both `mmc-pack.json` at the zip root and a single nested root
-      // folder (Prism Launcher's default export layout).
       let man = entries.find(e => e.fileName === 'mmc-pack.json')
       let prefix = ''
       if (!man) {
@@ -45,9 +42,6 @@ export function createMmcHandler(app: LauncherApp): ModpackHandler<MMCModpackMan
         parsedCFG = {}
       }
 
-      // Prism / MultiMC keep per-component patches under `patches/<uid>.json`.
-      // Read them all so out-of-line `+jvmArgs` / `+tweakers` overrides can be
-      // merged by `getInstanceConfigFromMmcModpack`.
       const patchPrefix = `${prefix}patches/`
       const patchEntries = entries.filter(e =>
         e.fileName.startsWith(patchPrefix) &&

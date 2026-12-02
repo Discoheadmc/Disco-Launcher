@@ -90,17 +90,14 @@ export class InstanceThemeService extends AbstractService implements IInstanceTh
   }
 
   async removeMedia(instancePath: string, url: string): Promise<void> {
-    // Extract file name from URL (before the query string)
     const urlObj = new URL(url)
     const rawFileName = urlObj.pathname.substring('/instance-theme-media/'.length)
-    // Prevent path traversal by using only the basename
     const fileName = basename(rawFileName)
     if (!fileName || fileName === '.' || fileName === '..') {
       return
     }
     const themeFolder = resolve(instancePath, 'theme')
     const filePath = resolve(themeFolder, fileName)
-    // Validate the resolved path is under the theme folder
     if (!filePath.startsWith(themeFolder)) {
       return
     }
@@ -115,7 +112,6 @@ export class InstanceThemeService extends AbstractService implements IInstanceTh
   }
 
   async copyMediaFromGlobal(instancePath: string, url: string): Promise<MediaData> {
-    // Extract file name from global theme URL
     const fileName = basename(url.substring('http://launcher/theme-media/'.length))
     if (!fileName || fileName === '.' || fileName === '..') {
       throw new Error('Invalid media URL')
@@ -140,7 +136,6 @@ export class InstanceThemeService extends AbstractService implements IInstanceTh
   }
 
   async showMediaInFolder(instancePath: string, url: string): Promise<void> {
-    // Extract file name from URL (before the query string)
     const urlObj = new URL(url)
     const rawFileName = urlObj.pathname.substring('/instance-theme-media/'.length)
     const fileName = basename(rawFileName)

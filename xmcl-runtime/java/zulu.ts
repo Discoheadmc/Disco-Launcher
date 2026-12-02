@@ -17,12 +17,6 @@ export type ZuluJavaType =
   | 'java-runtime-epsilon'
   | 'jre-legacy'
 
-// Required component keys the launcher fetches a Zulu build for.
-// If any of these is missing or empty on the cached/remote payload,
-// the document is considered unhealthy and we fall back to the
-// bundled `index`. See issue #1459 — production hit "No zulu jre
-// found for win32 x64" because a corrupted on-disk zulu.json with
-// missing/empty arrays was being preferred over the bundled one.
 const ZULU_TYPES = [
   'java-runtime-alpha',
   'java-runtime-beta',
@@ -50,18 +44,9 @@ const zuluCacheSchema = z
 
 type ZuluCache = {
   modified: string
-  // Component arrays keyed by the launcher's component name
-  // (`java-runtime-alpha` etc.). Other keys may be present; we
-  // only access the ones in ZULU_TYPES.
   [k: string]: unknown
 }
 
-/**
- * Validate a parsed Zulu index against the expected schema and ensure
- * every component the launcher cares about resolves to at least one
- * build, otherwise treat it as corrupt and let the caller fall back to
- * the bundled copy.
- */
 function isHealthyZuluCache(data: unknown): data is ZuluCache {
   const parsed = zuluCacheSchema.safeParse(data)
   if (!parsed.success) return false
@@ -72,13 +57,6 @@ function isHealthyZuluCache(data: unknown): data is ZuluCache {
   return true
 }
 
-/**
- * Setup Zulu cache by downloading the latest Zulu JRE index.
- *
- * The remote payload is validated before being persisted so a transient
- * proxy/CDN giving back HTML, an empty body, or a partial JSON can
- * never overwrite a healthy cache (or the bundled fallback).
- */
 export async function setupZuluCache(app: LauncherApp) {
   const filePath = join(app.appDataPath, 'zulu.json')
   if (!existsSync(filePath)) {
@@ -101,17 +79,6 @@ export async function setupZuluCache(app: LauncherApp) {
   }
 }
 
-/**
- * Get the best matching Zulu JRE for the current platform.
- *
- * Loads from the on-disk cache first; if the cache is missing,
- * unparseable, or the platform/arch lookup fails on it, falls back to
- * the bundled `index` before giving up. That bundled file always ships
- * with full win32/linux/darwin x64+arm64 coverage so a "No zulu jre
- * found for win32 x64" should be impossible in practice — if it ever
- * surfaces again the error message now records exactly which sources
- * were tried and how many entries each one offered.
- */
 export async function getZuluJRE(app: LauncherApp, type: ZuluJavaType): Promise<ZuluJRE> {
   const zuluCachePath = join(app.appDataPath, 'zulu.json')
   const onDisk = await readJson(zuluCachePath).catch(() => undefined)

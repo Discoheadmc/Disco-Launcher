@@ -81,15 +81,6 @@ export const pluginResourceWorker: LauncherAppPlugin = async (app) => {
   app.registry.register(kResourceWorker, resourceWorker)
 
   const logger = app.getLogger('ResourceContext')
-  // The resource database no longer has a worker/non-worker selection: the
-  // obsolete `enableResourceDatabaseWorker` flight is ignored (it can no longer
-  // spawn a SQLite worker). The database now runs in the normal runtime process
-  // through a single `node:sqlite` connection.
-  //
-  // The resource database is launcher-level state and stays in appData: it must
-  // NOT travel with the game data root during a migration (its rows hold
-  // absolute paths that are stale at the new location anyway, so the index is
-  // rebuilt rather than moved).
   const dbPath = join(app.appDataPath, 'resources.sqlite')
   const databaseStartedAt = Date.now()
 
@@ -152,10 +143,6 @@ export const pluginResourceWorker: LauncherAppPlugin = async (app) => {
     databaseReady = true
     app.registry.get(kSettings).then((settings) => settings.databaseReadySet(true))
 
-    // Fire-and-forget: walk the resources table once and null out any
-    // modrinth/curseforge refs that are obviously corrupted (e.g. a
-    // file path stored in versionId). Surfaces a soft hint on the home
-    // page so the user knows attribution was lost for some files.
     sweepCorruptedRefs(database).then(async (r) => {
       if (r.rowsAffected > 0) {
         logger.warn(
@@ -171,7 +158,6 @@ export const pluginResourceWorker: LauncherAppPlugin = async (app) => {
     break
   }
 
-  // Set database ready status to false if initialization failed after all attempts
   if (!databaseReady) {
     app.registry.get(kSettings).then((settings) => settings.databaseReadySet(false))
     logger.warn(

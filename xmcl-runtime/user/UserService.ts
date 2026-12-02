@@ -47,8 +47,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
       .then(() => this.userPersistence.persist(userData, intent))
       .then(() => undefined)
       .catch(() => {
-        // Do not include the failed profile or error object: either may contain
-        // account details and persistence will retry after the next mutation.
         this.warn('Failed to persist user profile changes.')
       })
   }, 1000)
@@ -71,10 +69,8 @@ export class UserService extends StatefulService<UserState> implements IUserServ
         yggdrasilServices: [],
       }
 
-      // This will fill the user data
       const { mojangSelectedUserId } = await preprocessUserData(userData, data, this.getMinecraftPath('launcher_profiles.json'), tokenStorage)
       this.mojangSelectedUserId = mojangSelectedUserId
-      // Ensure the launcher profile
 
       app.registry.get(kGameDataPath).then((getPath) => {
         ensureLauncherProfile(getPath())
@@ -85,8 +81,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
       this.state.userData(userData)
       this.persistenceReady = true
 
-      // Refresh all users without blocking the initial state. The renderer must
-      // be able to show persisted users even if a refresh stalls or fails.
       void Promise.all(Object.values(userData.users as Record<string, UserProfile>).map((user) => {
         if (user.username) {
           return this.refreshUser(user.id, {
@@ -96,8 +90,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
             this.log(`Failed to refresh user ${user.id}`, e)
           })
         } else {
-          // This is startup cleanup, not a user-requested logout. It must
-          // not grant permission to replace a valid profile with empty data.
           this.state.userProfileRemove(user.id)
         }
       }))
@@ -142,9 +134,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
     return !!await getModrinthAccessToken(this.app, await this.getExternalCredentials())
   }
 
-  // Dedupe concurrent calls so we never open multiple OAuth browser windows.
-  // The `invalidate` flag is part of the singleton key so a forced re-auth
-  // can still proceed even while a non-invalidating call is in flight.
   @Singleton((invalidate?: boolean) => `loginModrinth-${invalidate ? '1' : '0'}`)
   async loginModrinth(invalidate = false): Promise<void> {
     await loginModrinth(this.app, this, ['USER_READ_EMAIL', 'USER_READ', 'USER_WRITE', 'COLLECTION_CREATE', 'COLLECTION_READ', 'COLLECTION_WRITE', 'COLLECTION_DELETE', 'PROJECT_CREATE', 'PROJECT_READ', 'PROJECT_WRITE', 'VERSION_CREATE', 'VERSION_READ', 'VERSION_WRITE'], invalidate, this.loginController?.signal, await this.getExternalCredentials())
@@ -159,10 +148,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
   }
 
   async getSupportedAuthorityMetadata(): Promise<AuthorityMetadata[]> {
-    // Only query account systems that are actually registered. This used to
-    // unconditionally await the YggdrasilAccountSystem from the registry,
-    // which hangs forever when the third-party auth plugin is absent and left
-    // the login authority dropdown empty ("No data available").
     const systems = [...Object.values(this.accountSystems)]
     if (this.app.registry.has(kYggdrasilAccountSystem)) {
       systems.push(await this.getYggdrasilAccountSystem())
@@ -234,9 +219,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
     this.state.userProfile(data)
   }
 
-  /**
-   * Save the skin to the disk.
-   */
   async saveSkin(options: SaveSkinOptions) {
     requireObject(options)
     requireString(options.url)
@@ -268,9 +250,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
     await download({ url, destination: path, ...downloadOptions })
   }
 
-  /**
-   * Refresh the current user login status
-   */
   @Singleton((v) => v)
   async refreshUser(userId: string, options: RefreshUserOptions = {}) {
     const user = this.state.users[userId] as UserProfile | undefined
@@ -287,7 +266,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
       this.refreshController = undefined
     })
 
-    // Only update the user if the user is still in the state
     if (this.state.users[userId]) {
       this.state.userProfile(newUser)
 
@@ -319,11 +297,6 @@ export class UserService extends StatefulService<UserState> implements IUserServ
     await this.initialize()
     const official = Object.values(this.state.users).find(u => u.authority === AUTHORITY_MICROSOFT)
     if (official) {
-      // Route through refreshUser so we share the Singleton lock used by
-      // startup refresh and the UI launch path. A direct call to
-      // accountSystems.microsoft.refresh would bypass the lock and could
-      // trigger two concurrent OAuth refreshes that race when writing the
-      // token to secret storage.
       await this.refreshUser(official.id, { silent: true }).catch((e) => {
         this.log(`Failed to refresh official user ${official.id} for getOfficialUserProfile`, e)
       })

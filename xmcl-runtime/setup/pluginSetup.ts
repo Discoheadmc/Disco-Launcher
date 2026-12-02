@@ -9,17 +9,8 @@ import { SetupWorker } from './setupWorker'
 import createSetupWorker from './setupWorkerEntry?worker'
 import { Exception } from '@xmcl/runtime-api'
 
-/**
- * Returns true if the drive is a real user-accessible filesystem suitable as
- * a data-root recommendation.  On Linux (including Flatpak) `getDiskInfo()`
- * surfaces every kernel/virtual mount (`tmpfs`, `proc`, `overlay`, …) and
- * every Flatpak bind-mount (`/etc/timezone`, `/usr`, `/dev/shm`, …).
- * We suppress those so the setup wizard only shows sensible choices.
- */
 function isUserDrive(drive: { filesystem: string; mounted: string }): boolean {
   if (process.platform === 'linux') {
-    // Virtual / kernel / container filesystem types that are never writable
-    // user-data locations.
     const VIRTUAL_FS = new Set([
       'tmpfs', 'devtmpfs', 'devpts', 'sysfs', 'proc', 'procfs',
       'cgroup', 'cgroup2', 'pstore', 'bpf', 'tracefs', 'debugfs',
@@ -34,17 +25,14 @@ function isUserDrive(drive: { filesystem: string; mounted: string }): boolean {
 
     const mp = drive.mounted
 
-    // USB / removable media mounted under /run/media or /media are fine.
     if (mp.startsWith('/run/media/') || mp.startsWith('/media/')) {
       return true
     }
 
-    // Network / fuse user mounts under /mnt are also acceptable.
     if (mp.startsWith('/mnt/')) {
       return true
     }
 
-    // Block-list system path prefixes that should never be data roots.
     const SYSTEM_PREFIXES = [
       '/dev', '/sys', '/proc', '/run', '/tmp',
       '/usr', '/etc', '/lib', '/lib32', '/lib64', '/libx32',
@@ -85,8 +73,6 @@ export const pluginSetup: LauncherAppPlugin = async (app) => {
   }
 
   app.controller.handle('preset', async () => {
-    // E2E isolation: when the harness provides a game-data root, use it as the
-    // onboarding default so the wizard never points at the real ~/.minecraftx.
     const defaultPath = process.env.XMCL_E2E_GAME_DATA || join(app.host.getPath('home'), '.minecraftx')
     const getPath = (driveSymbol: string) => {
       const parsedHome = parse(defaultPath)

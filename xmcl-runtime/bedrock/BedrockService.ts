@@ -39,11 +39,6 @@ import { fetchBedrockVersionList } from './versionList'
 
 const execFileAsync = promisify(execFile)
 
-/**
- * A small marker file written into each extracted version directory so the
- * release channel is known even when offline (the version database may be
- * unreachable).
- */
 const VERSION_META_FILE = 'bedrock-version.json'
 
 interface VersionMeta {
@@ -92,10 +87,6 @@ function runCommandWithProgress(cmd: string, args: string[], task: any): Promise
 }
 
 
-// The manifest Application Id of Minecraft Bedrock is `App`, so the default
-// AUMID is `Microsoft.MinecraftUWP_8wekyb3d8bbwe!App`. This is used as a
-// fallback only; the real AUMID is resolved from the installed package
-// manifest so it also works for Preview and side-loaded (registered) builds.
 const MINECRAFT_BEDROCK_AUMID = `${MINECRAFT_BEDROCK_PACKAGE_FAMILY}!App`
 
 
@@ -129,11 +120,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
       return empty
     }
     try {
-      // Query the installed UWP package via PowerShell. The output is emitted
-      // as `Version|PackageFullName|Aumid` so it can be parsed without relying
-      // on a localized table layout. The AUMID (PackageFamilyName!AppId) is
-      // read from the package manifest so activation works for Store, Preview
-      // and side-loaded (registered) builds, whose Application Id may differ.
       const script = '$ErrorActionPreference=\'SilentlyContinue\';' +
         '$p = Get-AppxPackage -Name Microsoft.MinecraftUWP | Select-Object -First 1;' +
         'if ($p) {' +
@@ -190,11 +176,9 @@ export class BedrockService extends AbstractService implements IBedrockService {
 
     let installedSucceeded = false
 
-    // 1. Try to install via native/pre-installed 'store' CLI
     try {
       this.log('Attempting to install Minecraft Bedrock Edition via store CLI...')
       
-      // Check if store CLI is available
       await execFileAsync('store.exe', ['--help'], { windowsHide: true })
       
       const task = this.tasks.create<InstallBedrockTask>({
@@ -219,7 +203,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
       this.warn(`store CLI is not available: ${e}.`)
     }
 
-    // 2. Fall back to winget
     if (!installedSucceeded) {
       try {
         this.log('Attempting to install Minecraft Bedrock Edition via winget...')
@@ -251,7 +234,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
       }
     }
 
-    // 3. Fall back to Microsoft Store PDP URL in browser
     if (!installedSucceeded) {
       const url = `ms-windows-store://pdp/?productid=${MINECRAFT_BEDROCK_STORE_PRODUCT_ID}`
       const opened = await this.app.shell.openInBrowser(url)
@@ -269,16 +251,10 @@ export class BedrockService extends AbstractService implements IBedrockService {
       throw new BedrockException({ type: 'bedrockNotInstalled' },
         'Minecraft Bedrock Edition is not installed.')
     }
-    // Prefer the AUMID resolved from the installed package manifest; fall back
-    // to the well-known default when the manifest query returned nothing.
     const aumid = installation.aumid || MINECRAFT_BEDROCK_AUMID
     try {
-      // Activate the UWP package through the shell AppsFolder entry. The game
-      // uses the Microsoft account currently signed in on Windows.
       await execFileAsync('explorer.exe', [`shell:AppsFolder\\${aumid}`], { windowsHide: true })
     } catch (e) {
-      // `explorer.exe` can return a non-zero exit code even on a successful
-      // activation, so only surface the error when the spawn itself failed.
       if (isNodeError(e) && e.code === 'ENOENT') {
         throw new BedrockException({ type: 'bedrockLaunchFailed' },
           'Failed to launch Minecraft Bedrock Edition.', { cause: e })
@@ -315,14 +291,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Multi-version coexistence
-  //
-  // Windows only keeps ONE registration per UWP package family per user, so
-  // "coexistence" means: keep several versions extracted on disk and re-register
-  // (switch to) whichever one the user wants to play. Registering a loose
-  // (unsigned) extracted package requires Windows Developer Mode.
-  // ---------------------------------------------------------------------------
 
   #versionsRoot() {
     return this.getPath('bedrock-versions')
@@ -372,7 +340,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
     } catch {
       return []
     }
-    // Resolve the currently registered install location for each family once.
     const [releaseLoc, previewLoc] = await Promise.all([
       getRegisteredInstallLocation(MINECRAFT_BEDROCK_PACKAGE_FAMILY).catch(() => undefined),
       getRegisteredInstallLocation(MINECRAFT_BEDROCK_PREVIEW_PACKAGE_FAMILY).catch(() => undefined),
@@ -391,7 +358,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
       const active = normalizePath(activeLoc) === normalizePath(path)
       result.push({ version: meta.version, type: meta.type, path, active })
     }
-    // Newest-looking versions first (string compare is good enough for x.y.z.w).
     result.sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }))
     return result
   }
@@ -438,7 +404,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
         ...downloadOptions,
       })
 
-      // Fresh extraction: wipe any previous copy of this version first.
       await remove(dir).catch(() => undefined)
       await ensureDir(dir)
       await extractAppx(appxPath, dir, (done, total) => {
@@ -472,7 +437,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
     if (found.active) {
       return
     }
-    // The game must not be running while (un)registering the package.
     await this.killGame()
     const family = this.#familyForType(found.type)
     try {
