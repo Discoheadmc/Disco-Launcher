@@ -84,7 +84,6 @@ export class CollectionService extends StatefulService<LocalCollectionState> imp
     try {
       await rename(this.collectionsJsonPath, `${this.collectionsJsonPath}.corrupted`)
     } catch {
-      // ignore: best-effort backup
     }
     this.state.collectionsState([])
     this.state.collectionCorrupted(true)

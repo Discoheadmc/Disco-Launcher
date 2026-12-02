@@ -282,7 +282,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
         await rename(path, expectPath)
         onRename?.(path, expectPath)
         instance.path = expectPath
-        // }
       }
     } catch (e) {
       this.warn(`Fail to rename instance ${path} -> ${expectPath}`)

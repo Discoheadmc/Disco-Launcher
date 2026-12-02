@@ -18,7 +18,6 @@ export function getAuthlibInjectorServer(authority: string): string {
       return 'ely.by'
     }
   } catch {
-    // Not an URL: use it as-is (offline accounts are rewritten by the launcher).
   }
   return authority
 }
@@ -112,7 +111,6 @@ export async function generateLaunchOptionsWithGlobal(
         server: getAuthlibInjectorServer(userProfile.authority),
       }
     } catch {
-      // TODO: notify user
     }
   }
 
@@ -130,7 +128,6 @@ export async function generateLaunchOptionsWithGlobal(
   let minMemory: number | undefined = inst.minMemory ?? globalMinMemory
   let maxMemory: number | undefined = inst.maxMemory ?? globalMaxMemory
   if (assignMemory === true && minMemory > 0) {
-    // noop
   } else if (assignMemory === 'auto') {
     if (modCount === 0) {
       minMemory = 1024

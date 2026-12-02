@@ -48,30 +48,30 @@ export interface AuthorityItem {
 }
 
 const strictLocales = [
-  'de-DE', // 德国 (Germany)
-  'en-GB', // 英国 (United Kingdom)
-  'fr-FR', // 法国 (France)
-  'es-ES', // 西班牙 (Spain)
-  'it-IT', // 意大利 (Italy)
-  'pt-PT', // 葡萄牙 (Portugal)
-  'nl-NL', // 荷兰 (Netherlands)
-  'sv-SE', // 瑞典 (Sweden)
-  'da-DK', // 丹麦 (Denmark)
-  'fi-FI', // 芬兰 (Finland)
-  'no-NO', // 挪威 (Norway)
-  'el-GR', // 希腊 (Greece)
-  'tr-TR', // 土耳其 (Turkey)
-  'is-IS', // 冰岛 (Iceland)
-  'en-IE', // 爱尔兰 (Ireland)
-  'el-CY', // 塞浦路斯 (Cyprus)
+  'de-DE',
+  'en-GB',
+  'fr-FR',
+  'es-ES',
+  'it-IT',
+  'pt-PT',
+  'nl-NL',
+  'sv-SE',
+  'da-DK',
+  'fi-FI',
+  'no-NO',
+  'el-GR',
+  'tr-TR',
+  'is-IS',
+  'en-IE',
+  'el-CY',
 
-  'en-AU', // 澳大利亚 (Australia)
+  'en-AU',
 
-  'en-US', // 美国 (United States)
-  'en-CA', // 加拿大 (Canada)
+  'en-US',
+  'en-CA',
 
-  'ja-JP', // 日本 (Japan)
-  'ko-KR', // 韩国 (South Korea)
+  'ja-JP',
+  'ko-KR',
 ]
 
 export function useAllowThirdparty() {

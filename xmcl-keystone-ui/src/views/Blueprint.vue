@@ -660,7 +660,6 @@ watch(
       const info = await getBlueprintInfo(path.value, bp.path)
       if (active.value?.path === bp.path) materials.value = info.materials
     } catch {
-      // ignore; keep empty
     }
   },
   { immediate: true },
@@ -678,7 +677,6 @@ watch(
         String(locale.value),
       )
     } catch {
-      // ignore; fall back to prettified ids
     }
   },
   { immediate: true },

@@ -65,7 +65,6 @@ async function onDrop(e: DragEvent) {
   try {
     draft.value = await cssFile.text()
   } catch {
-    // ignore unreadable file
   }
 }
 

@@ -37,7 +37,7 @@ export function withRetry(underlying: typeof fetch, options: WithRetryOptions = 
         }
       }
 
-      try { await response.body?.cancel() } catch { /* ignore */ }
+      try { await response.body?.cancel() } catch { }
 
       await new Promise<void>((resolve, reject) => {
         const t = setTimeout(resolve, Math.max(0, waitMs))

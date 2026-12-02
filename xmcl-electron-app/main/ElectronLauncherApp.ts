@@ -132,13 +132,11 @@ export default class ElectronLauncherApp extends LauncherApp {
         app.setPath('appData', process.env.XMCL_E2E_APP_DATA)
         app.setPath('userData', join(process.env.XMCL_E2E_APP_DATA, LAUNCHER_NAME))
       } catch {
-        // Electron may reject if app is already ready; fall back silently.
       }
     }
     try {
       app.setPath('userData', join(app.getPath('appData'), LAUNCHER_NAME))
     } catch {
-      // Electron may reject if app is already ready; fall back silently.
     }
 
     try {
@@ -148,7 +146,6 @@ export default class ElectronLauncherApp extends LauncherApp {
         app.disableHardwareAcceleration()
       }
     } catch {
-      // No readable setting.json yet: hardware acceleration stays on.
     }
 
     super(app as any,
@@ -195,8 +192,8 @@ export default class ElectronLauncherApp extends LauncherApp {
 
   get version(): string {
     const candidates = [
-      join(__dirname, '..', 'package.json'), // dev: dist/index.js
-      join(__dirname, 'package.json'), // packaged: <app>/index.js
+      join(__dirname, '..', 'package.json'),
+      join(__dirname, 'package.json'),
       join(app.getAppPath(), 'package.json'),
     ]
     for (const candidate of candidates) {

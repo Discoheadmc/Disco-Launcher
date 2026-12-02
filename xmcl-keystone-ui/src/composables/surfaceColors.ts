@@ -157,7 +157,6 @@ export function useSurfaceColorsSync(theme: ReturnType<typeof import('./theme')[
           try {
             theme.saveCurrentTheme()
           } catch {
-            // Non-fatal: the in-memory value is already correct.
           }
         }
       }

@@ -223,12 +223,12 @@ describe('pluginSettings', () => {
 
   test('should re-normalize malformed setting json to valid settings object', async () => {
     vi.mocked(fsExtra.readJson).mockResolvedValue({
-      locale: '', // empty locale will use host locale
+      locale: '',
       autoDownload: false,
       theme: 'dark',
       maxSockets: 32,
-      unknownField: 'should be ignored', // extra fields are stripped
-      globalVmOptions: [], // valid array
+      unknownField: 'should be ignored',
+      globalVmOptions: [],
     })
 
     const { pluginSettings } = await import('./pluginSettings')
@@ -249,11 +249,11 @@ describe('pluginSettings', () => {
 
   test('should salvage valid fields and use defaults for invalid fields', async () => {
     vi.mocked(fsExtra.readJson).mockResolvedValue({
-      locale: 12345, // invalid - should be string, will use default
-      theme: 'light', // valid - should be preserved
-      maxSockets: 128, // valid - should be preserved
-      developerMode: 'yes', // invalid - should be boolean, will use default
-      httpProxy: 'http://proxy.example.com', // valid - should be preserved
+      locale: 12345,
+      theme: 'light',
+      maxSockets: 128,
+      developerMode: 'yes',
+      httpProxy: 'http://proxy.example.com',
     })
 
     const { pluginSettings } = await import('./pluginSettings')
@@ -273,8 +273,8 @@ describe('pluginSettings', () => {
 
   test('should use default settings when json has invalid types and parsing throws', async () => {
     vi.mocked(fsExtra.readJson).mockResolvedValue({
-      locale: 12345, // should be string - causes parse error
-      theme: { invalid: 'object' }, // should be enum string
+      locale: 12345,
+      theme: { invalid: 'object' },
     })
 
     const { pluginSettings } = await import('./pluginSettings')
@@ -343,7 +343,7 @@ describe('pluginSettings', () => {
         developerMode: true,
         disableTelemetry: true,
         linuxTitlebar: false,
-        betaMode: true, // Disco Launcher: migrated on for this pre-Beta-Mode file
+        betaMode: true,
         dashboardHome: true,
         inventoryTheme: true,
         enableDedicatedGPUOptimization: true,
@@ -374,8 +374,6 @@ describe('pluginSettings', () => {
       expect(subscribeCallback).not.toBeNull()
     })
 
-    // Simulate user setting malformed values directly to the state object
-    // These would be invalid according to the schema
     ;(mockState as any).theme = 'invalid-theme'
     ;(mockState as any).maxSockets = 'not-a-number'
     ;(mockState as any).globalVmOptions = 'not-an-array'
@@ -395,8 +393,8 @@ describe('pluginSettings', () => {
         apiSets: [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }],
         httpProxy: '',
         httpProxyEnabled: false,
-        theme: 'dark', // default value, not 'invalid-theme'
-        maxSockets: 16, // default value, not 'not-a-number'
+        theme: 'dark',
+        maxSockets: 16,
         maxAPISockets: 16,
         curseforgeApiKey: '',
         replaceNatives: 'legacy-only',
@@ -404,7 +402,7 @@ describe('pluginSettings', () => {
         globalMaxMemory: 0,
         globalAssignMemory: false,
         globalJava: '',
-        globalVmOptions: [], // default value, not 'not-an-array'
+        globalVmOptions: [],
         globalMcOptions: [],
         globalFastLaunch: false,
         globalHideLauncher: true,
@@ -424,7 +422,7 @@ describe('pluginSettings', () => {
         windowTranslucent: false,
         quickActionShortcut: '',
         globalResolution: {},
-        betaMode: false, // Disco Launcher: fresh install (empty settings file)
+        betaMode: false,
         dashboardHome: true,
         inventoryTheme: true,
         showMinecraftSnapshots: false,

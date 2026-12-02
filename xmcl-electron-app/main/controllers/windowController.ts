@@ -25,7 +25,6 @@ export const windowController: ControllerPlugin = function (this: ElectronContro
       try {
         wc.send(channel, ...args)
       } catch {
-        // window torn down mid-send — drop quietly
       }
     }
     win.on('maximize', () => {

@@ -193,7 +193,7 @@ async function installSuggestedMod() {
     if (loader === 'forge' || loader === 'neoforge') {
       const loaderType = loader === 'neoforge' ? 5 : 1
       const { data: files } = await clientCurseforgeV1.getModFiles({
-        modId: 317269, // Controllable CurseForge ID
+        modId: 317269,
         gameVersion: mcVersion,
         modLoaderType: loaderType,
       })

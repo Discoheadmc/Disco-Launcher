@@ -59,7 +59,6 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
         try {
           if (set.url) hosts.push(new URL(set.url).hostname)
         } catch {
-          // ignore malformed api-set urls
         }
       }
       downloadController.setReassignableHosts(hosts)
@@ -163,7 +162,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
 
   proxyControl.add(agent)
   const rangePolicy = new DefaultRangePolicy(
-    1024 * 1024 * 5, // 5MB
+    1024 * 1024 * 5,
     4,
   )
   const downloadGate = new ConcurrencyDispatcher(agent, () => Math.max(1, maxConnection))

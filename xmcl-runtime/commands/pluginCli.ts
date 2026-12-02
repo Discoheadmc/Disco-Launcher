@@ -29,7 +29,7 @@ export const pluginCli: LauncherAppPlugin = async (app) => {
     if (shouldDeferWindow(process.argv, host.registry)) {
       app.deferredWindowOpen = true
     }
-  }).catch(() => { /* host not ready — leave deferredWindowOpen as-is */ })
+  }).catch(() => { })
 
   app.waitEngineReady().then(async () => {
     try {

@@ -177,12 +177,12 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
 
   protected async loginMicrosoft(microsoftEmailAddress: string, oauthCode: string | undefined, useDeviceCode: boolean, directRedirectToLauncher: boolean, signal: AbortSignal, slientOnly = false) {
     const xErrReasonMap: Record<number, NonNullable<Extract<UserException['exception'], { type: 'userExchangeXboxTokenFailed' }>['reason']>> = {
-      2148916227: 'BANNED',                       // Account is banned
-      2148916233: 'NO_XBOX_PROFILE',              // No Xbox profile -- must create one (redirect: CreateAccount)
-      2148916235: 'REGION_LOCKED',                // Xbox Live not available in the user's region
-      2148916236: 'ADULT_VERIFICATION_REQUIRED',  // Adult verification required (KR)
-      2148916237: 'ADULT_VERIFICATION_REQUIRED',  // Adult verification required (KR)
-      2148916238: 'CHILD_ACCOUNT',                // Child account -- must be added to Microsoft Family (redirect: AddChildToFamily)
+      2148916227: 'BANNED',
+      2148916233: 'NO_XBOX_PROFILE',
+      2148916235: 'REGION_LOCKED',
+      2148916236: 'ADULT_VERIFICATION_REQUIRED',
+      2148916237: 'ADULT_VERIFICATION_REQUIRED',
+      2148916238: 'CHILD_ACCOUNT',
     }
     const knownXErrCodes = new Set(Object.keys(xErrReasonMap).map(Number))
     const isKnownXErr = (e: any) => typeof e?.XErr !== 'undefined' && knownXErrCodes.has(Number(e.XErr))

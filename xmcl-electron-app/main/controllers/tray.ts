@@ -47,7 +47,6 @@ export const trayPlugin: ControllerPlugin = function (this: ElectronController) 
       this.openDevTools()
     }
     const showLogs = () => {
-      // shell.openPath(this.app.logManager.getLogRoot())
     }
     const options: MenuItemConstructorOptions[] = [
       {

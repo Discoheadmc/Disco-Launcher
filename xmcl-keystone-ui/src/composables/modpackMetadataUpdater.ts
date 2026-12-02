@@ -36,6 +36,5 @@ export function updateEmittedFiles(
       setMetadata(instancePath, metadata)
     }
   }).catch(() => {
-    // Non-critical
   })
 }

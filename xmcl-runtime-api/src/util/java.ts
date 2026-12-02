@@ -132,7 +132,6 @@ export function getVersionPreference<T extends object>(
         majorVersion: 8,
       }
     }
-    // }
   } else {
     versionPref = {
       match: preferredMatchedVersion || (j => j.majorVersion >= 16),

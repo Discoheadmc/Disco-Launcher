@@ -107,7 +107,6 @@ export class InstanceThemeService extends AbstractService implements IInstanceTh
         await unlink(filePath)
       }
     } catch {
-      // File doesn't exist or can't be accessed, ignore
     }
   }
 

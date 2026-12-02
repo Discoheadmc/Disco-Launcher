@@ -24,11 +24,9 @@ function detectNiri(): boolean {
           }
         }
       } catch {
-        // Process may have exited, continue
       }
     }
   } catch {
-    // /proc not accessible, skip process detection
   }
 
   return false

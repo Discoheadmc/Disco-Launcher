@@ -63,7 +63,6 @@ export class ModMetadataService extends AbstractService implements IModMetadataS
     @Inject(kTasks) private tasks: Tasks,
   ) {
     super(app, async () => {
-      // await this.#ensureDb()
     })
   }
 

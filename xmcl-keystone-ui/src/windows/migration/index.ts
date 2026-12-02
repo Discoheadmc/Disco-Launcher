@@ -38,7 +38,6 @@ async function setupLocale() {
     i18n.global.setLocaleMessage(locale, message.default)
     ;(i18n.global.locale as any).value = locale
   } catch {
-    // Keep English on any load failure — the window must still render.
   }
 }
 

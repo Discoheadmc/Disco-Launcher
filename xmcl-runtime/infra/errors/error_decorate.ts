@@ -7,8 +7,6 @@ function setErrorName(e: Error, name: string): void {
     try {
       Object.defineProperty(e, 'name', { value: name, configurable: true, writable: true, enumerable: false })
     } catch {
-      // Object is frozen / sealed — accept it and move on; the original name
-      // stays. Better than crashing the error pipeline.
     }
   }
 }

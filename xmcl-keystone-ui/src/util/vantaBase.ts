@@ -236,7 +236,7 @@ export abstract class VantaBase {
   }
 
   private triggerMouseMove(x?: number, y?: number) {
-    if (x === undefined || y === undefined) { // trigger at current position
+    if (x === undefined || y === undefined) {
       if (this.options.mouseEase) {
         x = this.mouseEaseX
         y = this.mouseEaseY
@@ -315,7 +315,6 @@ export abstract class VantaBase {
         this.renderer.render(this.scene, this.camera)
         this.renderer.setClearColor(this.options.backgroundColor, this.options.backgroundAlpha)
       }
-      // if (this.fps && this.fps.update) this.fps.update()
     }
     return this.req = window.requestAnimationFrame(this.render)
   }
@@ -333,10 +332,6 @@ export abstract class VantaBase {
   }
 
   init() {
-    // if (typeof this.onInit === "function") {
-    //   this.onInit()
-    // }
-    // this.setupControls()
   }
 
   dispose() {

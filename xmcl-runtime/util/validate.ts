@@ -126,7 +126,6 @@ async function getFreeSpaceWarning(path: string) {
       }
     }
   } catch {
-    // statfs unavailable or the path is not mounted: skip the check silently.
   }
   return undefined
 }

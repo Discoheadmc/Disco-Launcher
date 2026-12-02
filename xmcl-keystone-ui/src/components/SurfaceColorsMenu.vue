@@ -427,7 +427,6 @@ async function pickWithEyeDropper() {
     const hex = toSurfaceHex(result?.sRGBHex)
     if (hex) applyHex(hex)
   } catch {
-    // The user dismissed the picker; nothing to do.
   }
 }
 

@@ -205,7 +205,6 @@ export function useInstanceLaunch(
 
   function getLaunchToken(userProfile: UserProfile, instancePath: string) {
     return `${userProfile.id}@${instancePath}`
-    // return instancePath
   }
 
   async function _launch(

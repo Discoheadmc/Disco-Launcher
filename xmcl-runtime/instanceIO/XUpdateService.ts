@@ -74,7 +74,7 @@ export class XUpdateService extends AbstractService implements IXUpdateService {
       const start = Date.now()
       const allHeaders = headers ? { ...headers } : {}
       if (!allHeaders.Authorization) {
-        const token = this.getAccessToken(/* UserState.getUser(this.userService.state)?.id ?? '' */ '')
+        const token = this.getAccessToken( '')
         allHeaders.Authorization = `Bearer ${token}`
       }
 
@@ -93,7 +93,7 @@ export class XUpdateService extends AbstractService implements IXUpdateService {
 
       if (res.body) {
         const readable = Readable.from(res.body as any)
-        for await (const _ of readable) { /* skip */ }
+        for await (const _ of readable) { }
       }
 
       this.log(`Uploaded instance ${instancePath} to ${instance.fileApi}. Took ${Date.now() - start}ms.`)

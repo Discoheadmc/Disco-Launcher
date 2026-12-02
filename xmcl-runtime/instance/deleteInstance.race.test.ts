@@ -142,7 +142,7 @@ describe('install catch must preserve original error', () => {
     try {
       await args.prepare()
     } catch (e) {
-      await args.writePartial().catch(() => { /* swallowed */ })
+      await args.writePartial().catch(() => { })
       throw e
     }
   }
@@ -178,7 +178,7 @@ describe('install catch must preserve original error', () => {
     try {
       await installCatchHelper({
         prepare: async () => { throw original },
-        writePartial: async () => { /* ok */ },
+        writePartial: async () => { },
       })
     } catch (e) {
       caught = e

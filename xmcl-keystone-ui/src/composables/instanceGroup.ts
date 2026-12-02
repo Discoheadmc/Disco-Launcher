@@ -7,9 +7,9 @@ import { kInstances } from './instances'
 import { kTheme } from './theme'
 
 export enum OverState {
-  TopQuad, // top 1/4
-  Middle, // middle 1/2
-  BottomQuad, // bottom 1/4
+  TopQuad,
+  Middle,
+  BottomQuad,
 }
 
 export type InstanceOrGroupData = InstanceGroupDataOrString
@@ -87,7 +87,6 @@ export function useGroupDragDropState(emit: (event: 'arrange' | 'group' | 'drop-
         emit('group', targetPath)
       }
     } else if (savePath) {
-      // emit('drop-save', props.instance.path, savePath)
     }
     dragging.value = false
     dragover.value = 0

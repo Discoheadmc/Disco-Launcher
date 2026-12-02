@@ -37,9 +37,9 @@ describe('mergeJavaUpdate', () => {
     const r2 = rec({ path: '/jdk17', majorVersion: 17, version: '17' })
     const before = [r1, r2]
     const after = mergeJavaUpdate(before, [
-      rec({ path: '/jdk21' }),                                    // idempotent
-      rec({ path: '/jdk17', majorVersion: 17, version: '17.1' }), // update
-      rec({ path: '/jdk25', majorVersion: 25, version: '25' }),   // add
+      rec({ path: '/jdk21' }),
+      rec({ path: '/jdk17', majorVersion: 17, version: '17.1' }),
+      rec({ path: '/jdk25', majorVersion: 25, version: '25' }),
     ])
     expect(after).not.toBe(before)
     expect(after).toHaveLength(3)

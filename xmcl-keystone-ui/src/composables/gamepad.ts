@@ -266,7 +266,6 @@ function resolveDirectionalOverride(
       return target
     }
   } catch {
-    // Invalid selector -> fall through to the scorer.
   }
   return null
 }
@@ -368,7 +367,6 @@ export function moveFocus(direction: 'up' | 'down' | 'left' | 'right', explicitR
       focusElement(sectionOverride)
       return
     }
-    // No in-section candidate and no declared neighbour -> fall through to the
     // global scorer so the user can still leave the section by geometry.
   }
 

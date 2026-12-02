@@ -46,24 +46,9 @@ export interface InstallBedrockVersionTask extends Task {
 
 export interface BedrockExceptions extends ExceptionBase {
   type: 'bedrockUnsupportedPlatform' | 'bedrockNotInstalled' | 'bedrockLaunchFailed' | 'bedrockInstallFailed'
-  /**
-   * Registering an extracted (loose/unsigned) package requires Windows
-   * Developer Mode to be enabled.
-   */
   | 'bedrockDeveloperModeRequired'
-  /**
-   * Failed to resolve the download URL from the Microsoft delivery service.
-   * For beta/preview versions this usually means the signed-in Microsoft
-   * account is not subscribed to the beta programme.
-   */
   | 'bedrockDownloadUrlUnavailable'
-  /**
-   * Failed to register the extracted package with Windows.
-   */
   | 'bedrockRegisterFailed'
-  /**
-   * The requested version was not found in the local extracted versions.
-   */
   | 'bedrockVersionNotFound'
 }
 

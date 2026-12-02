@@ -46,7 +46,6 @@ export class BaseService extends AbstractService implements IBaseService {
     @Inject(kTasks) private tasks: Tasks,
   ) {
     super(app, async () => {
-      // Disco Launcher is a custom build; never phone home for upstream updates.
     })
   }
 

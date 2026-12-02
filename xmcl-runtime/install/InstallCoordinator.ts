@@ -427,7 +427,6 @@ export class InstallCoordinator {
       const from = await Version.parse(minecraft, options.inheritFrom)
       if (from.libraries.some(isForgeLibrary)) {
         installFromForge = true
-        // install over forge
       } else if (from.libraries.some(isFabricLoaderLibrary)) {
         this.logger.warn('Installing optifine over a fabric! This might not work!')
       }

@@ -81,7 +81,6 @@ function handleMigrate(from: string, to: string) {
       )
       localStorage.setItem('instanceJavaBypass', JSON.stringify(transformed))
     } catch {
-      // ignore malformed cache
     }
   }
 
@@ -139,7 +138,7 @@ const topLevelRoutes = new Set([
 ])
 router.afterEach((to) => {
   if (to.path && topLevelRoutes.has(to.path)) {
-    try { localStorage.setItem(lastRouteKey, to.path) } catch { /* storage unavailable */ }
+    try { localStorage.setItem(lastRouteKey, to.path) } catch { }
   }
 })
 try {
@@ -147,7 +146,7 @@ try {
   if (savedRoute && topLevelRoutes.has(savedRoute) && router.currentRoute.value.path !== savedRoute) {
     router.replace(savedRoute)
   }
-} catch { /* storage unavailable: keep the default route */ }
+} catch { }
 
 app.component('TextComponent', TextComponent as any)
 

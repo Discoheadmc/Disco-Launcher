@@ -43,21 +43,10 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
         })
       }
     })
-    // this.storeManager.subscribe('instanceGameSettings', (setting) => {
-    //   if (!this.active) {
-    //     return
-    //   }
-    //   if (setting.resourcePacks) {
-    //     this.updateResourcePacks(setting.resourcePacks)
-    //   }
-    // })
   }
 
   protected getResourcePackPath(instancePath: string, pack: string) {
     if (pack === 'vanilla') {
-      // const version = this.instanceVersionService.state.version?.minecraftVersion
-      // const jarPath = new MinecraftFolder(this.getPath()).getVersionJar(version!)
-      // return jarPath
     }
     pack = pack.startsWith('file/') ? pack.substring(5) : pack
     return join(instancePath, 'resourcepacks', pack)
@@ -111,7 +100,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
         loadedPacks.pop()
       }
     } finally {
-      // release()
     }
   }
 
@@ -137,8 +125,6 @@ export class ResourcePackPreviewService extends AbstractService implements IReso
 
     if (this.resourceManager.list.length === 0) {
       if (!this.queue.isLocked()) {
-        // TODO: fix this
-        // await this.updateResourcePacks(this.instanceGameSettingService.state.resourcePacks)
       } else {
         await this.queue.waitForUnlock()
       }

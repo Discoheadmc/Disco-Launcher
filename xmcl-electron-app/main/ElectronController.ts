@@ -63,7 +63,7 @@ export class ElectronController implements LauncherAppController {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
-          vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined, // macOS vibrancy
+          vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined,
           icon: nativeTheme.shouldUseDarkColors ? man.iconSets.darkIcon : man.iconSets.icon,
           titleBarStyle: this.getTitlebarStyle(),
           trafficLightPosition: this.app.platform.os === 'osx' ? { x: 14, y: 10 } : undefined,
@@ -204,20 +204,6 @@ export class ElectronController implements LauncherAppController {
 
   private getBackgroundMaterial(enableTranslucency: boolean): 'none' | 'mica' | 'acrylic' | 'auto' | undefined {
     return undefined
-    // const isWin = this.app.platform.os === 'windows'
-    // if (!isWin) {
-    //   return undefined
-    // }
-    // const windowsVersion = this.windowsVersion
-    // const win11 = windowsVersion && windowsVersion.build >= WindowsBuild.Windows11
-    // if (!enableTranslucency) {
-    //   return win11 ? 'mica' : 'auto'
-    // }
-    // const win10 = windowsVersion && windowsVersion.build >= WindowsBuild.Windows10
-    // if (!win10 && !win11) {
-    //   return 'auto'
-    // }
-    // return 'acrylic'
   }
 
   async startMigrate() {
@@ -274,8 +260,8 @@ export class ElectronController implements LauncherAppController {
       width: 860,
       height: 450,
       useContentSize: true,
-      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined, // macOS vibrancy
-      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency), // Windows mica/acrylic
+      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined,
+      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency),
       icon: darkIcon,
       webPreferences: {
         preload: browsePreload,
@@ -323,9 +309,9 @@ export class ElectronController implements LauncherAppController {
       minWidth: man.minWidth,
       minHeight: man.minHeight,
       frame: this.getFrameOption(),
-      backgroundColor: enableTranslucency ? undefined : man.backgroundColor, // Transparent when translucency is enabled
-      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined, // macOS vibrancy
-      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency), // Windows mica/acrylic
+      backgroundColor: enableTranslucency ? undefined : man.backgroundColor,
+      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined,
+      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency),
       icon: nativeTheme.shouldUseDarkColors ? man.iconSets.darkIcon : man.iconSets.icon,
       titleBarStyle: this.getTitlebarStyle(),
       trafficLightPosition: this.app.platform.os === 'osx' ? { x: 14, y: 10 } : undefined,
@@ -418,7 +404,7 @@ export class ElectronController implements LauncherAppController {
       hasShadow: false,
       maximizable: false,
       icon: darkIcon,
-      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency), // Windows mica/acrylic
+      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency),
       webPreferences: {
         preload: monitorPreload,
         session: this.app.session.getSession(this.activatedManifest!.url),
@@ -603,7 +589,6 @@ export class ElectronController implements LauncherAppController {
             })
           }
         } catch {
-          // Ignore malformed popup targets from third-party identity pages.
         }
         return { action: 'deny' }
       })

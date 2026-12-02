@@ -126,22 +126,6 @@ export const pluginLaunchPrecheck: LauncherAppPlugin = async (app) => {
       if (payload.side === 'server') return
       const resolvedVersion = payload.version
       if (!input?.skipAssetsCheck) {
-        // const resourceFolder = new MinecraftFolder(getPath())
-        // await Promise.all([
-        //   diagnoseJar(resolvedVersion, resourceFolder, { side: input.side }).then(async (issue) => {
-        //     if (issue?.type === 'missing') {
-        //       const installService = await app.registry.getOrCreate(InstallService)
-        //       return installService.installMinecraftJar(resolvedVersion.id, input.side)
-        //     }
-        //   }),
-        //   diagnoseLibraries(resolvedVersion, resourceFolder).then(async (libs) => {
-        //     const missing = libs.filter((l) => l.type === 'missing')
-        //     if (missing.length > 0) {
-        //       const installService = await app.registry.getOrCreate(InstallService)
-        //       await installService.installLibraries(libs.map((l) => l.library))
-        //     }
-        //   }),
-        // ])
       }
 
       const commonLibs = resolvedVersion.libraries.filter((lib) => !lib.isNative)

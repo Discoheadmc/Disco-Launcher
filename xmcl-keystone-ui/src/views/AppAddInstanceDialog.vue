@@ -399,11 +399,6 @@ const onCreate = async () => {
       }
     }
   }
-  // TODO: re-enable installing a selected collection into the new instance
-  // once the Add Instance collection UX is redesigned.
-  // if (!isBedrock && newPath) {
-  //   await installCollectionToInstance(newPath).catch((e) => console.error(e))
-  // }
 }
 
 const finishModpackInstall = useModpackFinishInstall()

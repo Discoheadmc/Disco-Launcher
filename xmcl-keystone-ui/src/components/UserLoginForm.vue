@@ -446,7 +446,7 @@ const customMethod = computed(() => {
     return undefined
   }
   let host = a
-  try { host = new URL(a).host } catch { /* keep as-is */ }
+  try { host = new URL(a).host } catch { }
   const meta = services.value?.find((s) => s.authority === a)
   return {
     name: meta?.authlibInjector?.meta?.serverName ?? host,

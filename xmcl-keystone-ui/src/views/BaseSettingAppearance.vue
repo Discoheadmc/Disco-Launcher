@@ -76,7 +76,6 @@ async function toggleInstanceTheme(enabled: boolean) {
             const newMedia = await copyMediaFromGlobal(instancePath.value, music.url)
             newMusic.push(newMedia)
           } catch {
-            // Skip failed copies
           }
         }
       }
@@ -88,7 +87,6 @@ async function toggleInstanceTheme(enabled: boolean) {
       const globalCss = await getCustomCss()
       if (globalCss) await setCustomCss(globalCss)
     } catch {
-      // ignore — instance simply starts with empty custom CSS
     }
   } else {
     await clearTheme()

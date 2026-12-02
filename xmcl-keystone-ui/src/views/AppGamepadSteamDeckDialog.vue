@@ -82,7 +82,6 @@ async function checkSteamDeck() {
       show()
     }
   } catch (err) {
-    // Ignore error
   }
 }
 

@@ -531,7 +531,6 @@ watch(debouncedQuery, async (q) => {
     if (pendingInstanceAction.value || pendingInstancePath.value || pendingSettingId.value) return
     modrinthResults.value = r.hits
   } catch {
-    // Silently ignore network errors — palette stays usable.
   } finally {
     isSearchingMarket.value = false
   }

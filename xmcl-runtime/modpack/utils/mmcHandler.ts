@@ -57,8 +57,6 @@ export function createMmcHandler(app: LauncherApp): ModpackHandler<MMCModpackMan
             patches[json.uid] = json
           }
         } catch {
-          // Ignore individual unparsable patch files — the rest of the modpack
-          // is still usable.
         }
       }
 

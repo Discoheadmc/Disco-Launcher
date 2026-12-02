@@ -45,7 +45,6 @@ describe('Users', () => {
         'user-2': {
           id: 'user-2',
           username: 'partial@example.com',
-          // missing: invalidated, expiredAt, profiles, selectedProfile
         },
         'user-3': createValidUserProfile('user-3'),
       },
@@ -73,8 +72,8 @@ describe('Users', () => {
         'user-1': createValidUserProfile('user-1'),
         'user-2': {
           ...createValidUserProfile('user-2'),
-          invalidated: 'not-a-boolean', // invalid - should use default
-          expiredAt: 'not-a-number', // invalid - should use default
+          invalidated: 'not-a-boolean',
+          expiredAt: 'not-a-number',
         },
         'user-3': createValidUserProfile('user-3'),
       },
@@ -128,7 +127,6 @@ describe('Users', () => {
           profiles: {
             'profile-1': {
               id: 'profile-1',
-              // missing: name, textures
             },
             'profile-2': {
               id: 'profile-2',

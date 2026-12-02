@@ -1487,17 +1487,6 @@ export class ModpackService extends AbstractService implements IModpackService {
 
   async watchModpackFolder(): Promise<SharedState<ResourceState>> {
     throw new Error('')
-    // const states = await this.app.registry.getOrCreate(ServiceStateManager)
-    // return states.registerOrGet('modpacks', async ({ doAsyncOperation }) => {
-    //   const dir = this.getPath('modpacks')
-    //   await ensureDir(dir)
-    //   const { dispose, revalidate, state } = this.resourceManager.watch({
-    //     directory: dir,
-    //     domain: ResourceDomain.Modpacks,
-    //     processUpdate: (func) => doAsyncOperation(func()),
-    //   })
-    //   return [state, dispose, revalidate]
-    // })
   }
 
   async removeModpack(path: string): Promise<void> {

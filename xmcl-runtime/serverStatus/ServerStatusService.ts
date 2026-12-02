@@ -44,8 +44,6 @@ export class ServerStatusService extends AbstractService implements IServerStatu
           return { host: best.name, port: best.port }
         }
       } catch (e) {
-        // No SRV record (ENODATA/ENOTFOUND) or lookup failure — fall back to the
-        // bare host on the default port below.
       }
     }
     return { host, port: port ?? 25565 }
@@ -77,13 +75,4 @@ export class ServerStatusService extends AbstractService implements IServerStatu
     }
   }
 
-  // @Pure()
-  // async pingServers() {
-  //   const version = this.getters.instanceProtocolVersion
-  //   if (this.state.instanceServerInfo.serverInfos.length > 0) {
-  //     const results = await Promise.all(this.state.instanceServerInfo.serverInfos.map(s => queryStatus({ host: s.ip, port: 25565 }, { protocol: version })))
-  //     return results.map((r, i) => ({ status: r, ...this.state.instanceServerInfo.serverInfos[i] }))
-  //   }
-  //   return []
-  // }
 }

@@ -157,7 +157,7 @@ class ChunkNbtReader {
       case 6: this.pos += 8; break
       case 7: { const n = this.i32(); this.pos += n; break }
       case 8: { const n = this.u16(); this.pos += n; break }
-      case 9: { // list
+      case 9: {
         const et = this.u8()
         const n = this.i32()
         for (let i = 0; i < n; i++) this.skip(et)

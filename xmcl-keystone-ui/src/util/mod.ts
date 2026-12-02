@@ -62,7 +62,6 @@ export interface ModFile extends ModMetadata, ProjectFile {
 
 function getUrl(resource: Resource) {
   return ''
-  // return resource.uris.find(u => u?.startsWith('http')) ?? ''
 }
 
 function getLinksFromTOML(links: ModFile['links'], m: ForgeModTOMLData) {
@@ -112,7 +111,6 @@ function getFabricLikeModLinks(contact?: FabricModMetadata['contact'] & { source
         links.sources = contact.sources
       } else {
         links.sources = contact.sources[0]
-        // links.push(...contact.sources.map(s => ({ url: s, name: 'Source' })))
       }
     }
     if (contact.irc) {

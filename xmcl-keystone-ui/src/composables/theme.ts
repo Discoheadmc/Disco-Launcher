@@ -218,7 +218,6 @@ async function resolveMediaFromUrl(
       mimeType = contentType.split(';')[0].trim()
     }
   } catch {
-    // If HEAD request fails, fall back to extension-based detection
   }
 
   if (!mimeType) {

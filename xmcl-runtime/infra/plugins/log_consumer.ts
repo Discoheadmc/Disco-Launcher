@@ -75,9 +75,9 @@ class LogSink {
 
   dispose() {
     this.passthrough.end()
-    this.passthrough.on('error', () => { /* ignore */ })
+    this.passthrough.on('error', () => { })
     this.stream?.close()
-    this.stream?.on('error', () => { /* ignore */ })
+    this.stream?.on('error', () => { })
   }
 }
 

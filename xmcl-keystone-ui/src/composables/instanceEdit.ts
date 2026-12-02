@@ -44,8 +44,8 @@ export function useInstanceEdit(
     path: instance.value.path,
     name: instance.value?.name ?? '',
 
-    host: '', // mc.hypixel.com
-    port: '', // 25565
+    host: '',
+    port: '',
 
     author: '',
     description: '',

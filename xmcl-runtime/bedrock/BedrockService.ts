@@ -319,7 +319,6 @@ export class BedrockService extends AbstractService implements IBedrockService {
           return cached.versions
         }
       } catch {
-        // no cache yet
       }
     }
     const versions = await fetchBedrockVersionList(this.gfw.inside)

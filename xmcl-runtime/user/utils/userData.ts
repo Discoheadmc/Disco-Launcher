@@ -13,7 +13,6 @@ export async function preprocessUserData(output: Omit<Users, 'users'> & { users:
     fillData(output, input, minecraftProfile, tokenStorage)
     mojangSelectedUserId = minecraftProfile?.selectedUser?.account || ''
   } catch {
-    // Ignore
   }
 
   const checkToken = async (u: UserProfile) => {
@@ -25,7 +24,6 @@ export async function preprocessUserData(output: Omit<Users, 'users'> & { users:
         }
       }
     } catch {
-      // Ignore
     }
   }
 

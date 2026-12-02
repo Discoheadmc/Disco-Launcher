@@ -237,7 +237,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
             }
           }
         } catch {
-          // An unreadable jar leaves the names empty; the codes still show.
         }
       }
 
@@ -469,7 +468,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
           try {
             recovered.push(JSON.parse('"' + m[1] + '"'))
           } catch {
-            // ignore individual decode errors
           }
         }
         result.resourcePacks = recovered

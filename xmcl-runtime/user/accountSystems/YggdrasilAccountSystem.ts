@@ -44,12 +44,7 @@ export class YggdrasilAccountSystem implements UserAccountSystem {
         fetch: (...args) => this.app.fetch(...args),
       },
       // eslint-disable-next-line no-template-curly-in-string
-      // joinUrl(api.url, api.profile || '/sessionserver/session/minecraft/profile/${uuid}'),
       // eslint-disable-next-line no-template-curly-in-string
-      // joinUrl(api.url, api.texture || '/api/user/profile/${uuid}/${type}'),
-      // joinUrl(api.url, api.auth || '/authserver'),
-      // () => this.userState.clientToken,
-      // this.dispatcher,
     )
 
     return client

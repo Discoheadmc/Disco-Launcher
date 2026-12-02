@@ -268,7 +268,6 @@ function parseJsonStringArray(value: unknown): string[] | undefined {
       return tags.length ? tags : undefined
     }
   } catch {
-    // ignore malformed tag payloads
   }
   return undefined
 }

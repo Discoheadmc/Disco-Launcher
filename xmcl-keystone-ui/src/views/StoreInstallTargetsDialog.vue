@@ -415,7 +415,6 @@ async function loadWatchedStates(p: NonNullable<typeof payload.value>, insts: In
       const state = await service.watch(inst.path)
       watchedStates.set(inst.path, state)
     } catch {
-      // Unwatchable instance: treat as nothing installed.
     }
   }))
 }

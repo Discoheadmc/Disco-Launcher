@@ -186,7 +186,6 @@ export class UserPersistence {
         return raw as UserPersistenceMetadata
       }
     } catch {
-      // A missing or malformed marker is deliberately treated as unknown.
     }
     return undefined
   }

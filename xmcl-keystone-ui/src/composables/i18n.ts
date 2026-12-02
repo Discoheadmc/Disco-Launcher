@@ -44,7 +44,6 @@ export function useI18nSync(state: Ref<Settings | undefined>) {
     try {
       localStorage.setItem('locale', newValue)
     } catch {
-      // Ignore storage failures — this is only a hint for other windows.
     }
   })
 }

@@ -230,7 +230,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
         .add(savesDir)
 
       const revalidate = async () => {
-        // TODO: getWatched and revalidate
       }
 
       const dispose = () => {

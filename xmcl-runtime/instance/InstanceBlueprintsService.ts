@@ -137,7 +137,6 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
           return await read(texNs, `assets/${texNs}/textures/${texPath}.png`)
         }
       } catch {
-        // ignore malformed model
       }
     }
     return undefined
@@ -215,7 +214,7 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
         this.log('Evicting idle texture jar handles')
         this.texContext = undefined
         for (const pending of fs.values()) {
-          pending.then((f) => { try { f?.close() } catch { /* ignore */ } }).catch(() => { /* ignore */ })
+          pending.then((f) => { try { f?.close() } catch { } }).catch(() => { })
         }
       }
       const touch = () => {
@@ -265,9 +264,8 @@ export class InstanceBlueprintsService extends AbstractInstanceDomainService imp
         await fs.readFile('assets/minecraft/textures/block/stone.png')
         return fs
       } catch {
-        // missing sentinel or broken jar
       }
-      try { fs.close() } catch { /* ignore */ }
+      try { fs.close() } catch { }
     }
     return undefined
   }
@@ -341,7 +339,6 @@ async function assignJarLang(
   try {
     Object.assign(target, JSON.parse(Buffer.from(await fs.readFileBuffered(`assets/${namespace}/lang/${code}.json`)).toString('utf-8')))
   } catch {
-    // missing or malformed lang
   }
 }
 

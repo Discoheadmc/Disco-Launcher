@@ -35,7 +35,6 @@ export const gameLaunch: ControllerPlugin = function (this: ElectronController) 
             try {
               wc.send('minecraft-window-ready')
             } catch {
-              // window torn down mid-send
             }
           }
 

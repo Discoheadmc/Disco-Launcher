@@ -44,7 +44,7 @@ function makeSettings(overrides: Partial<any> = {}) {
     globalHideLauncher: false,
     globalShowLog: false,
     globalFastLaunch: false,
-    globalDisableAuthlibInjector: true, // skip authlib install in test
+    globalDisableAuthlibInjector: true,
     globalDisableElyByAuthlib: false,
     globalPreExecuteCommand: '',
     ...overrides,
@@ -210,7 +210,6 @@ describe('launchInstanceCommand', () => {
       throw new Error(`Unexpected ctx.call(${key}, ${method})`)
     })
 
-    // Pin a deleted path.
     ;(ctx.resolveInstance as any).mockImplementation(async (ref: string) => makeInstance({
       path: ref,
       java: '/deleted/old-jdk/bin/java',

@@ -122,7 +122,7 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     if (!(newGroupName in groupCollapsedState.value)) {
       groupCollapsedState.value = {
         ...groupCollapsedState.value,
-        [newGroupName]: true, // true means collapsed
+        [newGroupName]: true,
       };
     }
   }

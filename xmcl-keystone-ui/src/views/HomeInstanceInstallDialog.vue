@@ -557,7 +557,6 @@ const confirm = async () => {
       await setInstanceModpackMetadata(path, metadata)
     }
   } catch {
-    // Non-critical — don't block the upgrade
   }
   if (instance) {
     await edit({

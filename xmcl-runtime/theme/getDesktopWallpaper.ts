@@ -17,7 +17,6 @@ export async function getDesktopWallpaper(os: 'windows' | 'osx' | 'linux' | 'unk
       return await getLinuxWallpaper()
     }
   } catch {
-    // ignore, return undefined below
   }
   return undefined
 }

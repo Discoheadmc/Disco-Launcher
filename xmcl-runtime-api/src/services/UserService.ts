@@ -136,11 +136,6 @@ export const UserServiceKey: ServiceKey<UserService> = 'UserService'
 
 export type UserExceptions = {
   type: 'loginInternetNotConnected' | 'loginInvalidCredentials' | 'loginGeneral' | 'loginTimeout' | 'loginReset'
-  /**
-   * The auth server (e.g. Ely.by) requires a two-factor token. The launcher
-   * shows a hint to append it to the password as `password:token`, per the
-   * official Ely.by documentation.
-   */
   | 'loginTwoFactorRequired'
 } | {
   type: 'userAcquireMicrosoftTokenFailed'

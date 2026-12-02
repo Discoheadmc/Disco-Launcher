@@ -83,7 +83,6 @@ export async function warmMinecraftVersions(latest: MinecraftLatestRelease) {
     const data = await service.getMinecraftVersions()
     latest.setLatestMinecraft(data.latest.release, data.latest.snapshot)
   } catch {
-    // Leave the refs unset; a picker mounted later will retry.
   }
 }
 

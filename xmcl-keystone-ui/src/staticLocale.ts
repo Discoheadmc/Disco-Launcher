@@ -1,5 +1,5 @@
 // @ts-ignore
-function t(key) { /* noop */ }
+function t(key) { }
 
 t('server.upload')
 

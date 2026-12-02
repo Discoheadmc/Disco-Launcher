@@ -353,7 +353,6 @@ export function useInstanceVersionInstallInstruction(
               level: 'error',
             })
           } else if (isDownloadFailure) {
-            // Download failures remain visible and actionable in the task manager.
           } else {
             notify({
               title: t('errors.InstallInstructionFailed.title'),

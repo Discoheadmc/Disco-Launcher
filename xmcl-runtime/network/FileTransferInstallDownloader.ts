@@ -31,7 +31,7 @@ export function createFileTransferInstallDownloader(
             url: file.urls,
             destination: file.path,
             expectedTotal: file.size,
-            controller: adaptiveController, // 🟢 B3+D1: her host'ta adaptive controller
+            controller: adaptiveController,
           }
         }),
         ...options,

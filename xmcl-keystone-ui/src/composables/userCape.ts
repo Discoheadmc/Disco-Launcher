@@ -15,7 +15,6 @@ export function useUserCape() {
         const state = await service.getState()
         capes.value = state.capes
       } catch {
-        // Keep the previous snapshot on transient backend failures.
       } finally {
         refreshPromise = undefined
       }

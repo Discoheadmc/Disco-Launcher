@@ -414,10 +414,10 @@ var pJS = function (tag_id, params) {
       case 'polygon':
         pJS.fn.vendors.drawShape(
           pJS.canvas.ctx,
-          p.x - radius / (pJS.particles.shape.polygon.nb_sides / 3.5), // startX
-          p.y - radius / (2.66 / 3.5), // startY
-          radius * 2.66 / (pJS.particles.shape.polygon.nb_sides / 3), // sideLength
-          pJS.particles.shape.polygon.nb_sides, // sideCountNumerator
+          p.x - radius / (pJS.particles.shape.polygon.nb_sides / 3.5),
+          p.y - radius / (2.66 / 3.5),
+          radius * 2.66 / (pJS.particles.shape.polygon.nb_sides / 3),
+          pJS.particles.shape.polygon.nb_sides,
           1
         );
         break;
@@ -425,10 +425,10 @@ var pJS = function (tag_id, params) {
       case 'star':
         pJS.fn.vendors.drawShape(
           pJS.canvas.ctx,
-          p.x - radius * 2 / (pJS.particles.shape.polygon.nb_sides / 4), // startX
-          p.y - radius / (2 * 2.66 / 3.5), // startY
-          radius * 2 * 2.66 / (pJS.particles.shape.polygon.nb_sides / 3), // sideLength
-          pJS.particles.shape.polygon.nb_sides, // sideCountNumerator
+          p.x - radius * 2 / (pJS.particles.shape.polygon.nb_sides / 4),
+          p.y - radius / (2 * 2.66 / 3.5),
+          radius * 2 * 2.66 / (pJS.particles.shape.polygon.nb_sides / 3),
+          pJS.particles.shape.polygon.nb_sides,
           2
         );
         break;
@@ -797,7 +797,6 @@ var pJS = function (tag_id, params) {
 
     }
 
-    /* on click event */
     else if (pJS.interactivity.events.onclick.enable && isInArray('bubble', pJS.interactivity.events.onclick.mode)) {
 
 
@@ -930,14 +929,6 @@ var pJS = function (tag_id, params) {
           process();
         }
 
-        // bang - slow motion mode
-        // if(!pJS.tmp.repulse_finish){
-        //   if(d <= repulseRadius){
-        //     process();
-        //   }
-        // }else{
-        //   process();
-        // }
 
 
       } else {
