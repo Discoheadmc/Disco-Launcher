@@ -123,6 +123,12 @@ export const SettingSchema = z.object({
   /** New lobby: large "last played" card plus a compact instance list */
   dashboardHome: z.boolean().catch(true),
   showMinecraftSnapshots: z.boolean().catch(false),
+  backgroundHomePage: z.boolean().catch(false),
+  backgroundInstancePages: z.boolean().catch(false),
+  backgroundStorePage: z.boolean().catch(false),
+  backgroundSettingsPage: z.boolean().catch(false),
+  backgroundAccountPage: z.boolean().catch(false),
+  backgroundDimmer: z.number().min(0).max(100).catch(50),
 })
 
 export type SettingSchema = z.infer<typeof SettingSchema>

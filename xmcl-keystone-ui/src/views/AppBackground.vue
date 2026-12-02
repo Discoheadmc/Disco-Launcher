@@ -4,7 +4,7 @@
       name="fade-transition"
     >
       <video
-        v-if="customBackgroundVideo"
+        v-if="customBackgroundVideo && backgroundVisible"
         ref="videoRef"
         :key="`custom-video-${customBackgroundVideo}`"
         class="absolute z-0 h-full w-full object-cover"
@@ -16,26 +16,26 @@
         :muted="isMuted"
       />
       <Particles
-        v-else-if="backgroundType === BackgroundType.PARTICLE"
+        v-else-if="backgroundVisible && backgroundType === BackgroundType.PARTICLE"
         color="#dedede"
         class="absolute z-0 h-full w-full"
         :style="{ filter: `blur(${blur}px)` }"
         :click-mode="particleMode"
       />
       <Halo
-        v-else-if="backgroundType === BackgroundType.HALO"
+        v-else-if="backgroundVisible && backgroundType === BackgroundType.HALO"
         class="absolute z-0 h-full w-full"
         :style="{ filter: `blur(${blur}px)` }"
       />
       <img
-        v-else-if="backgroundImage?.type === 'image' && backgroundType === BackgroundType.IMAGE"
+        v-else-if="backgroundVisible && backgroundImage?.type === 'image' && backgroundType === BackgroundType.IMAGE"
         :key="backgroundImage.url"
         :src="backgroundImage.url"
         class="absolute z-0 h-full w-full"
         :style="{ filter: `blur(${blur}px)`, 'object-fit': backgroundImageFit }"
       >
       <video
-        v-else-if="backgroundImage?.type === 'video' && backgroundType === BackgroundType.VIDEO"
+        v-else-if="backgroundVisible && backgroundImage?.type === 'video' && backgroundType === BackgroundType.VIDEO"
         ref="videoRef"
         :key="`video-${backgroundImage.url}`"
         class="absolute z-0 h-full w-full object-cover"
@@ -54,9 +54,14 @@
       name="fade-transition"
     >
       <div
-        v-if="((backgroundColorOverlay && !isHome) || backgroundType === BackgroundType.NONE) && !customBackgroundVideo"
+        v-if="!backgroundVisible"
         class="z-3 absolute h-full w-full"
         :style="{ 'background': backgroundColor }"
+      />
+      <div
+        v-else
+        class="z-3 absolute h-full w-full"
+        :style="{ 'background': overlayColor, opacity: backgroundDimmerPercent }"
       />
     </transition>
   </div>
@@ -67,7 +72,10 @@ import { kTheme, BackgroundType } from '@/composables/theme'
 import { kInstanceLaunch } from '@/composables/instanceLaunch'
 import { kCustomCss } from '@/composables/customCss'
 import { backgroundVideoError } from '@/composables/backgroundVideo'
-import { defineAsyncComponent, inject } from 'vue'
+import { getBackgroundPageEnabled, getBackgroundPageGroup } from '@/util/backgroundPage'
+import { useSettings } from '@/composables/setting'
+import { useRoute } from 'vue-router'
+import { defineAsyncComponent, computed, inject, ref, watch } from 'vue'
 
 // Disco (memory): Halo pulls in `three` (~0.5 MB of JS plus its WebGL
 // runtime and shader programs) and Particles pulls in the particle canvas
@@ -85,7 +93,37 @@ const videoRef = ref(null as null | HTMLVideoElement)
 const isMuted = computed(() => volume.value <= 0)
 
 const route = useRoute()
-const isHome = computed(() => route.path === '/')
+const {
+  backgroundHomePage,
+  backgroundInstancePages,
+  backgroundStorePage,
+  backgroundSettingsPage,
+  backgroundAccountPage,
+  backgroundDimmer,
+} = useSettings()
+
+const backgroundEnabled = computed(() => getBackgroundPageEnabled(getBackgroundPageGroup(route.path), {
+  home: backgroundHomePage.value,
+  instance: backgroundInstancePages.value,
+  store: backgroundStorePage.value,
+  settings: backgroundSettingsPage.value,
+  account: backgroundAccountPage.value,
+}))
+
+const backgroundMedia = computed(() =>
+  !!customBackgroundVideo.value
+  || backgroundType.value === BackgroundType.PARTICLE
+  || backgroundType.value === BackgroundType.HALO
+  || (backgroundImage.value?.type === 'image' && backgroundType.value === BackgroundType.IMAGE)
+  || (backgroundImage.value?.type === 'video' && backgroundType.value === BackgroundType.VIDEO),
+)
+
+const backgroundVisible = computed(() => backgroundEnabled.value
+  && backgroundType.value !== BackgroundType.NONE
+  && backgroundMedia.value)
+
+const overlayColor = computed(() => (backgroundColorOverlay.value ? backgroundColor.value : 'rgba(0, 0, 0, 1)'))
+const backgroundDimmerPercent = computed(() => backgroundDimmer.value / 100)
 
 watch(volume, (newVolume) => {
   if (videoRef.value) {

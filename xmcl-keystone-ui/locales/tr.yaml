@@ -1433,6 +1433,15 @@ setting:
   backdropBlur: Arka Plan Bulanıklığı
   backgroundColorAbove: Arka plan rengini kaplama olarak göster
   backgroundColorAboveDescription: Bu, arka plan renginin arka plan resmi veya videosunun üzerinde görüntülenmesini sağlar.
+  backgroundPages: Arka plan sayfaları
+  backgroundPagesDescription: Resim veya video arka planının görüneceği bölümleri seçin. Varsayılan olarak hiçbir bölüm seçili değildir.
+  backgroundPageHome: Ana Sayfa
+  backgroundPageInstance: Örnek sayfaları
+  backgroundPageStore: Mağaza
+  backgroundPageSettings: Ayarlar
+  backgroundPageAccount: Hesaplar
+  backgroundDimmer: Arka plan karartması
+  backgroundDimmerDescription: Seçili bölümlerde arka planın metin okunur kalması için ne kadar karartılacağını belirler. %0 resmi olduğu gibi bırakır.
   backgroundImage: Arka plan resmi
   backgroundImageClear: temizle
   backgroundImageDescription: Arka plan olarak bir resim seçin veya temizleyin

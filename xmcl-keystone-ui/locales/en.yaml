@@ -1856,6 +1856,15 @@ setting:
   backdropBlur: Backdrop Blur
   backgroundColorAbove: Show background color as overlay
   backgroundColorAboveDescription: This will make background color display above the background image or video.
+  backgroundPages: Background pages
+  backgroundPagesDescription: Pick the sections that show the image or video background. No section is selected by default.
+  backgroundPageHome: Home
+  backgroundPageInstance: Instance pages
+  backgroundPageStore: Store
+  backgroundPageSettings: Settings
+  backgroundPageAccount: Accounts
+  backgroundDimmer: Background dimmer
+  backgroundDimmerDescription: How dark the background becomes on the selected sections so text stays readable. 0% keeps the image unchanged.
   backgroundImage: Background image
   backgroundImageClear: clear
   backgroundImageDescription: Select an image as background or clear

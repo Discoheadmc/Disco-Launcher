@@ -93,6 +93,104 @@
       :items="backgroundTypes"
     />
     <v-divider v-if="!props.dense" class="my-3" />
+    <template v-if="!props.instancePath">
+      <SettingItem
+        :title="t('setting.backgroundPages')"
+        :description="t('setting.backgroundPagesDescription')"
+        long-action
+      >
+        <template #action>
+          <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+            <v-checkbox
+              v-model="backgroundHomePage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-home"
+              :aria-label="t('setting.backgroundPageHome')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageHome') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundInstancePages"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-instance"
+              :aria-label="t('setting.backgroundPageInstance')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageInstance') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundStorePage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-store"
+              :aria-label="t('setting.backgroundPageStore')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageStore') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundSettingsPage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-settings"
+              :aria-label="t('setting.backgroundPageSettings')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageSettings') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundAccountPage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-account"
+              :aria-label="t('setting.backgroundPageAccount')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageAccount') }}</span>
+              </template>
+            </v-checkbox>
+          </div>
+        </template>
+      </SettingItem>
+      <SettingItem
+        :title="t('setting.backgroundDimmer')"
+        :description="t('setting.backgroundDimmerDescription')"
+        long-action
+      >
+        <template #action>
+          <v-slider
+            v-model="backgroundDimmer"
+            class="appearance-slider"
+            :min="0"
+            :max="100"
+            :step="1"
+            density="compact"
+            color="primary"
+            hide-details
+            data-testid="background-dimmer"
+          >
+            <template #append>
+              <span class="appearance-slider__value" data-testid="background-dimmer-value">
+                {{ backgroundDimmer }}%
+              </span>
+            </template>
+          </v-slider>
+        </template>
+      </SettingItem>
+      <v-divider v-if="!props.dense" class="my-3" />
+    </template>
     <!-- Disco: the overlay only makes sense on top of media. -->
     <SettingItemCheckbox
       v-if="backgroundType === 'image' || backgroundType === 'video'"
@@ -377,6 +475,7 @@ import { kInstanceTheme } from '@/composables/instanceTheme'
 import { kSettingsState } from '@/composables/setting'
 import { BackgroundType, UIThemeDataV1, useThemeWritter } from '@/composables/theme'
 import { backgroundVideoError } from '@/composables/backgroundVideo'
+import { useSettings } from '@/composables/setting'
 import { injection } from '@/util/inject'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { useNotifier } from '@/composables/notifier'
@@ -444,16 +543,21 @@ const {
   { instancePath: props.instancePath },
 )
 
-// When switching to an image background, enable the color overlay and
-// cap the background color's alpha at 75% so the media stays visible underneath.
+const {
+  backgroundHomePage,
+  backgroundInstancePages,
+  backgroundStorePage,
+  backgroundSettingsPage,
+  backgroundAccountPage,
+  backgroundDimmer,
+} = useSettings()
+
+// When switching to an image background with nothing set before, default to
+// the current OS desktop wallpaper. The dimmer (not the color overlay) is
+// what darkens the media on the selected pages.
 watch(backgroundType, (type) => {
   if (type !== BackgroundType.IMAGE) return
-  if (!backgroundColorOverlay.value) {
-    backgroundColorOverlay.value = true
-  }
-  // When the user first switches to an image background and nothing has been
-  // set before, default to the current OS desktop wallpaper.
-  if (type === BackgroundType.IMAGE && !backgroundImage.value) {
+  if (!backgroundImage.value) {
     applyDesktopBackground()
   }
 })

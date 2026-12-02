@@ -53,6 +53,13 @@ export class Settings implements SettingSchema {
   dashboardHome = true
   showMinecraftSnapshots = false
 
+  backgroundHomePage = false
+  backgroundInstancePages = false
+  backgroundStorePage = false
+  backgroundSettingsPage = false
+  backgroundAccountPage = false
+  backgroundDimmer = 50
+
   locale = ''
 
   theme = 'dark' as 'dark' | 'light' | 'system'
@@ -151,10 +158,40 @@ export class Settings implements SettingSchema {
     this.inventoryTheme = config.inventoryTheme ?? true
     this.dashboardHome = config.dashboardHome ?? true
     this.showMinecraftSnapshots = config.showMinecraftSnapshots ?? false
+    this.backgroundHomePage = config.backgroundHomePage ?? false
+    this.backgroundInstancePages = config.backgroundInstancePages ?? false
+    this.backgroundStorePage = config.backgroundStorePage ?? false
+    this.backgroundSettingsPage = config.backgroundSettingsPage ?? false
+    this.backgroundAccountPage = config.backgroundAccountPage ?? false
+    this.backgroundDimmer = config.backgroundDimmer ?? 50
   }
 
   showMinecraftSnapshotsSet(enabled: boolean) {
     this.showMinecraftSnapshots = enabled
+  }
+
+  backgroundHomePageSet(enabled: boolean) {
+    this.backgroundHomePage = enabled
+  }
+
+  backgroundInstancePagesSet(enabled: boolean) {
+    this.backgroundInstancePages = enabled
+  }
+
+  backgroundStorePageSet(enabled: boolean) {
+    this.backgroundStorePage = enabled
+  }
+
+  backgroundSettingsPageSet(enabled: boolean) {
+    this.backgroundSettingsPage = enabled
+  }
+
+  backgroundAccountPageSet(enabled: boolean) {
+    this.backgroundAccountPage = enabled
+  }
+
+  backgroundDimmerSet(value: number) {
+    this.backgroundDimmer = Math.max(0, Math.min(100, Math.round(value)))
   }
 
   developerModeSet(developerMode: boolean) {

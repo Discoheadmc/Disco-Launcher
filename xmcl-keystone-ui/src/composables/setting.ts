@@ -233,6 +233,30 @@ export function useSettings() {
     get: () => state.value?.showMinecraftSnapshots ?? false,
     set: v => state.value?.showMinecraftSnapshotsSet(v),
   })
+  const backgroundHomePage = computed({
+    get: () => state.value?.backgroundHomePage ?? false,
+    set: v => state.value?.backgroundHomePageSet(v),
+  })
+  const backgroundInstancePages = computed({
+    get: () => state.value?.backgroundInstancePages ?? false,
+    set: v => state.value?.backgroundInstancePagesSet(v),
+  })
+  const backgroundStorePage = computed({
+    get: () => state.value?.backgroundStorePage ?? false,
+    set: v => state.value?.backgroundStorePageSet(v),
+  })
+  const backgroundSettingsPage = computed({
+    get: () => state.value?.backgroundSettingsPage ?? false,
+    set: v => state.value?.backgroundSettingsPageSet(v),
+  })
+  const backgroundAccountPage = computed({
+    get: () => state.value?.backgroundAccountPage ?? false,
+    set: v => state.value?.backgroundAccountPageSet(v),
+  })
+  const backgroundDimmer = computed({
+    get: () => state.value?.backgroundDimmer ?? 50,
+    set: v => state.value?.backgroundDimmerSet(v),
+  })
 
   onMounted(() => {
     const p = getProxy()
@@ -302,6 +326,12 @@ export function useSettings() {
     inventoryTheme,
     dashboardHome,
     showMinecraftSnapshots,
+    backgroundHomePage,
+    backgroundInstancePages,
+    backgroundStorePage,
+    backgroundSettingsPage,
+    backgroundAccountPage,
+    backgroundDimmer,
     maxSockets,
     maxAPISockets,
     locales,
