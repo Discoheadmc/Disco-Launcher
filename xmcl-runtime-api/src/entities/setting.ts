@@ -51,6 +51,7 @@ export class Settings implements SettingSchema {
   // setting.json is filled with the default by the zod `.catch(true)`.
   inventoryTheme = true
   dashboardHome = true
+  showMinecraftSnapshots = false
 
   locale = ''
 
@@ -149,6 +150,11 @@ export class Settings implements SettingSchema {
     this.quickActionShortcut = config.quickActionShortcut ?? ''
     this.inventoryTheme = config.inventoryTheme ?? true
     this.dashboardHome = config.dashboardHome ?? true
+    this.showMinecraftSnapshots = config.showMinecraftSnapshots ?? false
+  }
+
+  showMinecraftSnapshotsSet(enabled: boolean) {
+    this.showMinecraftSnapshots = enabled
   }
 
   developerModeSet(developerMode: boolean) {

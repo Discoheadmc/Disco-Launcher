@@ -80,6 +80,14 @@
           <v-chip v-if="developerMode" size="x-small" color="warning" class="ml-2">{{ t('setting.devModeLabel') }}</v-chip>
         </SettingItemSwitcher>
 
+        <SettingItemSwitcher
+          v-model="showMinecraftSnapshots"
+          data-testid="show-minecraft-snapshots"
+          :title="t('setting.showMinecraftSnapshots')"
+          :description="t('setting.showMinecraftSnapshotsDescription')"
+          icon="new_releases"
+        />
+
         <!-- Disco Launcher: Beta Mode gates the two experimental layout
              features (Envanter Teması and Yeni Ana Ekran). Turning it off is
              confirmed first; on confirm the layout switches back to classic
@@ -180,6 +188,7 @@ const {
   quickActionShortcut,
   locales: rawLocales,
   enableDedicatedGPUOptimization,
+  showMinecraftSnapshots,
 } = useSettings()
 const { t } = useI18n()
 const quickActionShortcutHint = computed(() => t('commandPalette.openHint', { shortcut: formatShortcutDisplay(quickActionShortcut.value || '') }))

@@ -726,6 +726,7 @@ minecraftVersion:
   release: Sürüm (Release)
   showAlpha: Snapshot Göster
   snapshot: Snapshot
+  old: Eski Sürüm
 mod:
   acceptVersion: Kabul Et {version}
   applyGroupRules: Kaydedilen gruplama kurallarını uygula
@@ -1501,6 +1502,11 @@ setting:
   developerModeDescription: Geliştirici Modu kendi modlarınızı test etmek içindir
   betaMode: Beta Modu
   betaModeDescription: Deneysel düzen özelliklerini (Envanter Teması ve Yeni Ana Ekran) açar. Kapatınca klasik düzene dönersiniz.
+  showMinecraftSnapshots: Minecraft snapshot sürümlerini göster
+  showMinecraftSnapshotsDescription: >-
+    Instance oluştururken, sürüm değiştirirken ve mağaza sürüm filtresinde
+    snapshot sürümleri de listelenir. Snapshot'lar kararsızdır: bir dünyayı
+    snapshot ile açmadan önce yedek alın.
   betaBadge: BETA
   betaModeOffConfirmTitle: Beta Modu kapatılsın mı?
   betaModeOffConfirm: Beta düzenleri kapatılacak ve klasik düzene dönülecek. Seçimleriniz kaydedilir; Beta Modu'nu tekrar açtığınızda geri gelir.

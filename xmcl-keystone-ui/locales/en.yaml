@@ -935,6 +935,7 @@ minecraftVersion:
   release: Release
   showAlpha: Show Snapshot
   snapshot: Snapshot
+  old: Old Version
 mod:
   acceptVersion: Accept {version}
   applyGroupRules: Apply saved grouping rules
@@ -1940,6 +1941,11 @@ setting:
   developerModeDescription: Developer Mode is for testing your own mods
   betaMode: Beta Mode
   betaModeDescription: Turns on the experimental layout features (Inventory Theme and New Home Screen). Turning it off returns you to the classic layout.
+  showMinecraftSnapshots: Show Minecraft snapshots
+  showMinecraftSnapshotsDescription: >-
+    Adds snapshot versions to the version pickers when creating or editing an
+    instance and to the store version filter. Snapshots are unstable: back up
+    a world before opening it in one.
   betaBadge: BETA
   betaModeOffConfirmTitle: Turn off Beta Mode?
   betaModeOffConfirm: The beta layouts will be turned off and the classic layout will be restored. Your choices are kept, so they come back when you enable Beta Mode again.

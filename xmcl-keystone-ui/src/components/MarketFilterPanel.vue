@@ -326,6 +326,7 @@ import { kInstance } from '@/composables/instance'
 import { kModrinthTags } from '@/composables/modrinth'
 import { useSortByItems } from '@/composables/sortBy'
 import { useMinecraftVersions } from '@/composables/version'
+import { useSettings } from '@/composables/setting'
 import { BuiltinImages } from '@/constant'
 import { vRovingTabindex } from '@/directives/rovingTabindex'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
@@ -337,7 +338,7 @@ import AppLocalCollectionList from './AppLocalCollectionList.vue'
 import CurseforgeCategoryChip from './CurseforgeCategoryChip.vue'
 import ModrinthCategoryChip from './ModrinthCategoryChip.vue'
 import { kModrinthAuthenticatedAPI } from '@/composables/modrinthAuthenticatedAPI'
-import { getSelectableGameVersionIds } from '@/util/gameVersion'
+import { getPickerGameVersionIds } from '@/util/gameVersion'
 import { MARKET_PAGE_SIZE_OPTIONS, useMarketPageSize } from '@/composables/marketPageSize'
 
 const props = defineProps<{
@@ -392,6 +393,7 @@ const emit = defineEmits<{
 }>()
 
 const { versions } = useMinecraftVersions()
+const { showMinecraftSnapshots } = useSettings()
 const { pageSize } = useMarketPageSize()
 const pageSizeOptions = MARKET_PAGE_SIZE_OPTIONS
 const tab = computed({
@@ -453,10 +455,7 @@ const { t } = useI18n()
 
 const { runtime } = injection(kInstance)
 const versionIds = computed(() =>
-  getSelectableGameVersionIds(
-    versions.value.map((v) => v.id),
-    props.gameVersion,
-  ),
+  getPickerGameVersionIds(versions.value, props.gameVersion, showMinecraftSnapshots.value),
 )
 
 const modrinthSelectModel = computed({

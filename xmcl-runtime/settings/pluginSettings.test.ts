@@ -375,6 +375,7 @@ describe('pluginSettings', () => {
         windowTranslucent: false,
         quickActionShortcut: '',
         globalResolution: {},
+        showMinecraftSnapshots: false,
       },
       { spaces: 2 },
     )
@@ -449,6 +450,7 @@ describe('pluginSettings', () => {
         betaMode: false, // Disco Launcher: fresh install (empty settings file)
         dashboardHome: true,
         inventoryTheme: true,
+        showMinecraftSnapshots: false,
       },
       { spaces: 2 },
     )

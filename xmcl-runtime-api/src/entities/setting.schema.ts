@@ -122,6 +122,7 @@ export const SettingSchema = z.object({
   inventoryTheme: z.boolean().catch(true),
   /** New lobby: large "last played" card plus a compact instance list */
   dashboardHome: z.boolean().catch(true),
+  showMinecraftSnapshots: z.boolean().catch(false),
 })
 
 export type SettingSchema = z.infer<typeof SettingSchema>

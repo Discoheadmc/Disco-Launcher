@@ -229,6 +229,10 @@ export function useSettings() {
     set: (v) => state.value?.discordPresenceSet(v),
   })
   const apiSets = computed(() => state.value?.apiSets || [])
+  const showMinecraftSnapshots = computed({
+    get: () => state.value?.showMinecraftSnapshots ?? false,
+    set: v => state.value?.showMinecraftSnapshotsSet(v),
+  })
 
   onMounted(() => {
     const p = getProxy()
@@ -297,6 +301,7 @@ export function useSettings() {
     quickActionShortcut,
     inventoryTheme,
     dashboardHome,
+    showMinecraftSnapshots,
     maxSockets,
     maxAPISockets,
     locales,
