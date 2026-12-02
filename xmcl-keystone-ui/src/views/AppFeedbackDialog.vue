@@ -7,7 +7,6 @@
     content-class="elevation-0"
   >
     <div class="flex w-full max-h-[85vh] flex-col overflow-hidden">
-      <!-- Header -->
       <div class="flex items-center px-6 pt-6 pb-4">
         <div class="flex items-center gap-3 flex-grow">
           <div
@@ -28,9 +27,7 @@
         />
       </div>
 
-      <!-- Content -->
       <div class="flex-1 min-h-0 overflow-y-auto invisible-scroll px-6 pb-6 flex flex-col gap-5">
-        <!-- Description -->
         <div class="surface-panel p-4">
           <div class="mb-2 flex items-center gap-2">
             <v-icon size="18" color="primary">info</v-icon>
@@ -39,7 +36,6 @@
           <FeedbackCard :icon="false" />
         </div>
 
-        <!-- Channels -->
         <div>
           <div class="mb-3 flex items-center gap-2">
             <v-icon size="18" color="primary">forum</v-icon>

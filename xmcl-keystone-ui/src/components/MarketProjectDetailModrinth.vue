@@ -48,7 +48,6 @@ const emit = defineEmits<{
   (event: 'open-dependent', dependent: ProjectDependent): void
 }>()
 
-// Project
 const projectId = computed(() => props.projectId)
 const {
   project,
@@ -80,7 +79,6 @@ const model = useModrinthProjectDetailData(
 const loading = useLoading(isValidatingModrinth, project, projectId)
 const modLoader = computed(() => props.loader)
 
-// Versions
 const { data: versions, isValidating: loadingVersions } = useSWRVModel(
   getModrinthVersionModel(
     projectId,
@@ -107,7 +105,6 @@ const supportedVersions = computed(() => {
   return project.value.game_versions
 })
 
-// Dependencies
 const version = computed(() => detailVersions.value.find((v) => v.id === selectedVersion.value?.id))
 const { data: deps, isValidating } = useSWRVModel(
   getModrinthDependenciesModel(version, modLoader),
@@ -120,7 +117,6 @@ const dependencies = computed(() => {
 
   return (
     deps.value.map(({ recommendedVersion, versions, project, type, parent }) => {
-      // TODO: optimize this perf
       const file = computed(() => {
         for (const file of props.allFiles) {
           if (file.modrinth?.versionId === recommendedVersion.id) {
@@ -176,7 +172,6 @@ watch(
   { deep: true },
 )
 
-// Install
 const installing = ref(false)
 const { install, installWithDependencies } = injection(kModrinthInstaller)
 const config = injection(kSWRVConfig)

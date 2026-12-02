@@ -117,12 +117,6 @@ const props = defineProps<{
   installed?: boolean
   installing?: boolean
 
-  /**
-   * Disco: when the project installs into an existing instance (mods and
-   * resource packs from the store), İndir skips the version picker and emits
-   * `install-targets` instead — the instance picker resolves the version per
-   * instance. Modpacks keep the version-dialog → create-instance flow.
-   */
   installTargets?: boolean
 
   getVersionDetail: (version: StoreProjectVersion) => Promise<StoreProjectVersionDetail>
@@ -151,7 +145,6 @@ const onInstallVersion = (v: StoreProjectVersion) => {
   emit('install', v)
 }
 
-// Gamepad X installs the project (opens the version picker).
 const { t } = useI18n()
 useGamepadAction('X', {
   label: () => t('shared.install'),

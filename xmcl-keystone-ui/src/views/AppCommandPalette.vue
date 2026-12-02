@@ -415,8 +415,6 @@ function resetPalette() {
   pendingSettingId.value = undefined
 }
 
-// Reset stale query/selection only on a fresh open of the whole omni surface,
-// not when flipping between the command/agent tabs while it stays open.
 watch(surface.shown, (visible, wasVisible) => {
   if (visible && !wasVisible && surface.mode.value === 'command') resetPalette()
 })
@@ -428,7 +426,6 @@ function hide() {
   pendingSettingId.value = undefined
 }
 
-// ── Internal commands ────────────────────────────────────────────────────────
 const allCommands = computed(() =>
   host.list()
 )
@@ -453,7 +450,6 @@ const commandResults = computed(() => {
   ).slice(0, 8)
 })
 
-// ── Recent instances ((default view only) ─────────────────────────────────────
 const recentResults = computed(() => {
   if (pendingInstanceAction.value || pendingInstancePath.value || pendingSettingId.value) return []
   if (query.value.trim()) return []
@@ -463,7 +459,6 @@ const recentResults = computed(() => {
     .slice(0, 5)
 })
 
-// ── Settings results ─────────────────────────────────────────────────────────
 const pendingSetting = computed(() =>
   settingsItems.value.find((it) => it.id === pendingSettingId.value),
 )
@@ -494,7 +489,6 @@ const settingOptionResults = computed(() => {
   )
 })
 
-// ── Instance results ─────────────────────────────────────────────────────────
 const instanceResults = computed(() => {
   const currentPath = instanceCtx.path.value
   const sorted = [...instancesCtx.instances.value].sort((left, right) => {
@@ -511,7 +505,6 @@ const instanceResults = computed(() => {
   return pendingInstanceAction.value ? filtered : filtered.slice(0, 5)
 })
 
-// ── Modrinth search ──────────────────────────────────────────────────────────
 const searchModrinth = useModrinthSearchFunc(
   computed(() => debouncedQuery.value.trim()),
   ref(''),
@@ -544,15 +537,12 @@ watch(debouncedQuery, async (q) => {
   }
 })
 
-// ── Selection / invocation ───────────────────────────────────────────────────
 const preMarketResultCount = computed(() =>
   recentResults.value.length + commandResults.value.length + settingsResults.value.length + instanceResults.value.length,
 )
 const normalResultCount = computed(() =>
   preMarketResultCount.value + modrinthResults.value.length,
 )
-// Disco Launcher: the agent chat was removed; the palette never shows an
-// "ask AI" row anymore.
 const showAiResult = computed(() => false)
 
 const totalResultCount = computed(() => {
@@ -752,7 +742,6 @@ function getProjectTypeColor(type: string) {
   return projectTypeMeta[type]?.color ?? 'grey'
 }
 function getProjectTypeLabel(type: string) {
-  // Read locale.value so this re-evaluates when the active language changes.
   void locale.value
   const key = `modrinth.projectType.${type}`
   return te(key) ? t(key) : type
@@ -814,7 +803,6 @@ function onArrowRight(e: KeyboardEvent) {
 function onArrowLeft(e: KeyboardEvent) {
   if (!pendingInstanceAction.value && !pendingInstancePath.value && !pendingSettingId.value) return
   const target = e.target as HTMLInputElement | null
-  // Allow normal cursor movement when there's text and the cursor isn't at the start.
   if (!pendingInstancePath.value && target && target.value && (target.selectionStart ?? 0) > 0) return
   e.preventDefault()
   pendingInstanceAction.value = undefined
@@ -823,8 +811,6 @@ function onArrowLeft(e: KeyboardEvent) {
   selectedIndex.value = 0
 }
 
-// Mirror drill-in / back-out arrow keys under RTL so the gesture follows
-// the visible reading direction.
 const { isRtl: paletteIsRtl } = useRtl()
 function onArrowForward(e: KeyboardEvent) {
   return paletteIsRtl.value ? onArrowLeft(e) : onArrowRight(e)

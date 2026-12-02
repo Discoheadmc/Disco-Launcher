@@ -9,7 +9,6 @@
     }"
     :color="cardColor"
   >
-    <!-- Header row: title + release badge + actions -->
     <div class="upstream-version__header">
       <div class="upstream-version__title-block">
         <div class="upstream-version__name">
@@ -62,7 +61,6 @@
       </div>
     </div>
 
-    <!-- Metadata row -->
     <div class="upstream-version__metadata">
       <span
         v-if="version.loaders.length > 0"
@@ -101,7 +99,6 @@
       </span>
     </div>
 
-    <!-- Changelog -->
     <div
       v-if="version.changelog"
       :key="`${version.id}-changelog`"

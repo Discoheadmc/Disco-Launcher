@@ -84,7 +84,7 @@ import { useSettings } from '@/composables/setting'
 
 const { show: showUpdateInfo } = useDialog('update-info')
 const { autoDownload, autoInstallOnAppQuit } = useSettings()
-const disableUpdate = false // state.env !== 'raw'
+const disableUpdate = false
 const { updateInfo, installing, updateStatus, checkUpdate, checkingUpdate, version } = injection(kUpdateSettings)
 const hasNewUpdate = computed(() => updateStatus.value !== 'none' && !!updateInfo.value?.newUpdate)
 const { t } = useI18n()

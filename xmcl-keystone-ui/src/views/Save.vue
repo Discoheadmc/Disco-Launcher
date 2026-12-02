@@ -246,8 +246,6 @@ const isSaveProject = (v: ProjectEntry | undefined): v is ProjectEntry<InstanceS
 const denseView = useLocalStorage('savesDenseView', false, { writeDefaults: false })
 const itemHeight = computed(() => (denseView.value ? 40 : 88))
 
-// Installed datapacks across all saves, grouped by save path. Rendered as
-// indented child rows under their save in the local (installed) view.
 const { datapacksBySave, refresh: refreshDatapacks } = useInstanceSavesDatapacks(path)
 watch(currentView, (v) => { if (v === 'local') refreshDatapacks() })
 
@@ -325,17 +323,10 @@ const { importSave, installFromMarket, importDatapack, deleteDatapack } = useSer
 const { showItemInDirectory } = useService(BaseServiceKey)
 const { notify } = useNotifier()
 
-// The save market lists two content types side by side. Track the entry the
-// user last opened so the shared installers know whether to install a world
-// (into `saves/`) or a data pack (into the selected save's `datapacks/`).
-// Note: Modrinth returns `project_type: "mod"` for data packs and only marks
-// them via the `datapack` category, so we detect that instead of project_type.
 const currentSelected = ref<ProjectEntry | undefined>(undefined)
 const isDatapackEntry = (e: ProjectEntry | undefined) => {
   if (!e) return false
-  // Primary: reliable tag set by the save search composable.
   if (e.contentType === 'datapack') return true
-  // Fallbacks for entries opened via deep link / not produced by that search.
   if (e.curseforge?.classId === CurseforgeBuiltinClassId.datapack) return true
   const hit = e.modrinth as any
   if (hit) {
@@ -347,7 +338,6 @@ const isDatapackEntry = (e: ProjectEntry | undefined) => {
 }
 const isDatapackSelected = computed(() => isDatapackEntry(currentSelected.value))
 
-// Target save selector for data pack installs.
 const targetSavePath = ref('')
 const saveSelectItems = computed(() => saves.value.map((s) => ({ title: s.name, value: s.path })))
 watch(saves, () => {
@@ -358,7 +348,6 @@ watch(saves, () => {
 
 const toggleModrinthCategory = useToggleCategories(modrinthCategories)
 
-// World (CurseForge only) installer -> installs into the instance `saves/` folder.
 const worldInstaller = {
   install: async (file: any) => {
     await installFromMarket({ market: MarketType.CurseForge, instancePath: path.value, file })
@@ -368,7 +357,6 @@ const worldInstaller = {
   },
 }
 
-// Data pack installers -> install into the currently selected target save.
 const { curseforgeInstaller: datapackCurseforge, modrinthInstaller: datapackModrinth } =
   useSaveDatapackInstallers(targetSavePath, () => refreshDatapacks())
 
@@ -380,8 +368,6 @@ const ensureTargetSave = () => {
   return true
 }
 
-// The market detail components inject a single installer. Dispatch to the world
-// or data pack installer depending on the selected entry's content type.
 provide(kCurseforgeInstaller, {
   install: (file: any) => isDatapackSelected.value
     ? (ensureTargetSave() ? datapackCurseforge.install(file) : Promise.resolve())
@@ -431,7 +417,6 @@ const { t } = useI18n()
 const { name } = injection(kInstance)
 usePresence(computed(() => t('presence.save', { instance: name.value })))
 
-// Drop
 const { dragover } = useGlobalDrop({
   onDrop: async (t) => {
     for (const filePath of getDropFilePaths(t.files)) {

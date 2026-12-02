@@ -359,7 +359,6 @@
       </div>
     </template>
 
-    <!-- Convert dialog -->
     <v-dialog v-model="convertDialog" width="460">
       <v-card v-if="active">
         <v-card-title>{{ t('blueprint.convert.title') }}</v-card-title>
@@ -389,7 +388,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Replace dialog -->
     <v-dialog v-model="replaceDialog" width="640" data-testid="blueprint-replace-dialog">
       <v-card v-if="active">
         <v-card-title>{{ t('blueprint.replace.title') }}</v-card-title>
@@ -497,7 +495,6 @@ const isRemote = computed(() => source.value === 'market')
 const errorText = ref('')
 const busy = ref(false)
 
-// MarketBase tracks selection via the `id` query param, matching items by `id`.
 type BlueprintEntry = InstanceBlueprintFile & { id: string }
 type MarketEntry = { id: string; market: BlueprintMarketItem }
 const localItems = computed<BlueprintEntry[]>(() => {
@@ -513,8 +510,6 @@ const items = computed<(BlueprintEntry | MarketEntry)[]>(() =>
     : localItems.value,
 )
 
-// Namespaces provided by the currently enabled mods. A blueprint that only uses
-// these namespaces (plus vanilla) is considered compatible with the instance.
 const availableNamespaces = computed(() => {
   const set = new Set<string>(['minecraft'])
   for (const m of enabledMods.value) {
@@ -524,9 +519,6 @@ const availableNamespaces = computed(() => {
   return set
 })
 type CompatibilityState = { state: 'compatible' | 'incompatible' | 'unknown'; missing: string[] }
-// Blueprints indexed before the `materials` field was cached have no material
-// list in their metadata. Lazily parse those (like the preview does) so the
-// compatibility badge can be computed for them too.
 const lazyMaterials = ref<Record<string, { block: string; count: number }[]>>({})
 const lazyRequested = new Set<string>()
 const lazyQueue: BlueprintEntry[] = []
@@ -632,8 +624,6 @@ function formatLabel(format?: string) {
   }
 }
 
-// Fall back to the file extension when a blueprint's cached metadata predates
-// the `format` field.
 function formatOf(bp: { format?: string; fileName: string }) {
   if (bp.format) return bp.format
   const ext = bp.fileName.slice(bp.fileName.lastIndexOf('.')).toLowerCase()
@@ -660,8 +650,6 @@ const formatOptions = computed(() => [
   { text: 'Building Gadgets (.json)', value: 'buildinggadget' },
 ])
 
-// Selected blueprint detail (right pane). Prefer the cached material list; fall
-// back to a live parse for entries scanned before materials were cached.
 const materials = ref<{ block: string; count: number }[]>([])
 watch(
   active,
@@ -678,7 +666,6 @@ watch(
   { immediate: true },
 )
 
-// Localized block display names (lazily fetched from the jars' lang files).
 const blockNames = ref<Record<string, string>>({})
 watch(
   [materials, locale],
@@ -697,7 +684,6 @@ watch(
   { immediate: true },
 )
 
-// Material list grouped into sections by namespace.
 const namespaceOf = (block: string) =>
   block.includes(':') ? block.slice(0, block.indexOf(':')) : 'minecraft'
 const materialGroups = computed(() => {
@@ -735,9 +721,6 @@ const blockIdOptions = computed(() => {
   return [...ids].sort((a, b) => a.localeCompare(b))
 })
 
-// Jump to the Mods view for a block namespace. If an installed mod declares
-// this namespace as its mod id, open that mod's project page directly;
-// otherwise prefill the remote search with the namespace so it can be found.
 function goToMod(namespace: string) {
   const ns = namespace.toLowerCase()
   const mod = mods.value.find((m) => m.modId.toLowerCase() === ns)
@@ -750,7 +733,6 @@ function goToMod(namespace: string) {
   }
 }
 
-// Convert
 const convertDialog = ref(false)
 const convertTarget = ref('litematic')
 function openConvert(bp: InstanceBlueprintFile) {
@@ -775,7 +757,6 @@ async function doConvert() {
   }
 }
 
-// Replace
 const replaceDialog = ref(false)
 const replaceMode = ref<'simple' | 'precise'>('simple')
 const replaceRules = ref<{ from: string; to: string }[]>([{ from: '', to: '' }])
@@ -816,7 +797,6 @@ async function doReplace() {
   }
 }
 
-// Import / delete
 async function remove(bp: InstanceBlueprintFile) {
   try {
     await uninstall({ files: [bp.path], path: path.value })
@@ -826,7 +806,6 @@ async function remove(bp: InstanceBlueprintFile) {
   }
 }
 
-// Market — results from every provider are searched together and mixed.
 const PROVIDERS: BlueprintMarketProvider[] = ['mcschematic', 'cms', 'minecraft-schematics']
 const marketItems = ref<BlueprintMarketItem[]>([])
 const marketState = ref<Record<string, { page: number; hasMore: boolean }>>({})
@@ -863,7 +842,6 @@ async function loadMoreMarket() {
         marketState.value[p] = { page: prev.page, hasMore: false }
       }
     })
-    // Interleave provider results so the mixed list alternates between sources.
     const mixed: BlueprintMarketItem[] = []
     const maxLen = Math.max(0, ...lists.map((l) => l.length))
     for (let i = 0; i < maxLen; i++) {
@@ -889,8 +867,6 @@ watch(
 async function installFromMarket(item: BlueprintMarketItem) {
   installing.value = item.id
   try {
-    // `item` is a Vue reactive proxy; pass a plain clone so it can be
-    // structured-cloned across the IPC boundary.
     await marketInstallSvc({ instancePath: path.value, item: { ...item } })
     revalidate()
   } catch (e) {
@@ -904,7 +880,6 @@ function openLink(url: string) {
   window.open(url, 'browser')
 }
 
-// Drag & drop import. Only blueprint files are accepted.
 const BLUEPRINT_EXTS = ['.litematic', '.schem', '.schematic', '.nbt', '.json']
 const { dragover } = useGlobalDrop({
   onDrop: async (t) => {

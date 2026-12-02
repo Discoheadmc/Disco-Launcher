@@ -132,7 +132,6 @@ export function useInstanceVersion(instance: Ref<Instance>, local: Ref<VersionHe
     }
   })
 
-  // update on instance/instance version/versions changed
   const dmutate = useDebounceFn(() => {
     mutate(instance.value)
   }, 500)

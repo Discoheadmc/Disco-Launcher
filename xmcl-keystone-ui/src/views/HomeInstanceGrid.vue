@@ -8,8 +8,6 @@
       <v-divider class="ml-3" />
     </div>
 
-    <!-- C1: Icon'lar yalnızca görünürken yüklenir — lazy="lazy" kaldırır,
-         IntersectionObserver ile ilk render'da font yüklemesini önler. -->
     <div v-if="!collapsed" ref="cardsRef" class="instance-grid__cards">
       <button
         v-for="inst in displayInstances"
@@ -56,7 +54,6 @@ const emit = defineEmits<{
   (e: 'contextmenu', event: MouseEvent, inst: Instance): void
 }>()
 
-// C3: Icon cache — her render'da getInstanceIcon tekrar çağrılmasın diye.
 const instanceIconMap = computed(() => {
   const map = new Map<string, string>()
   for (const inst of instances.value) {

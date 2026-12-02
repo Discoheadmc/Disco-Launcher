@@ -24,13 +24,9 @@ export enum BackgroundType {
   VIDEO = 'video' }
 
 export interface SurfaceColorSet {
-  /** Vuetify surface color — dialogs, menus, list items, input fields. */
   background?: string
-  /** Card and panel backgrounds. */
   card?: string
-  /** Input field background (falls back to background when absent). */
   input?: string
-  /** Card/panel/surface border color. */
   border?: string
 }
 
@@ -57,11 +53,6 @@ export interface UIThemeDataV1 {
     lightSuccessColor: string
     lightAccentColor: string
     lightCardColor: string
-    /**
-     * Disco: optional dedicated color for the instance "launch" button.
-     * Empty string means "not customized" - the button keeps its built-in
-     * hardcoded styling. Applies to both dark and light modes.
-     */
     launchButtonColor?: string
   }
 
@@ -72,14 +63,6 @@ export interface UIThemeDataV1 {
     card?: number
   }
 
-  /**
-   * Disco: per-surface gray colors (background, cards, inputs, borders)
-   * edited through the "Yüzey Renkleri" menu. Stored separately for the
-   * dark and the light theme. The whole block is optional and each field
-   * is optional: absent means "default look". Old themes without the block
-   * load with defaults; export/import carries it untouched since it lives
-   * in the same theme object.
-   */
   surfaceColors?: {
     dark?: SurfaceColorSet
     light?: SurfaceColorSet
@@ -87,8 +70,8 @@ export interface UIThemeDataV1 {
 
   backgroundMusic: MediaData[]
   backgroundMusicPlayOrder?: 'sequential' | 'shuffle'
-  backgroundImage?: MediaData // image or video
-  backgroundImageDark?: MediaData // image or video for dark theme
+  backgroundImage?: MediaData
+  backgroundImageDark?: MediaData
   backgroundColorOverlay?: boolean
   backgroundType?: BackgroundType
   backgroundVolume?: number
@@ -96,15 +79,8 @@ export interface UIThemeDataV1 {
 
   font?: MediaData
   fontSize?: number
-  /**
-    * Whether shared surface/card radii are enabled.
-   */
     borderRadiusEnabled?: boolean
   particleMode?: ParticleMode
-  /**
-   * Whether the theme's custom CSS is applied. The CSS content itself is stored
-   * in a single file managed by ThemeService and bundled into the theme zip.
-   */
   customCssEnabled?: boolean
 }
 
@@ -137,19 +113,13 @@ export function getDefaultTheme(): UIThemeDataV1 {
       lightCardColor: '#e0e0e080',
       launchButtonColor: '' },
     backgroundColorOverlay: true,
-    // Disco: the video background starts muted; the sound level is a user
-    // choice from appearance settings (0-100).
     backgroundVolume: 0,
     backgroundImage: undefined,
     backgroundImageDark: undefined,
     backgroundImageFit: 'cover',
-    // Flat solid background by default: no animated halo/particles keeps the
-    // UI minimalist and saves GPU/CPU (and therefore idle RAM).
     backgroundType: BackgroundType.NONE,
     font: undefined,
     fontSize: 16,
-    // Prism-style flat look: sharp corners by default. Users can re-enable
-    // rounded corners from appearance settings.
     borderRadiusEnabled: false,
     customCssEnabled: false,
     blur: {
@@ -201,8 +171,8 @@ export interface UIThemeData {
   }
   backgroundMusic: MediaData[]
   backgroundMusicPlayOrder?: 'sequential' | 'shuffle'
-  backgroundImage?: MediaData // image or video
-  backgroundImageDark?: MediaData // image or video for dark theme
+  backgroundImage?: MediaData
+  backgroundImageDark?: MediaData
   backgroundColorOverlay?: boolean
   backgroundType?: BackgroundType
   backgroundVolume?: number
@@ -231,9 +201,6 @@ export interface ShimedUIThemeData {
   }
 }
 
-/**
- * Resolve media data from an HTTP URL by querying the content-type header
- */
 async function resolveMediaFromUrl(
   url: string,
   expectedType: 'audio' | 'video' | 'image' | 'font',
@@ -245,18 +212,15 @@ async function resolveMediaFromUrl(
   let mimeType: string | undefined
 
   try {
-    // Try to get the content-type from the server using HEAD request
     const response = await fetch(url, { method: 'HEAD' })
     const contentType = response.headers.get('content-type')
     if (contentType) {
-      // Extract mime type (remove charset and other params)
       mimeType = contentType.split(';')[0].trim()
     }
   } catch {
     // If HEAD request fails, fall back to extension-based detection
   }
 
-  // If we couldn't get mime type from headers, fall back to extension-based detection
   if (!mimeType) {
     const extension = url.split('?')[0].split('.').pop()?.toLowerCase() || ''
     switch (expectedType) {
@@ -311,7 +275,6 @@ async function resolveMediaFromUrl(
     }
   }
 
-  // Determine the actual type from the mime type
   let type: 'audio' | 'video' | 'image' | 'font' = expectedType
   if (mimeType.startsWith('audio/')) type = 'audio'
   else if (mimeType.startsWith('video/')) type = 'video'
@@ -330,10 +293,6 @@ async function resolveMediaFromUrl(
 }
 
 export interface ThemeWritterOptions {
-  /**
-   * If provided, media files will be stored under the instance's theme folder.
-   * This keeps instance theme media separate from global theme media.
-   */
   instancePath?: string
 }
 
@@ -354,7 +313,6 @@ export function useThemeWritter(
   const instanceThemeService = useService(InstanceThemeServiceKey)
   const { instancePath } = options
 
-  // Use instance-specific methods when instancePath is provided
   const _addMedia = (filePath: string) =>
     instancePath ? instanceThemeService.addMedia(instancePath, filePath) : addMedia(filePath)
   const _removeMedia = (url: string) =>
@@ -364,9 +322,6 @@ export function useThemeWritter(
     save()
   }, 800)
 
-  // Disco: dedicated launch-button color, bound directly on the launch button
-  // (InstanceActionsPanel). Empty (or fully transparent) value = not
-  // customized - the button keeps its built-in green styling.
 
   const isDark = useIsDark(currentTheme)
   const dark = computed({
@@ -589,10 +544,6 @@ export function useThemeWritter(
       }
       writeTheme()
     } })
-  // Disco: dedicated launch-button color. Mode-independent (single field):
-  // empty string = not customized, the button uses its built-in style. A fully
-  // transparent value (alpha 00) is treated as "cleared" so the picker's
-  // alpha slider cannot leave the button invisible.
   const launchButtonColor = computed({
     get: () => {
       const v = currentTheme.value.colors.launchButtonColor ?? ''
@@ -718,7 +669,6 @@ export function useThemeWritter(
     if (!theme) return
     const currentImage = isDark.value ? theme.backgroundImageDark : theme.backgroundImage
     if (currentImage) {
-      // Only remove local media files
       if (currentImage.url.startsWith('http://launcher/')) {
         await _removeMedia(currentImage.url).catch(() => {})
       }
@@ -753,7 +703,6 @@ export function useThemeWritter(
     const theme = currentTheme.value
     if (!theme) return
     if (theme.font) {
-      // Only remove local media files
       if (theme.font.url.startsWith('http://launcher/')) {
         await _removeMedia(theme.font.url).catch(() => {})
       }
@@ -833,19 +782,10 @@ export function useThemeWritter(
     importTheme: _importTheme }
 }
 
-/**
- * Disco: a fully transparent 8-digit hex (alpha 00) means "not customized".
- * Opaque colors that merely end in 00 (e.g. #FFCC00) are NOT cleared, hence
- * the length guard. Alpha hex digits have no case, so no /i needed.
- */
 function isTransparentHex(v: string) {
   return v.length >= 9 && v.endsWith('00')
 }
 
-/**
- * Normalize 6-digit hex colors to 8-digit (append opaque alpha) so the
- * alpha-aware CSS variables render consistently. Mutates and returns `theme`.
- */
 function normalizeThemeColors(theme: UIThemeDataV1) {
   const ensureRGBAHex = (color: string) => (color.length === 7 ? color + 'FF' : color)
   const c = theme.colors
@@ -857,7 +797,6 @@ function normalizeThemeColors(theme: UIThemeDataV1) {
   c.lightSideBarColor = ensureRGBAHex(c.lightSideBarColor)
   c.lightBackground = ensureRGBAHex(c.lightBackground)
   c.lightCardColor = ensureRGBAHex(c.lightCardColor)
-  // Disco: a fully transparent launch-button color means "not customized".
   if (c.launchButtonColor && isTransparentHex(c.launchButtonColor)) {
     c.launchButtonColor = ''
   }
@@ -883,19 +822,14 @@ export function useTheme(
   }
 
   async function loadCurrentTheme() {
-    // Try to load from localStorage first (v0 migration)
     let theme = loadV1Theme()
     let migratedFromLegacy = false
     if (!theme) {
-      // Load from backend
       const themeData = await getCurrentTheme()
       if (themeData) {
         theme = deserializeV0(themeData)
       }
     } else {
-      // Legacy localStorage theme is a one-shot migration source; otherwise it
-      // would shadow any later backend updates and the UI would appear to
-      // "revert" on reload because saveCurrentTheme only persists to backend.
       migratedFromLegacy = true
     }
     if (!theme) {
@@ -907,8 +841,6 @@ export function useTheme(
     currentTheme.value = theme
 
     if (migratedFromLegacy) {
-      // Persist the migrated theme to the backend, then clear the legacy
-      // localStorage entries so future loads come from the backend.
       try {
         await saveCurrentTheme()
         clearLegacyThemeStorage()
@@ -920,15 +852,12 @@ export function useTheme(
 
   async function saveCurrentTheme() {
     const serialized = serialize(currentTheme.value)
-    // Strip Vue reactive proxies so the data can be structured-cloned over IPC.
     const cloned = JSON.parse(JSON.stringify(serialized))
     await setCurrentTheme(cloned)
   }
 
   async function saveToStore(name: string) {
-    // First save current theme
     await saveCurrentTheme()
-    // Then save to store
     await saveThemeToStore(name)
     await refreshStoredThemes()
   }
@@ -938,9 +867,6 @@ export function useTheme(
     if (themeData) {
       const theme = deserializeV0(themeData)
       if (theme) {
-        // Full replace (not Object.assign) so assets absent from the loaded
-        // theme - e.g. background image/font - are cleared instead of lingering
-        // from the previous theme and pointing at now-deleted media files.
         normalizeThemeColors(theme)
         currentTheme.value = theme
       }
@@ -1011,9 +937,6 @@ export function useTheme(
   const cardColor = computed(() =>
     isDark.value ? colors.value.darkCardColor : (colors.value.lightCardColor ?? ''),
   )
-  // Disco: dedicated launch-button color. Mode-independent single field;
-  // empty (or fully transparent) = not customized (button keeps its
-  // built-in style).
   const launchButtonColor = computed(() => {
     const v = colors.value.launchButtonColor ?? ''
     return v && isTransparentHex(v) ? '' : v

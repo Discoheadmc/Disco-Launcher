@@ -74,14 +74,12 @@ const getDataDirErrorText = useGetDataDirErrorText()
 const errorText = computed(() => getDataDirErrorText(props.error))
 const isWarning = computed(() => !!props.error && DATA_ROOT_WARNING_CODES.includes(props.error))
 
-/** Drives with no capacity (no media / not ready) are hidden entirely. */
 const readyDrives = computed(() => props.drives.filter(d => (d.available + d.used) > 0))
 
 const KIB = 1024
 const MIB = KIB * 1024
 const GIB = MIB * 1024
 
-/** 1024-based readable sizes: "129.96 GB free of 454.36 GB". */
 function formatBytes(bytes: number) {
   if (bytes >= GIB) { return (bytes / GIB).toFixed(2) + ' GB' }
   if (bytes >= MIB) { return (bytes / MIB).toFixed(1) + ' MB' }

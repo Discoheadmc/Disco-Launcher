@@ -7,7 +7,6 @@
     @mouseenter="onMouseEnter"
     @mouseleave="onMouseLeave"
   >
-    <!-- Trigger zone for detecting hover when sidebar is hidden -->
     <div
       v-if="autoHide"
       class="sidebar-trigger"
@@ -24,7 +23,6 @@
         class="sidebar-notch__container"
         :style="containerStyles"
       >
-        <!-- My Stuff -->
         <AppSideBarNotchItem
           id="my-stuff-button"
           data-testid="nav-accounts"
@@ -39,7 +37,6 @@
           />
         </AppSideBarNotchItem>
 
-        <!-- Store -->
         <AppSideBarNotchItem
           v-if="true"
           data-testid="nav-store"
@@ -51,7 +48,6 @@
 
         <div class="sidebar-notch__divider moveable" />
 
-        <!-- Instance List (compact mode) -->
         <div class="sidebar-notch__instances">
           
         </div>
@@ -81,7 +77,6 @@
 
         <div class="sidebar-notch__divider moveable" />
 
-        <!-- Settings -->
         <AppSideBarNotchItem
           data-testid="nav-settings"
           :icon-size="iconSize"
@@ -133,7 +128,6 @@ const { show: showAddInstance } = useDialog(AddInstanceDialogKey)
 
 const { t } = useI18n()
 
-// Hover state for auto-hide
 const isHovered = ref(false)
 let hideTimeout: ReturnType<typeof setTimeout> | null = null
 
@@ -143,7 +137,6 @@ const iconSize = computed(() => isHorizontal.value ? 20 : 22)
 
 const shouldHide = computed(() => autoHide.value && !isHovered.value)
 
-// Wrapper classes for positioning
 const wrapperClasses = computed(() => ({
   'wrapper--left': position.value === 'left',
   'wrapper--right': position.value === 'right',
@@ -153,7 +146,6 @@ const wrapperClasses = computed(() => ({
   'wrapper--hovered': isHovered.value,
 }))
 
-// Trigger zone classes
 const triggerClasses = computed(() => ({
   'trigger--left': position.value === 'left',
   'trigger--right': position.value === 'right',
@@ -251,37 +243,30 @@ const { groups } = useInstanceGroup()
 const { pinnedInstances, showOnlyPinned } = useInjectSidebarSettings()
 
 const instanceItems = computed(() => {
-  // Create a map for quick instance lookup
   const instanceMap = new Map(instances.value.map(inst => [inst.path, inst]))
   const pinnedSet = new Set(pinnedInstances.value)
   
-  // Check if an item (instance or group) is pinned
   const isPinned = (item: typeof groups.value[0]): boolean => {
     if (typeof item === 'string') {
       return pinnedSet.has(item)
     } else {
-      // For groups, check if any instance in the group is pinned
       return item.instances.some(path => pinnedSet.has(path))
     }
   }
   
-  // Get the most recent access time for an item (instance or group)
   const getAccessTime = (item: typeof groups.value[0]): number => {
     if (typeof item === 'string') {
       return instanceMap.get(item)?.lastAccessDate ?? 0
     } else {
-      // For groups, use the most recent access time among all instances in the group
       return Math.max(...item.instances.map(path => instanceMap.get(path)?.lastAccessDate ?? 0))
     }
   }
   
-  // Filter by pinned if showOnlyPinned is enabled
   let items = [...groups.value]
   if (showOnlyPinned.value) {
     items = items.filter(isPinned)
   }
   
-  // Sort: pinned first, then by most recent access time (descending)
   return items
     .sort((a, b) => {
       const aPinned = isPinned(a)

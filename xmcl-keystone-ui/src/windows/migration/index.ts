@@ -5,14 +5,8 @@ import 'virtual:uno.css'
 import { createApp, defineComponent, h } from 'vue'
 import App from './App.vue'
 
-// Lazily-importable locale bundles, same glob the main window uses.
 const localeLoaders = import.meta.glob('../../locales/*.yaml')
 
-/**
- * Pick the best available locale for a preferred tag, mirroring the main
- * window's fallback chain: exact tag -> base language -> any regional variant
- * of that language -> English.
- */
 function resolveLocale(preferred: string): string {
   const available = Object.keys(localeLoaders)
     .map((p) => /\/([^/]+)\.yaml$/.exec(p)?.[1])
@@ -25,13 +19,6 @@ function resolveLocale(preferred: string): string {
   return 'en'
 }
 
-/**
- * The migration window boots from `LauncherApp.setup()`, long before the
- * settings service exists, so it cannot use `useI18nSync`. Instead it reads the
- * locale the main window last persisted to localStorage (same renderer origin),
- * falling back to the OS/browser language. English is already bundled, so only
- * other locales need to be fetched.
- */
 async function setupLocale() {
   let preferred = 'en'
   try {

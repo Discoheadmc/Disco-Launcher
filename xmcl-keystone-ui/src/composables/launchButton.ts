@@ -209,16 +209,11 @@ export function useLaunchButton() {
       isInstalling,
       installPercentage,
       bedrockGameRunning,
-      // Rebuild the facade when the diagnosis items themselves change (e.g. the
-      // unresolved-file count drops from 3 to 1). The `issues` bitmask stays
-      // the same in that case, so without this the cached `menu` text is stale.
       launchMenuItems,
     ],
     ([launching, hasGameRunning, noUserLaunched, hasTaskRunning, issues]) => {
       console.log('update launch button facade')
       if (isBedrock.value) {
-        // Bedrock instances have no Java/version/file install pipeline. Always
-        // present a plain launch button (or a cancel button while spawning).
         if (launching) {
           launchButtonFacade.value = {
             icon: 'close',
@@ -369,9 +364,6 @@ export function useLaunchButton() {
     },
   )
 
-  /**
-   * The launch button color.
-   */
   const color = computed(() => launchButtonFacade.value.color)
   const icon = computed(() => launchButtonFacade.value.icon)
   const text = computed(() => launchButtonFacade.value.text)
@@ -400,17 +392,6 @@ export function useLaunchButton() {
     })
   }
 
-  /**
-   * The button click listener.
-   *
-   * 1. User need to login
-   * 2. User need to install java
-   * 3. User need to install version and files
-   *
-   * Preclick listeners may reject to abort the launch chain (e.g. the
-   * unauthenticated-warning dialog rejects when the user picks "Cancel").
-   * Such rejections are intentional and not propagated.
-   */
   async function onClick() {
     if ((loading.value || transition.value) && !launching.value) return
     const instancePath = path.value

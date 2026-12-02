@@ -7,13 +7,11 @@
       :indeterminate="true"
     />
 
-    <!--#region Sidebar Filters -->
     <aside
       id="store-filters"
       class="store-sidebar w-auto lg:(w-88 h-full overflow-y-auto pb-20) flex-none border-b lg:(border-b-0 border-r) border-divider/40 px-4 pt-6 flex flex-col gap-6 custom-scrollbar"
     >
       <div class="flex flex-col gap-4 flex-shrink-0">
-        <!-- Content Type -->
         <div class="filter-group">
           <h3 class="filter-title">{{ t('store.contentType.name') }}</h3>
           <div class="flex gap-2">
@@ -32,7 +30,6 @@
             </button>
           </div>
         </div>
-        <!-- Sources -->
         <div class="filter-group">
           <h3 class="filter-title">
             {{ t('modrinth.modpackSource.source') }}
@@ -65,7 +62,6 @@
         </div>
 
         <div>
-          <!-- Sort -->
           <div class="filter-group">
             <h3 class="filter-title">{{ t('modrinth.sort.title') }}</h3>
             <v-select
@@ -82,7 +78,6 @@
               :placeholder="t('modrinth.sort.title')"
             />
           </div>
-          <!-- Game Version -->
           <div class="filter-group">
             <h3 class="filter-title">{{ t('modrinth.gameVersions.name') }}</h3>
             <v-autocomplete
@@ -101,7 +96,6 @@
         </div>
       </div>
 
-      <!-- ModLoaders — hidden for resource packs: they are loader-agnostic. -->
       <FilterCard
         v-if="contentType !== 'resourcepack'"
         :title="t('modrinth.modLoaders.name')"
@@ -117,7 +111,6 @@
         @toggle="toggleModLoader"
         @clear="modLoaders = []"
       />
-      <!-- Modrinth Categories -->
       <FilterCard
         :title="`${t('curseforge.category')} (Modrinth)`"
         :items="modrinthCategoriesDisplay"
@@ -126,7 +119,6 @@
         @toggle="toggleModrinthCategory"
         @clear="_modrinthCategories = []"
       />
-      <!-- CurseForge Categories -->
       <FilterCard
         :title="`${t('curseforge.category')} (CurseForge)`"
         :items="curseforgeCategoriesDisplay"
@@ -137,9 +129,6 @@
       />
     </aside>
 
-    <!-- Right pane: on narrow it collapses (display:contents) so the search
-         bar and content become direct children of store-entry, letting the
-         search bar sit above the filters and stick to the top. -->
     <div class="contents lg:(flex flex-col flex-1 overflow-hidden relative)">
       <div
         id="store-search"
@@ -168,9 +157,7 @@
         </div>
       </div>
 
-      <!-- Main Content -->
-      <div id="store-content" class="p-6 lg:(flex-1 overflow-y-auto p-10) custom-scrollbar relative" ref="container">        <!-- Latest Minecraft: compact single-line info bar -->
-        <section
+      <div id="store-content" class="p-6 lg:(flex-1 overflow-y-auto p-10) custom-scrollbar relative" ref="container">                <section
           v-if="!keyword && selectedCount === 0"
           class="latest-bar"
           role="region"
@@ -210,7 +197,6 @@
           </div>
         </section>
 
-        <!-- Grid -->
         <section class="min-h-screen" role="region" :aria-labelledby="discoverHeadingId">
           <div class="flex items-end justify-between mb-6 gap-2">
             <div>
@@ -222,7 +208,6 @@
                 {{ t('modrinth.projects', { count: items.length }) }}
               </p>
             </div>
-            <!-- Active Filters -->
             <div v-if="hasFilters" class="flex justify-end items-center gap-2">
               <div class="flex gap-2 flex-wrap items-center">
                 <v-chip
@@ -273,7 +258,6 @@
             />
           </div>
 
-          <!-- Pagination -->
           <div
             v-if="pageCount > 1"
             class="store-pagination hover:(scale-100 opacity-100) sticky bottom-[calc(var(--hotbar-h)+16px)] z-10 w-full scale-95 transform opacity-60 transition duration-200 mt-4"
@@ -328,7 +312,6 @@ const { t } = useI18n()
 const latestMinecraftHeadingId = useId()
 const discoverHeadingId = useId()
 
-// --- Query State ---
 function ensureQuery(query: Record<string, string | (string | null)[] | null | undefined>) {
   query.page = '1'
   delete query.sortOrder
@@ -354,8 +337,6 @@ const curseforgeCategory = useQueryNumber(
 )
 const pageSize = 20
 
-// Disco: the store's content-type selector. Defaults to modpack so the screen
-// opens exactly as it did before the selector existed.
 const contentType = computed<StoreContentType>({
   get: () => normalizeStoreContentType(contentTypeQuery.value),
   set: (value) => { contentTypeQuery.value = value },
@@ -369,23 +350,15 @@ const searchPlaceholder = computed(() => t(`store.searchHint.${contentType.value
 
 function selectContentType(type: StoreContentType) {
   if (contentType.value === type) return
-  // One replace, not several computed writes: every useQuery setter reads
-  // route.query synchronously and Vue Router does not update it between
-  // synchronous calls, so sequential writes would clobber each other.
   const newQuery: Record<string, string | (string | null)[] | null | undefined> = {
     ...route.query,
     contentType: type,
-    // Categories are type-specific (a modpack category is meaningless in a
-    // mod search and vice versa), so drop them on every switch.
     modrinthCategories: undefined,
     curseforgeCategory: undefined,
     page: '1',
   }
-  // Loader filters only make sense for modpacks and mods.
   if (type === 'resourcepack') newQuery.modLoaders = undefined
   if (type !== 'modpack') {
-    // If FTB was the only active source, switching to a type FTB cannot
-    // serve would leave the store with zero sources. Fall back to Modrinth.
     const omitted = new Set(newQuery.omitSources ? String(newQuery.omitSources).split(',') : [])
     if (omitted.has('modrinth') && omitted.has('curseforge')) {
       omitted.delete('modrinth')
@@ -397,10 +370,6 @@ function selectContentType(type: StoreContentType) {
   replace({ query: newQuery })
 }
 
-// Disco Launcher: the "Trending" carousel was removed; the latest-Minecraft
-// section still renders only when no search or category filter is active.
-// Mirrors `selectedCount > 0 || !!keyword` from raw state so it can be
-// declared before the data-fetching composables that consume it.
 const hasFilters = computed(() =>
   !!keyword.value ||
   !!query.value ||
@@ -413,14 +382,10 @@ const hasFilters = computed(() =>
 )
 const hasFiltersComputed = hasFilters
 
-// --- Data Fetching Logic ---
 const tCategory = useCurseforgeCategoryI18n()
 const { getDateString } = useDateString()
 const galleryMappings = ref<Record<string, { name: string; description: string }>>({})
 
-// FTB only serves modpacks, so it is unavailable (shown dimmed with a hint)
-// whenever another content type is browsed, and effectively omitted from the
-// search even if it was active before.
 function isSourceAvailable(id: string) {
   return !(id === 'ftb' && contentType.value !== 'modpack')
 }
@@ -443,14 +408,12 @@ const { items, isSearching, searchError, pageCount, sources } = useSearchedItems
   tCategory,
 })
 
-// Gamepad triggers (L2/R2) turn store result pages.
 useGamepadInnerNav({
   handler: (dir) => {
     if (pageCount.value <= 1) return
     page.value = dir === 'next'
       ? Math.min(page.value + 1, pageCount.value)
       : Math.max(page.value - 1, 1)
-    // scroll to top of discoverHeadingId
     const element = document.getElementById(discoverHeadingId)
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' })
@@ -461,21 +424,15 @@ useGamepadInnerNav({
 
 const { recentMinecraftItems: allRecentMinecraftItems } = useRecentMinecraftItems(galleryMappings, hasFiltersComputed, contentType)
 
-// Compact single-line info bar: "Latest Version" label + small refresh
-// button. The version number is intentionally not displayed (Disco task 3);
-// the refresh button keeps rotating the cards and the version check keeps
-// running in the background.
 const latestBarText = computed(() => t('store.latestVersionBar'))
 const latestBarAriaLabel = computed(() => t('store.latestMinecraft'))
 
-// Display only 8 items, with rotation support
 const recentMinecraftOffset = ref(0)
 
 const recentMinecraftItems = computed(() => {
   const items = allRecentMinecraftItems.value
   if (items.length === 0) return []
   const offset = recentMinecraftOffset.value % items.length
-  // Rotate items starting from offset and take 8
   const rotated = [...items.slice(offset), ...items.slice(0, offset)]
   return rotated.slice(0, 8)
 })
@@ -484,7 +441,6 @@ const refreshRecentMinecraft = () => {
   recentMinecraftOffset.value += 8
 }
 
-// Search Logic
 const sortByItems = useSortByItems()
 const sortBy = computed(() => sortByItems.value.map(item => ({
   ...item,
@@ -493,7 +449,6 @@ const sortBy = computed(() => sortByItems.value.map(item => ({
 
 const loading = computed(() => isSearching.value)
 
-// Mappings for results
 const mappings = ref<Record<string, { name: string; description: string }>>({})
 const {
   refreshing: refreshingTag,
@@ -510,9 +465,6 @@ const enter = (type: string, id: string) => {
   push(`/store/${type}/${id}`)
 }
 
-// Disco: quick install — mods and resource packs go straight into an
-// existing instance. Modpacks keep the create-instance flow and FTB has no
-// per-instance content, so those cards never show the button.
 const canQuickInstall = (mod: ExploreProjectModern) =>
   contentType.value !== 'modpack' && (mod.type === 'modrinth' || mod.type === 'curseforge')
 
@@ -530,7 +482,6 @@ function onQuickInstall(mod: ExploreProjectModern) {
   })
 }
 
-// --- UI Logic for Filters ---
 const sourcesList = [
   { id: 'modrinth', text: 'Modrinth', component: ModrinthIcon },
   { id: 'curseforge', text: 'CurseForge', component: CurseforgeIcon },
@@ -545,8 +496,6 @@ function toggleSource(id: string) {
   }
 }
 
-// Categories Display — per content type; a modpack category is meaningless
-// in a mod search and vice versa.
 const modrinthCategoriesDisplay = computed(() => {
   return modrinthCategories.value
     .filter((v) => v.project_type === contentType.value)
@@ -565,7 +514,6 @@ function toggleModLoader(name: string) {
   }
 }
 
-// CurseForge Categories Display — children of the content type's class.
 const curseforgeCategoriesDisplay = computed(() => {
   const parent = getCurseforgeCategoryParentId(contentType.value)
   return (curseforgeCategories.value?.filter((c) => c.parentCategoryId === parent) || []).map(
@@ -594,7 +542,6 @@ function toggleCurseforgeCategory(id: string | number) {
   }
 }
 
-// Active Filter Chips
 const activeTags = computed(() => {
   const tags: {
     id: string

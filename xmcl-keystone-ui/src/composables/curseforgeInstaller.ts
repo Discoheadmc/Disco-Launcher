@@ -41,7 +41,6 @@ export function useCurseforgeInstaller(
     const _runtime = runtime.value
     const _allFiles = allFiles.value
     if (isNoModLoader(runtime.value)) {
-      // forge, fabric, quilt or neoforge
       await installDefaultModLoader(_path, _runtime, loaders)
     }
 

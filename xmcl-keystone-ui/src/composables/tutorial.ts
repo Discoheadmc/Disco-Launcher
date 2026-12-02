@@ -37,7 +37,6 @@ export function useTutorialModel() {
       },
     },
     {
-      // Disco: header launch pill removed; point at the side panel button.
       element: '[data-testid="panel-launch"]',
       popover: {
         title: t('launch.launch'),

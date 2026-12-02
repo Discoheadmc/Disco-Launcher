@@ -16,7 +16,6 @@
         color="primary"
       />
 
-      <!-- Header -->
       <div class="flex items-center px-6 pt-6 pb-4">
         <div class="flex items-center gap-3 flex-grow">
           <v-btn
@@ -318,8 +317,6 @@ const all = computed(() => {
     groupByGameVersionsByLoader[key][loaderKey].push(v)
   }
 
-  // Each game version, each loader should have a featured version
-  // If has release use release as featured, otherwise use beta, otherwise use alpha
   const result = [] as StoreProjectVersion[]
   for (const key in groupByGameVersionsByLoader) {
     const versions = groupByGameVersionsByLoader[key]
@@ -342,7 +339,6 @@ const all = computed(() => {
   return [...result, 'divider', ...otherVersions]
 })
 
-// Select versions
 const loading = ref(false)
 const selectedDetail = shallowRef<StoreProjectVersionDetail | undefined>()
 watch(() => props.initialSelectedDetail, (v) => {
@@ -411,7 +407,6 @@ watch(() => props.modelValue, (newVal) => {
 })
 const { render } = useMarkdown()
 
-// virtual scroll
 const offsetTop = ref(0)
 const containerRef = ref<HTMLElement | VueInstance | null>(null)
 const scrollElement = ref<VueInstance | HTMLElement | null>(null)
@@ -430,7 +425,7 @@ function getKey(i: number) {
 
 const virtualizerOptions = computed(() => ({
   count: selectedDetail.value ? (loading.value ? 4 : selectedDetail.value.dependencies.length) : all.value.length,
-  getScrollElement: () => getEl(scrollElement.value)/* ?.$el */ as any,
+  getScrollElement: () => getEl(scrollElement.value) as any,
   estimateSize: () => selectedDetail.value ? 62 : 79,
   overscan: 10,
   paddingStart: offsetTop.value,

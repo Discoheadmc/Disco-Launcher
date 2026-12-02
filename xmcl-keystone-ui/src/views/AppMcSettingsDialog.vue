@@ -23,8 +23,6 @@
       </v-card-title>
       <v-divider />
 
-      <!-- Where the file lives. Disco: muted, with a shortcut to reveal it, and
-           hidden while streaming (it leaks the OS user name). -->
       <div v-if="path && !streamerMode" class="mc-settings__path">
         <span class="mc-settings__path-text" :title="path">{{ path }}</span>
         <v-btn
@@ -64,7 +62,6 @@
             {{ t('mcSettings.runningWarning') }}
           </v-alert>
 
-          <!-- Search: filters every group down to the matching rows. -->
           <v-text-field
             v-model="query"
             density="compact"
@@ -117,16 +114,12 @@
                     @click="revertField(field.key)"
                   />
                 </div>
-                <!-- One-line explanation for the settings whose name alone is
-                     not enough (mipmap, shadows, vsync…). It sits under the
-                     label so every row keeps one height. -->
                 <div v-if="hintKeys.includes(field.key)" class="mc-settings-row__hint">
                   {{ t(`mcSettings.hint.${field.key}`) }}
                 </div>
               </div>
 
               <div class="mc-settings-row__control">
-                <!-- Language: a searchable list of the version's own languages. -->
                 <v-select
                   v-if="field.key === 'lang'"
                   v-model="form[field.key]"
@@ -204,9 +197,6 @@
                 />
               </div>
 
-              <!-- One-line explanation for the settings whose name alone is
-                   not enough (mipmap, shadows, vsync…). It sits under the
-                   label so every row keeps one height. -->
             </div>
           </div>
 
@@ -224,7 +214,6 @@
       </v-card-text>
 
       <v-divider />
-      <!-- Fixed bottom bar: the actions never scroll away. -->
       <v-card-actions class="mc-settings__actions">
         <v-btn
           v-if="isFavoriteOfThis"
@@ -324,13 +313,11 @@ interface FieldDef {
   max?: number
   step?: number
   options?: FieldOption[]
-  /** Legacy/removed keys that should not be offered when options.txt is absent. */
   hideWhenMissing?: boolean
 }
 
 interface GroupDef {
   key: string
-  /** Material icon shown next to the group subheading. */
   icon: string
   fields: FieldDef[]
 }
@@ -358,7 +345,6 @@ const SOUND_KEYS: string[] = [
   'soundCategory_ui',
 ]
 
-/** Fields whose name alone is not enough get a one-line hint. */
 const HINT_KEYS = [
   'mipmapLevels',
   'entityShadows',
@@ -399,7 +385,6 @@ const CATALOG: GroupDef[] = [
       { key: 'mipmapLevels', control: 'slider', default: 4, min: 0, max: 4, step: 1 },
       { key: 'entityShadows', control: 'switch', default: true },
       { key: 'guiScale', control: 'slider', default: 0, min: 0, max: 4, step: 1 },
-      // 260 is the game's own "unlimited" ceiling.
       { key: 'maxFps', control: 'slider', default: 120, min: 10, max: 260, step: 10 },
       { key: 'gamma', control: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
       { key: 'fullscreen', control: 'switch', default: false },
@@ -485,7 +470,6 @@ const loading = ref(false)
 const error = ref('')
 const saving = ref(false)
 const missing = ref(false)
-/** `fov` is stored as a normalized 0..1 factor in 1.16+ and as 30..110 degrees before that. */
 const fovNormalized = ref(true)
 
 const confirmShown = ref(false)
@@ -507,11 +491,8 @@ function onConfirmYes() {
   action?.()
 }
 
-/** Parsed options.txt content (baseline of the file on disk). */
 const settings = ref<Record<string, any>>({})
-/** Editable values bound to the controls. */
 const form = ref<Record<string, any>>({})
-/** Snapshot of `form` that represents the last saved state. */
 const baseline = ref<Record<string, any>>({})
 
 const editable = computed(() => runningCount.value === 0)
@@ -550,12 +531,6 @@ function buildForm(source: Record<string, any>, missingFile: boolean) {
   return result
 }
 
-/**
- * Build the option list for the value-shaped enums. `ao` is a boolean in
- * 1.16+ but a 0/1/2 ordinal before it; `renderClouds` is a quoted string
- * (`"true"`/`"false"`/`"fast"`) in modern files but a boolean/`fast` earlier.
- * Matching the actual stored shape keeps the write round-trip safe.
- */
 function fieldItems(field: FieldDef, value: any): Array<{ value: any; title: string }> | undefined {
   if (field.key === 'ao') {
     const items: Array<{ value: any; title: string }> = typeof value === 'boolean'
@@ -593,7 +568,6 @@ function fieldItems(field: FieldDef, value: any): Array<{ value: any; title: str
   return undefined
 }
 
-/** The live value shown next to a slider, with the unit the game uses. */
 function sliderValueLabel(key: string, value: any): string {
   if (key === 'fov') return `${value}\u00B0`
   if (key === 'renderDistance') return `${value} ${t('mcSettings.unit.chunks')}`
@@ -604,17 +578,10 @@ function sliderValueLabel(key: string, value: any): string {
   return String(value)
 }
 
-// ── Game languages ────────────────────────────────────────────────────────
 
 const gameLanguages = ref<GameLanguageEntry[]>([])
 const languagesApproximate = ref(false)
 
-/**
- * The list the language dropdown shows. The version's own languages when
- * available, the built-in common list otherwise (flagged as approximate).
- * A stored code that is not in the list stays selectable as "Özel (xx)" so it
- * is never silently rewritten.
- */
 const langItems = computed(() => {
   const base = gameLanguages.value.map(entry => ({
     value: entry.code,
@@ -623,7 +590,6 @@ const langItems = computed(() => {
     title: entry.name,
   }))
   const current = form.value.lang
-  // An absent lang key reads as the game default; label it as such.
   if (missing.value) {
     const idx = base.findIndex(i => i.value === 'en_us')
     if (idx >= 0) base[idx] = { ...base[idx], name: t('mcSettings.langDefault') }
@@ -645,7 +611,6 @@ async function loadLanguages(instancePath: string) {
   }
 }
 
-// ── Search + grouping ─────────────────────────────────────────────────────
 
 const visibleGroups = computed(() => {
   const source = settings.value
@@ -702,7 +667,6 @@ function computePatch() {
   return patch
 }
 
-/** The keys the user changed since the dialog opened (dot + revert). */
 const changedKeys = computed(() => new Set(Object.keys(computePatch())))
 
 function revertField(key: string) {
@@ -821,10 +785,6 @@ function onApplyFavorite() {
   const applicableRaw: Record<string, any> = {}
   const skippedKeys: string[] = []
   for (const [key, value] of Object.entries(fav.settings)) {
-    // Never write a setting the target instance does not already know about,
-    // unless the target file is missing entirely (then it is created with the
-    // changes only). This keeps us from injecting keys the running version
-    // would ignore or rewrite.
     if (missing.value || targetKeys.has(key)) {
       applicableRaw[key] = displayToRaw(key, value)
     } else {

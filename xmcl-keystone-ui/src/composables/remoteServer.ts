@@ -26,12 +26,6 @@ function emptyProfile(): RemoteServerConnection {
   }
 }
 
-/**
- * Remote SSH server admin: the non-secret connection profile lives on
- * `instance.remoteServer` (edited via `InstanceService.editInstance`);
- * credentials, connection test, live status and log tail go through
- * `RemoteServerService`. Service desired state is owned by `serverConfig`.
- */
 export function useRemoteServer(path: Ref<string>, instance: Ref<Instance>) {
   const { editInstance } = useService(InstanceServiceKey)
   const {

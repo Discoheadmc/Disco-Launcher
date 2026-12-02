@@ -10,21 +10,16 @@ export interface DropItem {
   id: string
   enabled: boolean
 
-  // Used for ui display
   status: 'loading' | 'idle' | 'failed' | 'saved'
   icon: string
   title: string
   description: string
   type: string[]
 
-  // Used for import
   uris: string[]
   resource: Resource | undefined
 }
 
-/**
- * The common drop handler for app. This is the default behavior of dropping item to app.
- */
 export function useAppDropHandler() {
   const loading = ref(false)
   const active = ref(false)
@@ -134,15 +129,6 @@ export function useAppDropHandler() {
   }
 
   function getIcon(resource: Resource | undefined) {
-    // if (resource?.metadata['curseforge-modpack']) {
-    //   return 'xmcl:curseforge'
-    // }
-    // if (resource?.metadata['modrinth-modpack']) {
-    //   return 'xmcl:modrinth'
-    // }
-    // if (resource?.metadata['mcbbs-modpack']) {
-    //   return 'xmcl:package'
-    // }
     if (resource?.metadata.forge) {
       return 'xmcl:forge'
     }

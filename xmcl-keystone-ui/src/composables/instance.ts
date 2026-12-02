@@ -28,9 +28,6 @@ const EMPTY_INSTANCE: Instance = {
   fileApi: '',
   server: null,
 }
-/**
- * Use the general info of the instance
- */
 export function useInstance(path: Ref<string>, instances: Ref<Instance[]>) {
   const instance = computed(() => instances.value.find(i => i.path === path.value) ?? EMPTY_INSTANCE)
   const runtime = computed(() => instance.value.runtime)

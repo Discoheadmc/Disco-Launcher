@@ -9,17 +9,14 @@
       <v-progress-circular indeterminate color="primary" />
     </div>
     <template v-else>
-      <!-- Top bar: logo, product name, version (single source). No beta badge. -->
       <header class="setup-topbar">
         <img class="setup-topbar__logo" src="http://launcher/icons/logoDark" alt="" />
         <span class="setup-topbar__name">Disco Launcher</span>
         <span class="setup-topbar__version">v{{ version }}</span>
       </header>
 
-      <!-- Centered single column -->
       <main class="setup-main">
         <div class="setup-column">
-          <!-- Step indicator: Minecraft-slot style squares with numbers/checks -->
           <nav class="setup-steps" :aria-label="t('setup.steps')">
             <template v-for="(s, i) of steps" :key="s.key">
               <span v-if="i > 0" class="setup-steps__line" aria-hidden="true" />
@@ -130,7 +127,6 @@ const { locale, t } = useI18n()
 
 const { state } = injection(kSettingsState)
 
-/** Set the language in both the live i18n instance and the persisted setting. */
 function applyLocale(value: string) {
   locale.value = value
   if (state.value) {
@@ -145,10 +141,6 @@ function applyLocale(value: string) {
   }
 }
 
-// Disco (setup): the first-run wizard always starts in English, independent of
-// the OS locale. Keeping both sources aligned (i18n + persisted setting) is
-// what the old flow got wrong: the preset only wrote the UI, so the settings
-// sync pulled the language back and the select disagreed with the UI.
 const localeRef = computed({
   get: () => locale.value,
   set: (v) => {
@@ -174,9 +166,6 @@ const data = reactive({
 provide('setup', data)
 bootstrap.preset().then(({ minecraftPath, defaultPath, drives }) => {
   data.fetching = false
-  // English first; the user can still pick any language below. Persist it too,
-  // otherwise the settings->i18n sync pulls the hardcoded Turkish default back
-  // once the settings state finishes loading.
   applyLocale('en')
   data.minecraftPath = minecraftPath
   data.instancePath = minecraftPath
@@ -227,7 +216,6 @@ const steps = computed(() => [
   { key: 'account', value: 4, label: t('setup.account.name'), title: t('setup.account.name'), desc: t('setup.account.description') },
 ])
 
-// Keyboard: Enter advances (except while typing), Esc is left to the modals.
 function onKeydown(e: KeyboardEvent) {
   if (e.key !== 'Enter' || e.isComposing) { return }
   const el = e.target as HTMLElement | null
@@ -235,7 +223,6 @@ function onKeydown(e: KeyboardEvent) {
   const tag = el.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable) { return }
   if (el.getAttribute('role') === 'combobox' || el.closest('.v-field')) { return }
-  // A focused button already handles Enter itself; don't advance twice.
   if (tag === 'BUTTON' || el.closest('button, a')) { return }
   if (data.step === 4) { finish() } else { next() }
 }
@@ -243,13 +230,6 @@ onMounted(() => { window.addEventListener('keydown', onKeydown) })
 onBeforeUnmount(() => { window.removeEventListener('keydown', onKeydown) })
 
 async function persistInitialTheme() {
-  // The wizard mutates `currentTheme` in-place when it picks defaults
-  // (dark mode). `useTheme()` does not auto-persist those mutations, so we
-  // must explicitly save here — otherwise the first launch would start from
-  // the wrong mode. The animated Halo background is deliberately NOT the
-  // first-run default any more: it is a heavy WebGL effect that users
-  // reported appearing out of nowhere right after installing the launcher.
-  // It stays available in Görünüm > Arka plan.
   try {
     await saveCurrentTheme()
   } catch (err) {
@@ -280,7 +260,6 @@ function finish() {
   })
 }
 
-// Kept as `setup` for the template's original call sites.
 const setup = finish
 </script>
 

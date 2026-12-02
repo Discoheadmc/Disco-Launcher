@@ -3,8 +3,8 @@ export function getDiceCoefficient(first: string, second: string) {
   first = first.replace(/\s+/g, '')
   second = second.replace(/\s+/g, '')
 
-  if (first === second) return 1 // identical or empty
-  if (first.length < 2 || second.length < 2) return 0 // if either is a 0-letter or 1-letter string
+  if (first === second) return 1
+  if (first.length < 2 || second.length < 2) return 0
 
   firstBigrams.clear()
   for (let i = 0; i < first.length - 1; i++) {

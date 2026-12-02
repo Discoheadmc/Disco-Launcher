@@ -41,8 +41,6 @@ export function useI18nSync(state: Ref<Settings | undefined>) {
       locale.value = newValue
     })
 
-    // Persist for windows that boot before the settings service is ready (e.g.
-    // the migration progress window), which read it straight from localStorage.
     try {
       localStorage.setItem('locale', newValue)
     } catch {

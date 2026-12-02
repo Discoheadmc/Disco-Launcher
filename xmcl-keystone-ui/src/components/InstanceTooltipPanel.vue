@@ -1,10 +1,4 @@
 <template>
-  <!-- Disco: Inventory-theme detail panel - the tooltip-style replacement for
-       the classic right panel. Dark background, one thin border, square
-       corners, no elevation. It is fixed for the SELECTED instance (never
-       hover-dependent), so the actions are always reachable for the instance
-       the user picked; hovering a slot only previews another instance's facts
-       and closes again when the pointer leaves. -->
   <div class="tooltip-panel">
     <div
       class="tooltip-panel__box"
@@ -54,7 +48,6 @@
         </div>
       </div>
 
-      <!-- Actions: the same shared source as the classic panel. -->
       <div class="tooltip-panel__actions">
         <button
           v-for="action in actions"
@@ -102,16 +95,9 @@ const { instances, selectedInstance } = injection(kInstances)
 const { actions, favoriteOf } = useInstanceActions()
 const { formatPlayTime, formatLastPlayed } = useInstanceFacts()
 
-// Disco: the same shared formatter the dashboard hero card uses, so the two
-// surfaces can never disagree about one instance's facts again.
 const playTimeText = computed(() => formatPlayTime(instance.value.playtime ?? 0))
 const lastPlayed = computed(() => formatLastPlayed(instance.value.lastPlayedDate ?? 0))
 
-/**
- * Hover preview: the panel follows the pointer while it is over a slot, but it
- * always returns to the selected instance. `previewing` only decorates the box
- * so the user knows what they see is not the selection.
- */
 const previewing = ref(false)
 
 </script>

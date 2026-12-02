@@ -76,7 +76,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
 
   type GroupOrProject = ProjectGroup<T> | ProjectEntry<T>;
 
-  // Persistent group collapsed state using localStorage with instance path as key
   const getStorageKey = () => `${contentType}GroupsCollapsed:${path.value}`;
   const loadCollapsedState = (): Record<string, boolean> => {
     try {
@@ -89,7 +88,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
 
   const groupCollapsedState = shallowRef(loadCollapsedState());
 
-  // Watch for changes and persist to localStorage
   watch(groupCollapsedState, (newState) => {
     try {
       localStorage.setItem(getStorageKey(), JSON.stringify(newState));
@@ -98,12 +96,10 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     }
   });
 
-  // Watch for path changes and reload state for new instance
   watch(path, () => {
     groupCollapsedState.value = loadCollapsedState();
   });
 
-  // Toggle group collapsed state with proper reactivity
   function toggleGroupCollapsed(groupName: string) {
     groupCollapsedState.value = {
       ...groupCollapsedState.value,
@@ -123,7 +119,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     };
     instanceModGroupping.value = newVal;
 
-    // Ensure new groups start collapsed by default
     if (!(newGroupName in groupCollapsedState.value)) {
       groupCollapsedState.value = {
         ...groupCollapsedState.value,
@@ -136,7 +131,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     const newVal = { ...instanceModGroupping.value };
     const normalizedFileNames = fileNames.map(normalizeModFileName);
 
-    // Check if target group exists
     const targetGroup = newVal[groupName];
     if (!targetGroup) {
       console.warn(
@@ -145,14 +139,12 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       return;
     }
 
-    // Remove from all groups first
     for (const group of Object.values(newVal)) {
       group.files = group.files.filter(
         (f) => !normalizedFileNames.includes(normalizeModFileName(f))
       );
     }
 
-    // Add to selected group
     targetGroup.files.push(...normalizedFileNames);
     instanceModGroupping.value = newVal;
   }
@@ -166,7 +158,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     newVal[newName] = group;
     instanceModGroupping.value = newVal;
 
-    // Preserve collapsed state when renaming
     const collapsedState = groupCollapsedState.value[oldName];
     if (collapsedState !== undefined) {
       const newCollapsedState = { ...groupCollapsedState.value };
@@ -177,7 +168,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
   }
 
   function sort(result: GroupOrProject[]) {
-    // Separate groups from individual items
     const groups = result.filter(
       (item) => "projects" in item
     ) as ProjectGroup<T>[];
@@ -185,7 +175,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       (item) => !("projects" in item)
     ) as ProjectEntry<T>[];
 
-    // Always sort groups by name first (alphabetical with numeric sorting)
     groups.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, {
         numeric: true,
@@ -193,10 +182,8 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       })
     );
 
-    // Apply user-selected sorting to individual items
     sortFunc(sortBy.value as any, individuals);
 
-    // Return groups first, then individual items
     result.length = 0;
     result.push(...groups, ...individuals);
     return result;
@@ -207,7 +194,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     const currentGroup = instanceModGroupping.value;
     for (const [groupName, group] of Object.entries(currentGroup)) {
       for (const file of group.files) {
-        // Map both original and normalized file names to handle disabled mods
         groupMap[file] = groupName;
         const normalized = normalizeModFileName(file);
         if (normalized !== file) {
@@ -229,7 +215,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       const fileName = i.installed?.[0]?.fileName;
       if (!fileName) continue;
 
-      // Use normalized file name for group lookup to handle disabled mods
       const normalizedFileName = normalizeModFileName(fileName);
       const group = _groupMap[normalizedFileName];
 
@@ -274,7 +259,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     delete newVal[groupName];
     instanceModGroupping.value = markRaw(newVal);
 
-    // Clean up collapsed state when group is removed
     if (groupName in groupCollapsedState.value) {
       const newCollapsedState = { ...groupCollapsedState.value };
       delete newCollapsedState[groupName];
@@ -326,7 +310,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       return result;
     }
 
-    // Use dialog if provided, otherwise use children submenu
     if (showDialog) {
       result.push({
         icon: "label",
@@ -368,7 +351,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
         onClick: () => {
           const newVal = { ...instanceModGroupping.value };
           const normalizedFileName = normalizeModFileName(fileName);
-          // Remove from all groups using normalized filename
           for (const group of Object.values(newVal)) {
             group.files = group.files.filter(
               (f) => normalizeModFileName(f) !== normalizedFileName
@@ -421,27 +403,10 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
     return currentRules;
   }
 
-  /**
-   * Save the current instance grouping into the shared group rules.
-   *
-   * Merge rules:
-   * - By default items in the same group are unioned. If the shared group X has
-   *   [a, b, c] and the current instance group X has [c, d], the resulting shared
-   *   group X is [a, b, c, d].
-   * - However, if a mod is present in the current instance but is NOT assigned to
-   *   that group in the instance, it is removed from the shared group. E.g. if the
-   *   shared group X has [a, b, c], the instance group X has [c, d] and the mod `a`
-   *   is installed in the current instance (but no longer grouped under X), then the
-   *   resulting shared group X is [b, c, d].
-   * - Shared mods that are not installed in the current instance are always kept,
-   *   since we have no information to remove them.
-   * - Groups that end up empty are removed from the shared rules.
-   */
   async function syncGroupRules() {
     const shared = await getSharedGroupRules();
     const currentRules = computeCurrentGroupRules();
 
-    // All mod ids installed in the current instance, regardless of their group
     const instanceModIds = new Set<string>();
     for (const mod of items.value) {
       const file = mod.installed?.[0];
@@ -460,8 +425,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       const existing = shared[name] ?? [];
       const set = new Set<string>(current);
       for (const modId of existing) {
-        // Keep an existing shared mod unless the instance has it but moved it out
-        // of this group (present in the instance and not in the current group).
         if (!instanceModIds.has(modId) || current.includes(modId)) {
           set.add(modId);
         }
@@ -471,8 +434,6 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
       }
     }
 
-    // Replace every considered group so that removals and emptied groups take
-    // effect. Groups from other instances that are not touched here are preserved.
     await updateSharedGroupRules(result, [...allGroupNames]);
   }
 
@@ -506,12 +467,10 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
           newlyCreatedGroups.push(expectedGroup);
         }
         const group = newVal[expectedGroup];
-        // Store the normalized filename to handle disabled mods properly
         if (!group.files.includes(normalizedFileName)) {
           group.files.push(normalizedFileName);
         }
       } else {
-        // Remove from all groups using normalized filename
         for (const group of Object.values(newVal)) {
           group.files = group.files.filter(
             (f) => normalizeModFileName(f) !== normalizedFileName
@@ -522,19 +481,17 @@ export function useModGroups<T extends GroupableProjectFile = ModFile>(
 
     instanceModGroupping.value = newVal;
 
-    // Ensure newly created groups from rules start collapsed
     if (newlyCreatedGroups.length > 0) {
       const newCollapsedState = { ...groupCollapsedState.value };
       for (const groupName of newlyCreatedGroups) {
         if (!(groupName in newCollapsedState)) {
-          newCollapsedState[groupName] = true; // true means collapsed
+          newCollapsedState[groupName] = true;
         }
       }
       groupCollapsedState.value = newCollapsedState;
     }
   }
 
-  // Compute actual mod counts per group based on matching installed mods
   const groupModCounts = computed(() => {
     const counts = {} as Record<string, number>;
     const _groupMap = groupMap.value;

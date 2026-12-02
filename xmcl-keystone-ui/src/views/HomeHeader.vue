@@ -39,10 +39,6 @@
           </transition>
         </router-view>
       </div>
-      <!-- Disco: in the inventory home with the new dashboard OFF, the
-           extension row (playtime/last-played chips) is hidden - the same
-           facts live in the detail panel, and showing them twice in two
-           formats was the duplication this layout is meant to fix. -->
       <router-view
         v-if="!inventoryDetailMode"
         name="extensions"
@@ -104,11 +100,6 @@ const { blurAppBar } = injection(kTheme)
 const { state } = injection(kSettingsState)
 const { t } = useI18n()
 
-// Disco: inventory theme + dashboard off = the home is a two-column layout
-// whose detail panel already carries every instance fact, so the header
-// extension (chips row) would only duplicate them.
-// Disco Launcher: effective values (Beta Mode AND the feature key), computed
-// once in composables/setting.ts.
 const { inventoryThemeEffective, dashboardHomeEffective } = useSettings()
 const inventoryDetailMode = computed(() => inventoryThemeEffective.value && !dashboardHomeEffective.value)
 

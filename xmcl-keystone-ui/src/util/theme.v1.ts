@@ -33,13 +33,13 @@ export function serialize(theme: UIThemeDataV1) {
   }
   if (theme.blur) {
     if (theme.blur.background !== undefined) {
-      settings.blur = theme.blur.background; // Assuming ThemeData.settings.blur is for background
+      settings.blur = theme.blur.background;
     }
     if (theme.blur.sideBar !== undefined) {
-      settings.blurSidebar = theme.blur.sideBar; // Assuming ThemeData.settings.blurSidebar exists
+      settings.blurSidebar = theme.blur.sideBar;
     }
     if (theme.blur.appBar !== undefined) {
-      settings.blurAppBar = theme.blur.appBar; // Assuming ThemeData.settings.blurAppBar exists
+      settings.blurAppBar = theme.blur.appBar;
     }
     if (theme.blur.card !== undefined) {
       settings.blurCard = theme.blur.card;
@@ -57,8 +57,6 @@ export function serialize(theme: UIThemeDataV1) {
   if (theme.customCssEnabled) {
     settings.customCssEnabled = true
   }
-  // Disco: per-surface gray colors (Yüzey Renkleri). Absent = defaults, so
-  // old themes keep loading with the pre-feature look.
   if (theme.surfaceColors) {
     settings.surfaceColors = theme.surfaceColors as unknown as Record<string, unknown>
   }
@@ -98,15 +96,12 @@ export function deserialize(data: ThemeData): UIThemeDataV1 {
       lightSuccessColor: data.colors?.lightSuccessColor ?? defaultColors.lightSuccessColor,
       lightAccentColor: data.colors?.lightAccentColor ?? defaultColors.lightAccentColor,
       lightCardColor: data.colors?.lightCardColor ?? defaultColors.lightCardColor,
-      // Disco: dedicated launch-button color; absent = not customized ('').
       launchButtonColor: data.colors?.launchButtonColor ?? defaultColors.launchButtonColor,
     },
     backgroundMusic: [],
     backgroundMusicPlayOrder: 'sequential',
     backgroundImageFit: 'cover',
     backgroundType: BackgroundType.NONE,
-    // Disco: the video background starts muted; the sound level is a user
-    // choice from appearance settings (0-100).
     backgroundVolume: 0,
     blur: {},
     customCssEnabled: false,
@@ -165,8 +160,6 @@ export function deserialize(data: ThemeData): UIThemeDataV1 {
     if (data.settings.customCssEnabled) {
       theme.customCssEnabled = data.settings.customCssEnabled as boolean
     }
-    // Disco: per-surface gray colors; old themes without the block load
-    // with the defaults (the pre-feature look).
     if (data.settings.surfaceColors !== undefined) {
       theme.surfaceColors = data.settings.surfaceColors as UIThemeDataV1['surfaceColors']
     }

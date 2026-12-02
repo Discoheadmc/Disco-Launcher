@@ -20,9 +20,6 @@ const runtimeDependencyIds = new Set([
 ])
 
 interface ModMetadata {
-  /**
-   * The extenral links
-   */
   links: {
     home?: string
     issues?: string
@@ -31,84 +28,27 @@ interface ModMetadata {
     irc?: string
     [key: string]: string | undefined
   }
-  /**
-   * The license
-   */
   license?: { url?: string; name: string }
 }
-/**
- * Contain the mod related data. Extracted from {@link Resource}
- */
 export interface ModFile extends ModMetadata, ProjectFile {
-  /**
-   * Path on disk
-   */
   path: string
-  /**
-   * The mod id. This is computed from the metadata.
-   */
   modId: string
-  /**
-   * Mod display name
-   */
   name: string
-  /**
-   * The file name
-   */
   fileName: string
-  /**
-   * Mod version
-   */
   version: string
-  /**
-   * The authors
-   */
   authors: string[]
-  /**
-   * The mod description text
-   */
   description: string
-  /**
-   * Mod icon url
-   */
   icon: string
-  /**
-   * Supported mod loaders
-   */
   modLoaders: string[]
-  /**
-   * The resource tag
-   */
   tags: string[]
-  /**
-   * The hash of the resource
-   */
   hash: string
-  /**
-   * The universal location of the mod
-   */
   url: string
-  /**
-   * All mod dependencies
-   */
   dependencies: {
     [runtime: string]: ModDependencies
   }
-  /**
-   * The provided runtime
-   */
   provideRuntime: Record<string, string>
-  /**
-   * If this mod is enabled. This is computed from the path suffix.
-   */
   enabled: boolean
-  /**
-   * Curseforge metadata
-   */
   curseforge?: ResourceSourceCurseforge
-  /**
-   * Modrinth metadata
-   */
   modrinth?: ResourceSourceModrinth
   forge?: ForgeModCommonMetadata
   fabric?: FabricModMetadata | FabricModMetadata[]
@@ -260,9 +200,6 @@ export interface ModDependent {
   type: 'optional' | 'required'
 }
 
-/**
- * Find installed mods whose declared dependencies point at the selected mod.
- */
 export function getModDependents(
   installedFiles: ProjectFile[] | undefined,
   allMods: ModFile[],
@@ -315,9 +252,6 @@ export function getModMinecraftVersion(mod: ModFile) {
   }
 }
 
-/**
- * Get the required (non-optional) dependency mod ids of a mod across all runtimes.
- */
 export function getRequiredModDependencyIds(mod: ModFile): string[] {
   const result = new Set<string>()
   for (const deps of Object.values(mod.dependencies)) {
@@ -329,9 +263,6 @@ export function getRequiredModDependencyIds(mod: ModFile): string[] {
   return [...result]
 }
 
-/**
- * Build an index mapping a provided mod id to the mods that provide it.
- */
 function buildModProviderIndex(mods: ModFile[]) {
   const providers = new Map<string, ModFile[]>()
   for (const mod of mods) {
@@ -367,13 +298,6 @@ export function getEnabledModsWithNoDependent(mods: ModFile[], allowedLoaders: s
   return enabledMods.filter(mod => !dependencies.has(mod))
 }
 
-/**
- * Resolve the full set of mods that should be disabled together with the given mods.
- *
- * When a mod is disabled, its dependency mods are disabled as well, but only if they
- * are no longer required by any other mod that stays enabled. Dependencies are matched
- * by mod id via each mod's provided runtime.
- */
 export function resolveModsToDisable(toDisable: ModFile[], allMods: ModFile[]): ModFile[] {
   const providers = buildModProviderIndex(allMods)
   const disabled = new Set(toDisable)
@@ -409,12 +333,6 @@ export function resolveModsToDisable(toDisable: ModFile[], allMods: ModFile[]): 
   return [...disabled]
 }
 
-/**
- * Resolve the full set of mods that should be enabled together with the given mods.
- *
- * When a mod is enabled, its dependency mods are enabled as well, if they exist and are
- * not already enabled. Dependencies are matched by mod id via each mod's provided runtime.
- */
 export function resolveModsToEnable(toEnable: ModFile[], allMods: ModFile[]): ModFile[] {
   const providers = buildModProviderIndex(allMods)
   const enabled = new Set(toEnable)
@@ -425,7 +343,6 @@ export function resolveModsToEnable(toEnable: ModFile[], allMods: ModFile[]): Mo
     for (const depId of getRequiredModDependencyIds(mod)) {
       const provs = providers.get(depId)
       if (!provs) continue
-      // Already satisfied by a provider that is (or will be) enabled
       if (provs.some(p => p.enabled || enabled.has(p))) continue
       for (const dep of provs) {
         if (enabled.has(dep)) continue
@@ -511,10 +428,6 @@ export function getModFileFromResource(resource: Resource, runtime: RuntimeVersi
     modItem.version = meta.version
     modItem.name = meta.name ?? meta.id
     modItem.description = meta.description ?? ''
-    // Fabric mods in the wild sometimes serialise `authors` as a single
-    // string instead of the spec-mandated array, which crashed the UI
-    // with `TypeError: se.authors?.map is not a function` (telemetry,
-    // 0.56.4). Normalise both shapes before mapping.
     const fabricAuthorsRaw: any = meta.authors
     const fabricAuthors: any[] = Array.isArray(fabricAuthorsRaw)
       ? fabricAuthorsRaw

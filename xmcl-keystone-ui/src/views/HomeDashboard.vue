@@ -1,11 +1,5 @@
 <template>
-  <!-- Disco: "Yeni Ana Ekran" (dashboard home). A large card for the last
-       played instance on top, a compact list below. Every action is reachable
-       from the card's menu, so the classic right panel can stay hidden while
-       this layout is active. Launching a row from the list reuses the app root
-       launch button exactly like the panel does (select, then click). -->
   <div class="dashboard" data-testid="home-dashboard">
-    <!-- No instance / never played -->
     <div
       v-if="!hero"
       class="dashboard__empty"
@@ -21,7 +15,6 @@
     </div>
 
     <template v-else>
-      <!-- Big card: the last played instance -->
       <div
         class="hero"
         data-testid="home-dashboard-hero"
@@ -67,13 +60,9 @@
           </div>
         </div>
 
-        <!-- Disco: the actions open as a side panel sharing the card's row,
-             so the list below never moves. -->
         <HeroActionsPanel v-model="showMenu" />
       </div>
 
-      <!-- Disco: content row - visible entry points to the selected instance's
-           content screens (they used to be reachable only from the palette). -->
       <div
         class="content-row"
         data-testid="home-dashboard-content-row"
@@ -94,7 +83,6 @@
         </div>
       </div>
 
-      <!-- Compact list: one quick launch per row -->
       <div class="list" data-testid="home-dashboard-list">
         <div class="list__header">
           <span class="text-subtitle-2">{{ t('homeDashboard.listTitle') }}</span>
@@ -167,28 +155,16 @@ const { select } = injection(kInstance)
 const { onClick: onLaunchClick } = injection(kLaunchButton)
 const { show: showAddInstance } = useDialog(AddInstanceDialogKey)
 
-/** Content screens of the selected instance (Modlar / Kayıtlar / ...). */
 const contentLinks = useInstanceContentLinks()
 
 const router = useRouter()
 
 function openContent(to: string) {
   if (!hero.value) return
-  // Make sure the screen opens for the instance the card shows.
   if (hero.value.path !== selectedInstance.value) select(hero.value.path)
   void router.push(to)
 }
 
-/**
- * The instance shown in the hero card.
- *
- * ONE source of truth: the selected instance, the same one the page header and
- * the statistics strip use (they read kInstance). Fallbacks, in order:
- *   1. the selected instance, when it exists in the list
- *   2. the most recently played instance (first open, or the selected one was
- *      deleted and the list moved on)
- *   3. nothing at all - the empty state
- */
 const lastPlayed = computed(() => {
   const list = instances.value.filter(i => (i.lastPlayedDate ?? 0) > 0)
   if (list.length === 0) return undefined
@@ -201,10 +177,6 @@ const hero = computed(() => {
   return lastPlayed.value
 })
 
-// Keep the selection and the card in sync: when the card falls back to the
-// last played instance (first open, or the selection vanished), adopt it as
-// the selection so the header, the statistics strip, the tooltip panel and
-// every action operate on the very same instance as the card.
 watch(hero, (inst) => {
   if (inst && inst.path !== selectedInstance.value) select(inst.path)
 }, { immediate: true })
@@ -215,13 +187,10 @@ function onCreate() {
   showAddInstance(undefined)
 }
 
-// Disco: the hero card's facts come from the shared formatter, the same one
-// the tooltip detail panel uses, so the two surfaces never disagree.
 const { formatPlayTime, formatLastPlayed } = useInstanceFacts()
 const heroPlayTime = computed(() => formatPlayTime(hero.value?.playtime ?? 0))
 const heroLastPlayed = computed(() => formatLastPlayed(hero.value?.lastPlayedDate ?? 0).text)
 
-/** Primary action on the card: install when broken, otherwise launch. */
 const { issues, fixInstanceFileIssue } = useInstanceLaunchMenuItems()
 const { fix: fixVersionIssues, loading: loadingVersionIssues, isInstanceFixing } =
   injection(kInstanceVersionInstall)
@@ -248,10 +217,6 @@ async function heroPrimaryAction() {
   await onLaunchClick()
 }
 
-/**
- * Quick launch from a list row: select the instance, then click the app root
- * launch button - the same sequence the classic panel uses.
- */
 async function launchInstance(instancePath: string) {
   if (instancePath !== selectedInstance.value) select(instancePath)
   await nextTick()

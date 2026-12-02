@@ -16,14 +16,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-/**
- * Disco: the instance's content screens, as navigation entries.
- *
- * Only screens that really exist are listed - the routes already exist in the
- * router and are what the command palette uses. "Kayıtlar" and "Dünyalar" are
- * the same screen in Minecraft terms (world saves), so both point at /save.
- * There is no /servers route; the server screen lives in the base-setting tab.
- */
 export interface InstanceContentLink {
   id: 'mods' | 'saves' | 'worlds' | 'servers'
   label: string
@@ -41,36 +33,16 @@ export function useInstanceContentLinks(): InstanceContentLink[] {
   ]
 }
 
-/**
- * Disco: the single source of truth for instance actions.
- *
- * Every layout that offers instance actions - the classic right panel, the
- * inventory-theme tooltip panel, and the new home card - reads from here, so
- * the list, the order, the disabled/enabled rules and the handlers are defined
- * exactly once. Adding an action or fixing a state rule updates all layouts at
- * the same time, and no layout can drift out of sync (a missing "Minecraft Ayarları"
- * in one of them was the reason this was extracted).
- *
- * The returned actions keep the same `data-testid` values the classic panel has
- * always used, so existing E2E anchors keep working.
- */
 export interface InstanceAction {
-  /** Stable id - also used to build the per-layout test id suffix. */
   id: string
   label: string
   icon: string
-  /** The historical test id of this action (kept for E2E stability). */
   testid: string
-  /** Shown with the danger styling (delete). */
   danger?: boolean
-  /** The primary call-to-action (launch or install). */
   primary?: boolean
-  /** Custom launch-button color, when the user picked one. */
   style?: Record<string, string>
   disabled?: boolean
-  /** Busy state - the button shows a spinner instead of the label. */
   loading?: boolean
-  /** Fired when the row is activated. */
   run: () => void
 }
 
@@ -80,10 +52,6 @@ export function useInstanceActions() {
 
   const { instance, path, name } = injection(kInstance)
   const { kill, count } = injection(kInstanceLaunch)
-  // Use the app-root launch button, not a private `useLaunchButton()` instance:
-  // the root owns the preclick listeners (unauthenticated warning, debounced
-  // instance-edit flush). A private instance has an empty listener set, so
-  // launching from any other panel would skip those guards.
   const { onClick: onLaunch } = injection(kLaunchButton)
   const { duplicateInstance } = useService(InstanceServiceKey)
   const { openDirectory, getDesktopDirectory } = useService(BaseServiceKey)
@@ -96,11 +64,6 @@ export function useInstanceActions() {
   const { isFavoriteOf } = useMcSettingsFavorite()
   const isMcFavorite = computed(() => isFavoriteOf(path.value))
 
-  // When the selected instance is not installable as-is (missing/broken version
-  // jar, missing java, missing libraries/assets, stalled downloads...), the
-  // "Başlat" action becomes a fixed-blue "İndir" action that runs the same
-  // repair flow the old top "Yükle" button used. The custom launch-button color
-  // must NOT tint that state.
   const { issues, fixInstanceFileIssue } = useInstanceLaunchMenuItems()
   const { fix: fixVersionIssues, loading: loadingVersionIssues, isInstanceFixing } =
     injection(kInstanceVersionInstall)
@@ -145,7 +108,6 @@ export function useInstanceActions() {
   const actions = computed<InstanceAction[]>(() => {
     const list: InstanceAction[] = []
 
-    // Primary: "İndir" when the instance is broken, otherwise "Başlat".
     if (needsInstall.value) {
       list.push({
         id: 'install',
@@ -238,7 +200,6 @@ export function useInstanceActions() {
     return list
   })
 
-  /** The MC-settings row carries a favorite star in some layouts. */
   const favoriteOf = computed(() => isMcFavorite.value)
 
   return { actions, favoriteOf }

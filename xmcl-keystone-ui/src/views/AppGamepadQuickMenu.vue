@@ -1,5 +1,4 @@
 <template>
-  <!-- Left: key hints card (floats in from the left) -->
   <Transition name="gp-qm-left">
     <div
       v-if="visible"
@@ -29,7 +28,6 @@
     </div>
   </Transition>
 
-  <!-- Right: enable/disable switcher (floats in from the right) -->
   <Transition name="gp-qm-right">
     <div
       v-if="visible"
@@ -141,12 +139,9 @@ const buttonBLabel = gamepad.buttonB
 const isPlayStation = gamepad.isPlayStation
 const labels = gamepad.labels
 
-// The cards flank the command palette: shown while it's open and a controller
-// is connected (they slide in from the left / right around the centred palette).
 const paletteShown = useCommandPaletteVisible()
 const visible = computed(() => paletteShown.value && gamepad.connected.value)
 
-// Legend teaching the button mapping.
 const keyGuide = computed(() => [
   { keys: [buttonALabel.value], action: t('gamepad.guide.confirm') },
   { keys: [buttonBLabel.value], action: t('shared.back') },
@@ -172,7 +167,6 @@ function setEnabled(value: boolean) {
 
 function close() {
   paletteShown.value = false
-  // Don't keep auto-opening the onboarding cards once dismissed while disabled.
   if (!enabled.value) gamepad.dismissPrompt()
 }
 
@@ -206,7 +200,6 @@ function focusSwitch(index = 0) {
   updateSwitchFocus()
 }
 
-/** Drive the palette's own keyboard navigation with a synthetic key event. */
 function sendToList(key: string) {
   const input = paletteInput()
   if (!input) return
@@ -269,8 +262,6 @@ function onConfirm() {
   }
 }
 
-// While the menu is open: left/right switch zones, A confirms in the current
-// zone, B or Start close it.
 watch(visible, (v) => {
   if (v) {
     zone.value = 'list'

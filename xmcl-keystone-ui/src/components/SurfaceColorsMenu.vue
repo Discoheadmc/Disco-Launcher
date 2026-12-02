@@ -35,7 +35,6 @@
         <v-divider />
 
         <div class="scm-body">
-          <!-- Rows -->
           <div
             class="scm-rows"
             role="listbox"
@@ -90,7 +89,6 @@
             </div>
           </div>
 
-          <!-- Picker for the selected row, inside the window -->
           <div class="scm-picker">
             <v-color-picker
               :model-value="draft[selectedKey]"
@@ -163,7 +161,6 @@
               </div>
             </div>
 
-            <!-- Preview: the four surfaces together -->
             <div class="scm-preview" data-testid="surface-colors-preview">
               <div class="scm-preview__label text-caption">{{ t('setting.surfaceColors.preview') }}</div>
               <div class="scm-preview__bg" :style="{ backgroundColor: draft.background, borderColor: draft.border }">
@@ -206,8 +203,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Reset-all confirmation: a sibling dialog so it layers above the
-         editor without covering the picker or the hex value. -->
     <v-dialog v-model="resetAllShown" max-width="380" :persistent="true">
       <v-card data-testid="surface-colors-reset-confirm">
         <v-card-title class="text-body-1">{{ t('setting.surfaceColors.resetConfirmTitle') }}</v-card-title>
@@ -242,7 +237,6 @@ import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
-  /** The global theme object being edited (mutated on save). */
   theme: UIThemeDataV1
 }>()
 
@@ -265,9 +259,7 @@ const draft = reactive({
   border: '',
 } as Record<SurfaceKey, string>)
 
-/** Theme data as it was when the menu opened — Cancel restores exactly this. */
 const snapshot = shallowRef<SurfaceColorSet>({})
-/** The theme's own background colors when the menu opened (Cancel restores). */
 const snapshotBackground = shallowRef({ dark: '', light: '' })
 
 const selectedKey = ref<SurfaceKey>('background')
@@ -276,14 +268,7 @@ const hexError = ref('')
 const recents = ref<string[]>(readRecentColors())
 const resetAllShown = ref(false)
 const eyeDropperSupported = typeof window !== 'undefined' && 'EyeDropper' in window
-/** Set while Save/Cancel close the dialog, so the watcher does not restore twice. */
 let closingByAction = false
-/**
- * Set while the dialog is being closed or restored. The hex field fires
- * `blur` when the dialog content unmounts, and blur would re-apply the
- * draft that Cancel is throwing away — so writes are ignored while this is
- * on. Cleared when the dialog opens again.
- */
 let discarding = false
 
 const items = computed(() => {
@@ -325,7 +310,6 @@ function snapshotBackgroundValue() {
   return snapshotBackground.value[isDark.value ? 'dark' : 'light']
 }
 
-/** The effective value each row had when the dialog opened. */
 function openedValues(): Record<SurfaceKey, string> {
   const d = defaults()
   const set = snapshot.value
@@ -343,8 +327,6 @@ function fillDraft(set: SurfaceColorSet | undefined) {
   for (const key of ROW_ORDER) {
     draft[key] = set?.[key] || d[key]
   }
-  // The background comes from the theme's own color (which may carry an alpha
-  // byte the editor does not show); normalize it to #RRGGBB.
   draft.background = toSurfaceHex(set?.background) || opened.background
 }
 
@@ -354,7 +336,6 @@ function applyDraft(set: SurfaceColorSet | undefined, backgroundWithoutOverride?
 
 watch(open, (shown) => {
   if (!shown) {
-    // Esc / scrim / any path that skipped Cancel must restore the snapshot.
     if (!closingByAction) restoreSnapshot()
     return
   }
@@ -373,7 +354,6 @@ watch(open, (shown) => {
   applyDraft(draftSet())
 }, { immediate: true })
 
-// ── Row selection ────────────────────────────────────────────────────────
 
 function selectRow(key: SurfaceKey) {
   selectedKey.value = key
@@ -396,7 +376,6 @@ function selectIndex(index: number) {
   })
 }
 
-// ── Color entry ──────────────────────────────────────────────────────────
 
 function onHexInput(value: string) {
   hexInput.value = value
@@ -417,7 +396,6 @@ function commitHex() {
     hexInput.value = hex
     return
   }
-  // Invalid input: revert to the current value and clear the red frame.
   hexInput.value = draft[selectedKey.value]
   hexError.value = ''
 }
@@ -436,11 +414,8 @@ function applyHex(hex: string) {
 }
 
 function setDraftColor(key: SurfaceKey, hex: string) {
-  // A blur that fires while the dialog is being discarded must not re-apply
-  // the value Cancel is restoring from.
   if (discarding) return
   draft[key] = hex
-  // Live preview only; nothing persists until Save.
   applyDraft(draftSet())
 }
 
@@ -457,7 +432,6 @@ async function pickWithEyeDropper() {
 }
 
 function resetRow(key: SurfaceKey) {
-  // Restore the built-in default for that row (not the value at open time).
   draft[key] = defaults()[key]
   applyDraft(draftSet())
   if (selectedKey.value === key) {
@@ -466,7 +440,6 @@ function resetRow(key: SurfaceKey) {
   }
 }
 
-// ── Save / Cancel / Reset ────────────────────────────────────────────────
 
 function restoreSnapshot() {
   discarding = true
@@ -495,10 +468,6 @@ function onResetAll() {
   resetAllShown.value = true
 }
 
-/**
- * Enter saves — unless the focus sits in a text field, where Enter commits
- * the typed value instead (handled by the field's own keydown).
- */
 function onEnterKey(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return

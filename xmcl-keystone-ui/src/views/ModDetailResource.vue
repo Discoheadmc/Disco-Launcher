@@ -169,7 +169,6 @@ const onInstall = async () => {
   const file = props.files.find(f => f.path === selectedVersion.value.id)
   if (file) {
     if (isNoModLoader(props.runtime)) {
-      // forge, fabric, quilt or neoforge
       await installDefaultModLoader(_path, runtime, file.modLoaders)
     }
 

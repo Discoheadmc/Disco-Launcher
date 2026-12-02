@@ -5,10 +5,6 @@ import { useState } from './syncableState'
 
 export const kInstanceServerInfo: InjectionKey<ReturnType<typeof useInstanceServerInfo>> = Symbol('InstanceServerInfo')
 
-/**
- * Watch the `servers.dat` of the given instance and expose mutation helpers
- * (add / update / remove) that round-trip through `InstanceServerInfoService`.
- */
 export function useInstanceServerInfo(instancePath: Ref<string>) {
   const { watch, addServer, updateServer, removeServer } = useService(InstanceServerInfoServiceKey)
   const { state, isValidating, error, revalidate } = useState(

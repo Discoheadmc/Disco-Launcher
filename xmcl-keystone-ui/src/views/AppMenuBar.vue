@@ -3,7 +3,6 @@
     class="app-menu-bar moveable flex items-center gap-1 px-2 select-none"
     :style="{ backgroundColor: appBarColor }"
   >
-    <!-- Add profile: straight to the account setup -->
     <v-btn
       v-shared-tooltip.bottom="() => t('userAccount.add')"
       variant="text"
@@ -17,7 +16,6 @@
       {{ t('userAccount.add') }}
     </v-btn>
 
-    <!-- Files dropdown -->
     <v-menu>
       <template #activator="{ props: activatorProps }">
         <v-btn
@@ -57,7 +55,6 @@
       </v-list>
     </v-menu>
 
-    <!-- Settings -->
     <v-btn
       variant="text"
       size="small"
@@ -70,7 +67,6 @@
       {{ t('setting.name', 1) }}
     </v-btn>
 
-    <!-- Help dropdown -->
     <v-menu>
       <template #activator="{ props: activatorProps }">
         <v-btn

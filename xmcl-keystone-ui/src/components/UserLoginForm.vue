@@ -9,7 +9,6 @@
     v-else
     class="login-form-container mx-auto w-full max-w-md px-6 pb-6 flex flex-col"
   >
-    <!-- Method cards: pick the sign-in method. Selection only swaps the form. -->
     <div
       class="login-methods"
       :class="{ 'login-methods--has-custom': !!customMethod }"
@@ -58,7 +57,6 @@
       </a>
     </div>
 
-    <!-- Form area keeps a stable height across methods -->
     <div class="login-form-body">
       <div
         v-if="isOffline"
@@ -373,10 +371,8 @@ const { t } = useI18n()
 const { select } = injection(kUserContext)
 const { login, abortLogin, on } = useService(UserServiceKey)
 
-// Ely.by authority (the preset shipped with the Yggdrasil registry).
 const ELYBY_AUTHORITY = 'https://authserver.ely.by/api/authlib-injector'
 
-// Shared data
 const data = reactive({
   username: '',
   password: '',
@@ -389,7 +385,6 @@ const isOffline = computed(() => authority.value === AUTHORITY_DEV)
 const isElyBy = computed(() => authority.value === ELYBY_AUTHORITY)
 const isLogining = ref(false)
 
-// Label
 const getUserServiceAccount = (serv: string) => {
   if (serv === AUTHORITY_MICROSOFT) return t('userServices.microsoft.account')
   if (serv === AUTHORITY_MOJANG) return t('userServices.mojang.account')
@@ -397,7 +392,6 @@ const getUserServiceAccount = (serv: string) => {
   return t('userServices.yggdrasil.account')
 }
 
-// Method cards (built-ins only; custom servers live behind "Other server")
 const methods = computed(() => [
   {
     id: 'microsoft',
@@ -422,17 +416,12 @@ const methods = computed(() => [
   },
 ])
 
-// Sign up link
 const signUpLink = computed(() => {
   if (authority.value === AUTHORITY_MICROSOFT) return 'https://signup.live.com/signup'
   if (isElyBy.value) return 'https://ely.by/authorization/login'
   return ''
 })
 
-// Keyboard navigation for the method radiogroup: arrows move the selection
-// (and the focus) between the built-in methods, wrapping at both ends. The
-// custom "Other server" card is only a mirror of the current choice, so it is
-// skipped; leaving it re-selects the first built-in method.
 function onMethodsKeydown(event: KeyboardEvent) {
   const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
   const backward = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
@@ -440,7 +429,6 @@ function onMethodsKeydown(event: KeyboardEvent) {
   event.preventDefault()
   const list = methods.value
   const current = list.findIndex(m => m.authority === authority.value)
-  // A custom authority (not in the list) counts as "before the first item".
   const from = current === -1 ? (forward ? -1 : 0) : current
   const next = (from + (forward ? 1 : -1) + list.length) % list.length
   const target = list[next]
@@ -452,8 +440,6 @@ function onMethodsKeydown(event: KeyboardEvent) {
   })
 }
 
-// A custom third-party server picked through "Other server" shows up as an
-// extra (always selected) card so the current choice is visible.
 const customMethod = computed(() => {
   const a = authority.value
   if (!a || a === AUTHORITY_MICROSOFT || a === AUTHORITY_DEV || a === ELYBY_AUTHORITY) {
@@ -468,7 +454,6 @@ const customMethod = computed(() => {
   }
 })
 
-// Password data
 const allowDeviceCode = computed(() => false)
 const passwordLabel = computed(() => {
   if (data.useDeviceCode) return t('userServices.microsoft.deviceCode')
@@ -477,7 +462,6 @@ const passwordLabel = computed(() => {
   return t('userServices.yggdrasil.password')
 })
 
-// Event handler
 on('microsoft-authorize-url', (url) => {
   data.verificationUri = url
 })
@@ -486,10 +470,8 @@ on('device-code', (code) => {
   data.verificationUri = code.verificationUri
 })
 
-// Rules
 const { usernameRules, passwordRules } = useLoginValidation(computed(() => false), isOffline)
 
-// Login Error
 const getUserException = (value: unknown): UserException['exception'] | undefined => {
   if (isException(UserException, value)) return value.exception
   if (value && typeof value === 'object' && 'exception' in value) {
@@ -515,13 +497,6 @@ const isMinecraftProfileNotFoundError = (value: unknown) => {
 
 const errorMessage = computed(() => {
   const e = error.value as any
-  // Prefer the structured `exception` payload for classification. `isException`
-  // matches by class name, which can be lost or renamed when the UserException
-  // is serialized across the IPC boundary or through minified bundles. When
-  // that happens a classified error (e.g. a child-account Xbox failure) would
-  // otherwise fall through and leak its raw, untranslated internal message to
-  // the user. Detect the payload structurally so the friendly, localized
-  // message is always shown when a known exception type is present.
   if (isMinecraftProfileNotFoundError(e)) {
     return t('loginError.noProfileForNewUser')
   }
@@ -620,12 +595,11 @@ const errorMessage = computed(() => {
   return e ? t('loginError.requestFailed') : ''
 })
 
-// Login
 const accountInput: Ref<any> = ref(null)
 const { refresh: onLogin, error } = useRefreshable(async () => {
   error.value = undefined
   accountInput.value?.blur()
-  await nextTick() // wait a tick to make sure username updated.
+  await nextTick()
   if (isLogining.value) {
     await abortLogin()
     return
@@ -731,10 +705,8 @@ watch(authority, () => {
   emit('seed')
 })
 
-// Hint state
 const showDropHint = computed(() => false)
 
-// Reset
 watch(
   () => props.options,
   (options) => {

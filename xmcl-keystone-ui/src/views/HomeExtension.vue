@@ -23,11 +23,6 @@
         <HomeLaunchButtonStatus
           :active="active"
         />
-        <!-- Disco: the big header launch pill (and its embedded settings gear)
-             was removed. Launching lives solely in the right-hand
-             InstanceActionsPanel, which shares the same kLaunchButton handler.
-             The gear's menu rows (Ayarlar/Log/Klasör/Kısayol) already exist as
-             dedicated rows in that panel. -->
       </div>
     </transition>
   </div>

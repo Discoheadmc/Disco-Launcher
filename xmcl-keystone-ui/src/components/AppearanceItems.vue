@@ -5,10 +5,6 @@
       :description="t('setting.darkThemeDescription')"
       :items="themes"
     />
-    <!-- Disco (task 5, restored): free-form per-surface color customization
-         is back. Blur sliders stay removed (minimal theme decision from G5).
-         All colors are stored in the theme object, so they flow through the
-         existing export/import/persist theme pipeline untouched. -->
     <div class="color-theme-row">
       <div class="color-theme-row__reset">
         <v-tooltip color="warning" location="end">
@@ -56,16 +52,12 @@
           :text="t('setting.colorTheme.warningColor')"
         />
         <SettingAppearanceColor v-model="errorColor" :text="t('setting.colorTheme.errorColor')" />
-        <!-- Disco: dedicated color for the instance "launch" button, independent
-             from the accent/primary color. Empty = built-in green style. -->
         <SettingAppearanceColor
           v-model="launchButtonColor"
           :text="t('setting.colorTheme.launchButtonColor')"
         />
       </div>
     </div>
-    <!-- Disco: gray surface colors (background/card/input/border) editor.
-         Kept separate from the Tema Renkleri row above on purpose. -->
     <SettingItem
       :title="t('setting.surfaceColors.name')"
       :description="t('setting.surfaceColors.description')"
@@ -191,7 +183,6 @@
       </SettingItem>
       <v-divider v-if="!props.dense" class="my-3" />
     </template>
-    <!-- Disco: the overlay only makes sense on top of media. -->
     <SettingItemCheckbox
       v-if="backgroundType === 'image' || backgroundType === 'video'"
       v-model="backgroundColorOverlay"
@@ -246,10 +237,6 @@
         </v-menu>
       </template>
     </SettingItem>
-    <!-- Disco: background video. The picked file is copied into the launcher's
-         own data folder by the theme service, so the choice survives moving
-         the original file. Muted + looping; it pauses whenever the launcher is
-         not visible (see AppBackground). -->
     <template v-if="backgroundType === BackgroundType.VIDEO">
       <v-alert
         v-if="backgroundVideoError"
@@ -286,8 +273,6 @@
           </v-btn>
         </template>
       </SettingItem>
-      <!-- Disco: video sound. Defaults to muted (backgroundVolume 0); the value
-           is applied live by AppBackground and persisted with the theme. -->
       <SettingItem
         :title="t('setting.backgroundVideoVolume')"
         :description="t('setting.backgroundVideoVolumeDescription')"
@@ -324,11 +309,7 @@
         </template>
       </SettingItem>
     </template>
-    <!-- Disco (task 5): background music was removed together with the
-         particle/halo/video backgrounds. -->
     <v-divider v-if="!props.dense && (backgroundType === 'image' || backgroundType === BackgroundType.VIDEO)" class="my-3" />
-    <!-- Disco (task 5): the font size controls were removed — typography is
-         fixed in the minimal theme. Font family selection remains. -->
     <v-divider v-if="!props.dense" class="my-3" />
     <SettingItem
       :title="t('setting.themeFont')"
@@ -390,7 +371,6 @@
       </template>
     </SettingItem>
 
-    <!-- Image URL Dialog -->
     <v-dialog v-model="showImageUrlDialog" max-width="500">
       <v-card :title="t('setting.backgroundImageUrl')">
         <v-card-text>
@@ -419,10 +399,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Disco (task 5): the video/music URL dialogs were removed with the
-         video background and background music settings. -->
-
-    <!-- Font URL Dialog -->
     <v-dialog v-model="showFontUrlDialog" max-width="500">
       <v-card :title="t('setting.themeFontUrl')">
         <v-card-text>
@@ -446,8 +422,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Video cleanup: leaving the video type offers to delete the copy that
-         the theme service keeps in the launcher's own data folder. -->
     <v-dialog v-model="videoCleanupShown" max-width="420" :persistent="true">
       <v-card data-testid="background-video-cleanup">
         <v-card-title class="text-body-1">{{ t('setting.backgroundVideoCleanupTitle') }}</v-card-title>
@@ -482,10 +456,6 @@ import { useNotifier } from '@/composables/notifier'
 
 const props = defineProps<{
   theme: UIThemeDataV1
-  /**
-   * If provided, media files will be stored under the instance's theme folder.
-   * This keeps instance theme media separate from global theme media.
-   */
   instancePath?: string
 
   dense?: boolean
@@ -495,7 +465,6 @@ const { t } = useI18n()
 const { notify } = useNotifier()
 const env = injection(kEnvironment)
 
-// Default folder to open in the font picker: the OS system font directory.
 const defaultFontFolder = computed(() => {
   switch (env.value?.os) {
     case 'windows':
@@ -552,9 +521,6 @@ const {
   backgroundDimmer,
 } = useSettings()
 
-// When switching to an image background with nothing set before, default to
-// the current OS desktop wallpaper. The dimmer (not the color overlay) is
-// what darkens the media on the selected pages.
 watch(backgroundType, (type) => {
   if (type !== BackgroundType.IMAGE) return
   if (!backgroundImage.value) {
@@ -562,8 +528,6 @@ watch(backgroundType, (type) => {
   }
 })
 
-// ── Custom CSS ─────────────────────────────────────────────────
-// Scoped to the instance when `instancePath` is set, otherwise the global theme.
 const globalCustomCss = injection(kCustomCss)
 const instanceThemeCtx = injection(kInstanceTheme)
 const { state: settingsState } = injection(kSettingsState)
@@ -583,18 +547,14 @@ function onToggleCss(value: boolean | null) {
   emit('save')
 }
 
-// URL input refs
 const imageUrlInput = ref('')
 const fontUrlInput = ref('')
 
-// Disco: surface colors (Yüzey Renkleri) editor dialog.
 const showSurfaceColors = ref(false)
 
-// Dialog show states
 const showImageUrlDialog = ref(false)
 const showFontUrlDialog = ref(false)
 
-// URL apply functions
 function isValidHttpUrl(url: string): boolean {
   return url.startsWith('http://') || url.startsWith('https://')
 }
@@ -683,10 +643,6 @@ function clearImage() {
   clearBackgroundImage()
 }
 
-// Disco: background video. Only a local file — the theme service copies it
-// into the launcher's own data folder (theme-media), so the setting never
-// depends on the original path. No URL input: an arbitrary remote URL is a
-// tracking vector and cannot be size-checked.
 function selectVideo() {
   showOpenDialog({
     title: t('theme.selectVideo'),
@@ -713,8 +669,6 @@ function clearVideo() {
   clearBackgroundImage()
 }
 
-// Disco: video sound. The theme stores a 0..1 fraction (what <video>.volume
-// takes); the slider speaks 0-100 like the rest of the launcher.
 const volumePercent = computed<number>({
   get: () => Math.round((volume.value ?? 0) * 100),
   set: (v: number) => {
@@ -722,7 +676,6 @@ const volumePercent = computed<number>({
   },
 })
 function toggleVideoMute() {
-  // One press mutes, the next restores the last audible level.
   if (volumePercent.value > 0) {
     volume.value = 0
     return
@@ -730,8 +683,6 @@ function toggleVideoMute() {
   volume.value = 30 / 100
 }
 
-// When the user leaves the video type, offer to delete the copied file: it is
-// the only place that video lives, and it can be tens of megabytes.
 const videoCleanupShown = ref(false)
 watch(backgroundType, (type, previous) => {
   if (type === BackgroundType.VIDEO || previous !== BackgroundType.VIDEO) return

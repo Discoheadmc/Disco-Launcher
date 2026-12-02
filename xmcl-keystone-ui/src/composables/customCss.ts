@@ -7,29 +7,16 @@ import type { UIThemeDataV1 } from './theme'
 export const kCustomCss: InjectionKey<ReturnType<typeof useCustomCss>> = Symbol('CustomCss')
 
 export interface CustomCssDeps {
-  /** The global theme. Its `customCssEnabled` flag gates the global CSS. */
   currentTheme: Ref<UIThemeDataV1>
-  /** The active instance theme, if any (overrides the global theme). */
   instanceTheme: Ref<UIThemeDataV1 | undefined>
-  /** The active instance theme's custom CSS content. */
   instanceCss: Ref<string>
-  /** Whether the instance theme override is suppressed (so global applies). */
   suppressed: Ref<boolean>
 }
 
-/**
- * Resolves and injects the *effective* custom CSS: the active instance theme's
- * CSS when an instance theme is in effect, otherwise the global theme's CSS.
- * Each is only applied while its own `customCssEnabled` flag is on.
- *
- * Also exposes the global CSS content + saver, which the global CSS editor and
- * the CSS agent edit directly.
- */
 export function useCustomCss(deps: CustomCssDeps) {
   const service = useService(ThemeServiceKey)
   const { getCustomCss, setCustomCss } = service
 
-  // Global custom CSS content (kept in sync with ThemeService).
   const css = ref('')
   const loading = ref(true)
 
@@ -45,9 +32,6 @@ export function useCustomCss(deps: CustomCssDeps) {
 
   refresh()
 
-  // Named listener + scope-dispose cleanup: the ThemeService emitter is a
-  // long-lived singleton, so an anonymous never-removed listener would keep
-  // this composable's scope (and its component tree) alive for the session.
   const onCustomCssChanged = (content: string) => {
     css.value = content
   }
@@ -56,7 +40,6 @@ export function useCustomCss(deps: CustomCssDeps) {
     service.removeListener('custom-css-changed', onCustomCssChanged)
   })
 
-  // The instance theme overrides the global theme when present and not suppressed.
   const instanceActive = computed(() => !!deps.instanceTheme.value && !deps.suppressed.value)
 
   const effectiveEnabled = computed(() => (instanceActive.value
@@ -73,7 +56,6 @@ export function useCustomCss(deps: CustomCssDeps) {
     id: 'xmcl-custom-css',
   })
 
-  // Custom background video URL declared via the --custom-background-video variable.
   const customBackgroundVideo = computed(() => {
     if (!effectiveEnabled.value) return ''
     const source = instanceActive.value ? deps.instanceCss.value : css.value

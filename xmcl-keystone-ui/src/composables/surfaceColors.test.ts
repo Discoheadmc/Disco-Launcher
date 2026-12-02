@@ -79,11 +79,9 @@ describe('surfaceContrastRatio', () => {
 
 describe('DEFAULT_SURFACE_COLORS', () => {
   it('mirrors the pre-feature look', () => {
-    // The page background is Vuetify/theme `background` (darker than cards).
     expect(DEFAULT_SURFACE_COLORS.dark.background).toBe('#121212')
     expect(DEFAULT_SURFACE_COLORS.dark.card).toBe('#212121')
     expect(DEFAULT_SURFACE_COLORS.light.background).toBe('#FFFFFF')
-    // A dark border must stay visible against the dark surface.
     expect(surfaceContrastRatio(DEFAULT_SURFACE_COLORS.dark.border, true)).toBeGreaterThan(1.5)
   })
 })
@@ -101,8 +99,6 @@ describe('PRESET_SURFACE_COLORS', () => {
 })
 
 describe('recent colors', () => {
-  // The unit environment is node (no DOM): give the composable a minimal
-  // in-memory Storage for this block only.
   const store = new Map<string, string>()
   beforeAll(() => {
     ;(globalThis as any).localStorage = {
@@ -129,7 +125,6 @@ describe('recent colors', () => {
     }
     const recents = readRecentColors()
     expect(recents.length).toBe(RECENT_COLORS_LIMIT)
-    // Newest is the last one written.
     expect(recents[0]).toBe(`#${(RECENT_COLORS_LIMIT + 13).toString(16).padStart(6, '0')}`)
   })
 

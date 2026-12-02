@@ -3,40 +3,11 @@
 
 import { Camera, Color, IUniform, PerspectiveCamera, Scene, Texture, Vector2, Vector3, WebGLRenderer } from 'three'
 import { extend, mobileCheck as isMobile, q, color2Hex } from './vantaHelpers'
-// const DEBUGMODE = window.location.toString().indexOf('VANTADEBUG') !== -1
 
-// const win = typeof window == 'object'
-// let THREE = (win && window.THREE) || {}
-// if (win && !window.VANTA) window.VANTA = {}
-// const VANTA = (win && window.VANTA) || {}
-// VANTA.register = (name, Effect) => {
-//   return VANTA[name] = (opts) => new Effect(opts)
-// }
-// VANTA.version = '0.5.21'
 
 // export { VANTA }
 
-// const ORBITCONTROLS = {
-//   enableZoom: false,
-//   userPanSpeed: 3,
-//   userRotateSpeed: 2.0,
-//   maxPolarAngle: Math.PI * 0.8, // (pi/2 is pure horizontal)
-//   mouseButtons: {
-//     ORBIT: THREE.MOUSE.LEFT,
-//     ZOOM: null,
-//     PAN: null
-//   }
-// }
-// if (DEBUGMODE) {
-//   extend(ORBITCONTROLS, {
-//     enableZoom: true,
-//     zoomSpeed: 4,
-//     minDistance: 100,
-//     maxDistance: 4500
-//   })
-// }
 
-// Namespace for errors
 
 export interface UserOptions {
   mouseControls?: boolean
@@ -111,13 +82,11 @@ export abstract class VantaBase {
     })
     canvas.classList.add('vanta-canvas')
 
-    this.calculateSize() // Init needs size
+    this.calculateSize()
 
     try {
       this.init()
     } catch (e) {
-      // FALLBACK - just use color
-      // error('Init error', e)
       if (this.renderer && this.renderer.domElement) {
         this.el.removeChild(this.renderer.domElement)
       }
@@ -128,9 +97,7 @@ export abstract class VantaBase {
       return
     }
 
-    // After init
 
-    // Init mouseX and mouseY
     if ((!this.mouseX && !this.mouseY) ||
       (this.mouseX === this.options.minWidth / 2 && this.mouseY === this.options.minHeight / 2)) {
       this.mouseX = this.width / 2
@@ -140,11 +107,9 @@ export abstract class VantaBase {
     this.resize()
     this.render()
 
-    // Event listeners
     window.addEventListener('resize', this.resize.bind(this))
-    window.requestAnimationFrame(this.resize) // Force a resize after the first frame
+    window.requestAnimationFrame(this.resize)
 
-    // Add event listeners on window, because this element may be below other elements, which would block the element's own mousemove event
     if (this.options.mouseControls) {
       window.addEventListener('scroll', this.windowMouseMoveWrapper)
       window.addEventListener('mousemove', this.windowMouseMoveWrapper)
@@ -180,7 +145,6 @@ export abstract class VantaBase {
 
   prepareEl() {
     let i, child
-    // wrapInner for text nodes, so text nodes can be put into foreground
     if (typeof Node !== 'undefined' && Node.TEXT_NODE) {
       for (i = 0; i < this.el.childNodes.length; i++) {
         const n = this.el.childNodes[i]
@@ -192,7 +156,6 @@ export abstract class VantaBase {
         }
       }
     }
-    // Set foreground elements
     for (i = 0; i < this.el.children.length; i++) {
       child = this.el.children[i]
       if (!(child instanceof HTMLElement)) {
@@ -205,7 +168,6 @@ export abstract class VantaBase {
         child.style.zIndex = '1'
       }
     }
-    // Set canvas and container style
     if (getComputedStyle(this.el).position === 'static') {
       this.el.style.position = 'relative'
     }
@@ -225,7 +187,7 @@ export abstract class VantaBase {
 
   getCanvasElement() {
     if (this.renderer) {
-      return this.renderer.domElement // three.js
+      return this.renderer.domElement
     }
   }
 
@@ -284,11 +246,11 @@ export abstract class VantaBase {
       }
     }
     if (this.uniforms) {
-      this.uniforms.iMouse.value.x = x / this.scale // pixel values
-      this.uniforms.iMouse.value.y = y / this.scale // pixel values
+      this.uniforms.iMouse.value.x = x / this.scale
+      this.uniforms.iMouse.value.y = y / this.scale
     }
-    const xNorm = x / this.width // 0 to 1
-    const yNorm = y / this.height // 0 to 1
+    const xNorm = x / this.width
+    const yNorm = y / this.height
     this.onMouseMove(xNorm, yNorm)
   }
 
@@ -331,12 +293,10 @@ export abstract class VantaBase {
   }
 
   render = () => {
-    // Step time
     this.t += 1
-    // Uniform time
     this.t2 += this.options.speed
     if (this.uniforms) {
-      this.uniforms.iTime.value = this.t2 * 0.016667 // iTime is in seconds
+      this.uniforms.iTime.value = this.t2 * 0.016667
     }
 
     if (this.options.mouseEase) {
@@ -349,7 +309,6 @@ export abstract class VantaBase {
       }
     }
 
-    // Only animate if element is within view
     if (this.isOnScreen() || this.options.forceAnimate) {
       this.onUpdate()
       if (this.scene && this.camera) {
@@ -363,24 +322,13 @@ export abstract class VantaBase {
 
   protected abstract onUpdate(): void
 
-  // setupControls() {
-  //   if (DEBUGMODE && THREE.OrbitControls) {
-  //     this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement)
-  //     extend(this.controls, ORBITCONTROLS)
-  //     return this.scene.add(new THREE.AxisHelper(100))
-  //   }
-  // }
 
   restart() {
-    // Restart the effect without destroying the renderer
     if (this.scene) {
       while (this.scene.children.length) {
         this.scene.remove(this.scene.children[0])
       }
     }
-    // if (typeof this.onRestart === "function") {
-    //   this.onRestart()
-    // }
     this.init()
   }
 
@@ -392,9 +340,6 @@ export abstract class VantaBase {
   }
 
   dispose() {
-    // if (typeof this.onDestroy === "function") {
-    //   this.onDestroy()
-    // }
     window.removeEventListener('touchstart', this.windowTouchWrapper)
     window.removeEventListener('touchmove', this.windowTouchWrapper)
     window.removeEventListener('scroll', this.windowMouseMoveWrapper)

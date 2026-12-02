@@ -27,13 +27,7 @@
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 
 defineProps<{
-  /**
-   * Already-formatted label (typically includes the count, e.g. "12 Mods").
-   */
   label: string
-  /**
-   * Optional total count to render as " / N total" — for remote search results.
-   */
   total?: number
 }>()
 

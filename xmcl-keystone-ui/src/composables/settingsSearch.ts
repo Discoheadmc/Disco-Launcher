@@ -5,23 +5,12 @@ import { useLocalStorage } from '@vueuse/core'
 import { kEnvironment } from './environment'
 import { kSettingsState, useGlobalSettings } from './setting'
 
-/**
- * Optional badge rendered next to a setting's title in the palette to
- * indicate a scope or category — e.g. the global-instance items show a
- * "Global" chip mirroring the one on the Global Settings page.
- */
 export interface SettingsSearchChip {
   text: string
   icon?: string
   color?: string
 }
 
-/**
- * A searchable global setting item shown in the command palette. Currently
- * only `switch` (boolean toggle) and `select` (single-value pick from a
- * list) entries are supported. Both kinds need to be backed by a writable
- * computed so the palette can mutate them in place.
- */
 export type SettingsSearchItem =
   | {
       kind: 'switch'
@@ -49,27 +38,11 @@ export type SettingsSearchItem =
       set value(v: string)
     }
 
-/**
- * Returns the searchable setting entries for the global Settings page.
- *
- * Keep this list scoped to the **General** section for now — the palette
- * only knows how to render `switch` and `select` entries, and other
- * sections (Network, Game, Update…) include text inputs / sliders which
- * would need bespoke editors.
- *
- * The returned items reuse the same locale keys as the Settings page so
- * users see consistent wording, and they read state directly from
- * {@link kSettingsState} so toggles in the palette are reflected
- * everywhere immediately.
- */
 export function useSettingsSearchItems() {
   const { t } = useI18n()
   const { state } = injection(kSettingsState)
   const env = injection(kEnvironment)
 
-  // streamerMode is provided at the App root via `provide('streamerMode', …)`.
-  // Fall back to a fresh local-storage ref so the composable still works in
-  // isolated tests / storybook contexts.
   const streamerMode = inject('streamerMode', useLocalStorage('streamerMode', false, { writeDefaults: false })) as { value: boolean }
 
   const groupGeneral = computed(() => t('setting.general'))
@@ -101,11 +74,6 @@ export function useSettingsSearchItems() {
     setGlobalSettings,
   } = useGlobalSettings()
 
-  /**
-   * `setGlobalSettings` requires the full payload, so to flip a single
-   * boolean we snapshot every other current value and override only the
-   * one being changed. Uses the live computed refs from {@link useGlobalSettings}.
-   */
   const patchGlobal = (patch: Partial<{
     globalFastLaunch: boolean
     globalHideLauncher: boolean
@@ -264,10 +232,6 @@ export function useSettingsSearchItems() {
       ],
     })
 
-    // ── Global Instance Settings ────────────────────────────────────────────
-    // Defaults that apply to every instance unless overridden locally. We
-    // expose only the boolean toggles here; numeric / text fields (memory,
-    // VM options, env vars) need richer editors than the palette offers.
     const chip = globalChip.value
     const globalGroup = groupGlobalInstance.value
 

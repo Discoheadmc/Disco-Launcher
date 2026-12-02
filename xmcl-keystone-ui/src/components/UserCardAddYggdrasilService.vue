@@ -280,7 +280,6 @@ watch(
         favicon: api.favicon,
         flow: api.flow,
       }))
-    // When entering the view for editing (e.g. from add button), automatically add a new editable item
     if (items.value.every((v) => !v.new)) {
       items.value.unshift({ url: '', new: true })
     }
@@ -349,9 +348,6 @@ const remove = async (api: AuthorityItem) => {
   mutate()
 }
 
-// Pick this server for the next sign-in: it becomes the active authority in
-// the shared login form (both are backed by the same localStorage ref), then
-// go back to the form so the user can enter their credentials.
 const { authority: loginAuthority } = useAccountSystemHistory()
 const signIn = (api: AuthorityItem) => {
   const url = normalizeInputToUrl(api.url) || api.url

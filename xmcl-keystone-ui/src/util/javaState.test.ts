@@ -10,9 +10,6 @@ const rec = (over: Partial<JavaRecord> & { path: string }): JavaRecord => ({
 })
 
 describe('mergeJavaUpdate', () => {
-  // The whole point of the helper is to compensate for `JavaState.javaUpdate`
-  // mutating in place. These cases lock in the reference contract that the
-  // renderer-side override exists to provide.
 
   test('adding a new Java returns a new array reference', () => {
     const before = [rec({ path: '/jdk21' })]
@@ -46,8 +43,8 @@ describe('mergeJavaUpdate', () => {
     ])
     expect(after).not.toBe(before)
     expect(after).toHaveLength(3)
-    expect(after[0]).toBe(r1) // untouched
-    expect(after[1]).not.toBe(r2) // updated
+    expect(after[0]).toBe(r1)
+    expect(after[1]).not.toBe(r2)
     expect(after[1].version).toBe('17.1')
     expect(after[2].path).toBe('/jdk25')
   })
@@ -55,7 +52,6 @@ describe('mergeJavaUpdate', () => {
   test('arch only widens (j.arch || existed.arch) — never wipes a known arch with undefined', () => {
     const before = [rec({ path: '/jdk21', arch: 'x64' })]
     const after = mergeJavaUpdate(before, rec({ path: '/jdk21', arch: undefined }))
-    // Nothing observable changed → same reference
     expect(after).toBe(before)
     expect(after[0].arch).toBe('x64')
   })

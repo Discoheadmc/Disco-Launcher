@@ -39,7 +39,6 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
-  /** The current CSS content for this scope. */
   css: string
 }>()
 
@@ -53,7 +52,6 @@ const draft = ref(props.css)
 const isDragging = ref(false)
 
 function onDragLeave(e: DragEvent) {
-  // Ignore leave events fired while moving over the textarea / overlay children.
   const related = e.relatedTarget as Node | null
   if (related && (e.currentTarget as HTMLElement).contains(related)) return
   isDragging.value = false
@@ -65,15 +63,12 @@ async function onDrop(e: DragEvent) {
   const cssFile = files.find((f) => f.name.toLowerCase().endsWith('.css') || f.type === 'text/css')
   if (!cssFile) return
   try {
-    // Loading a file replaces the document, mirroring “open this CSS file”.
     draft.value = await cssFile.text()
   } catch {
     // ignore unreadable file
   }
 }
 
-// Keep the editor in sync when the CSS changes elsewhere (agent, theme import,
-// scope switch) without clobbering what the user is currently typing.
 watch(() => props.css, (v) => {
   if (v !== draft.value) {
     draft.value = v

@@ -24,17 +24,6 @@ interface AsyncDataResult<T> {
   mutate: () => Promise<void>
 }
 
-/**
- * The frontend used to fan out HTTP calls through SWRV. Versions live in the
- * backend now in stale-while-revalidate mode, so the composable only needs
- * the standard `{ data, isValidating, error, mutate }` ergonomics —
- * `useAsyncData` is the minimum shim that keeps every existing `*.vue`
- * consumer working unchanged.
- *
- * The first `fetcher` call returns the cached payload immediately when one
- * is on disk; freshness updates arrive asynchronously through service
- * events (see `useServiceEvent`).
- */
 function useAsyncData<T>(fetcher: () => Promise<T>): AsyncDataResult<T> {
   const data = shallowRef<T | undefined>()
   const isValidating = shallowRef(false)
@@ -57,15 +46,6 @@ function useAsyncData<T>(fetcher: () => Promise<T>): AsyncDataResult<T> {
   return { data, isValidating, error, mutate }
 }
 
-/**
- * Subscribe to a typed service event for the lifetime of the current
- * component/effect scope. The listener is detached on scope dispose (which
- * runs on unmount AND when the composable is used outside a component), so
- * navigating away from a version-input view leaves no zombie subscriptions.
- * Zombie subscriptions keep whole component trees alive: the emitter is a
- * long-lived singleton and its listener arrays captured the unmounted views
- * (measured in heap snapshots: ~8 MB of detached DOM per stale listener).
- */
 function useServiceEvent<K extends keyof VersionMetadataServiceEventMap>(
   service: VersionMetadataService,
   event: K,
@@ -97,18 +77,6 @@ export function useMinecraftLatestRelease() {
 
 export type MinecraftLatestRelease = ReturnType<typeof useMinecraftLatestRelease>
 
-/**
- * Warm the Minecraft version metadata into the app-level latest-release refs.
- *
- * This deliberately does not go through `useMinecraftVersions()`: that composable
- * injects `kLatestMinecraftVersion`, and the repo's `injection()` helper only
- * walks the ancestor chain, so it cannot see a provide made by the same
- * component. Calling it right after the provide would throw.
- *
- * Failure is swallowed on purpose — the version pickers fetch for themselves
- * when they mount, so a cold or offline start just leaves the field to fill in
- * later rather than breaking the window.
- */
 export async function warmMinecraftVersions(latest: MinecraftLatestRelease) {
   const service = useService(VersionMetadataServiceKey)
   try {

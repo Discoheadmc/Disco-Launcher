@@ -353,14 +353,7 @@ const props = defineProps<{
   modrinthSort?: 'relevance' | 'downloads' | 'follows' | 'newest' | 'updated'
   curseforgeSort?: ModsSearchSortField
 
-  /**
-   * Optional sub-label shown above the primary CurseForge category group.
-   * Used when the panel displays two CurseForge category groups.
-   */
   curseforgeCategoryLabel?: string
-  /**
-   * Optional second CurseForge category group (e.g. data packs alongside worlds).
-   */
   curseforgeSecondaryCategoryFilter?: string
   curseforgeSecondaryCategory?: number | undefined
   curseforgeSecondaryCategoryLabel?: string
@@ -414,17 +407,11 @@ const tab = computed({
 const { interact } = injection(kModrinthAuthenticatedAPI)
 watch(tab, (i) => {
   if (i === 2) {
-    // Skip showing the global login dialog: AppCollectionList renders
-    // an inline login prompt when not authenticated.
     interact({ silent: true })
   }
 })
 
 const { categories: cCategories } = injection(kCurseforgeCategories)
-// Some slugs are shared between a top-level class and an unrelated subcategory
-// (e.g. `worlds` = class 17 AND an mc-addons subcategory 4560; `data-packs` =
-// class 6945 AND a texture-packs subcategory 5193). Always resolve the class
-// entry (`isClass`) so the child lookup targets the right parent.
 const findCurseforgeClass = (slug: string | undefined) => {
   if (!slug) return undefined
   const result = cCategories.value
@@ -446,8 +433,6 @@ const { categories: mCategories } = injection(kModrinthTags)
 const _modrinthCategories = computed(() => {
   const result = mCategories.value
   if (!result) return []
-  // Modrinth has no dedicated `datapack` category set; data packs are indexed
-  // under the `mod` project type and reuse its categories.
   const filter = props.modrinthCategoryFilter === 'datapack' ? 'mod' : props.modrinthCategoryFilter
   return result.filter((r) => r.project_type === filter)
 })
@@ -487,7 +472,6 @@ const curseforgeSecondarySelectModel = computed({
 })
 const gameVersionModel = computed({
   get() {
-    // Index 0 is the "All versions" chip (empty game version = no filter).
     if (!props.gameVersion) return 0
     const idx = versionIds.value.findIndex((v) => v === props.gameVersion)
     return idx === -1 ? 0 : idx + 1
@@ -551,11 +535,6 @@ const sortByLocalItems = computed(() => {
 
 const chipGroup = ref(null as any)
 const onWheel = (e: WheelEvent) => {
-  // Vuetify 4 renamed/privatized `onAffixClick` on `v-chip-group`, so the
-  // ref no longer reliably exposes a callable. Feature-detect and fall back
-  // to `scrollTo` (the documented public method) before invoking; without
-  // this guard we throw "onAffixClick is not a function" thousands of
-  // times in App Insights (issue #1430).
   const group = chipGroup.value as {
     onAffixClick?: (dir: 'next' | 'prev') => void
     scrollTo?: (dir: 'next' | 'prev') => void

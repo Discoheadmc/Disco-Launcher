@@ -147,13 +147,6 @@ interface GridItemType extends GridGeom {
 
 type Breakpoint = 'lg' | 'md' | 'sm' | 'xs'
 
-/**
- * Persisted, per-card metadata. Keyed by the card type so adding or removing
- * a `CardType` never corrupts the stored shape: an unknown key is simply
- * ignored, a missing key falls back to {@link DEFAULTS}. `hidden` applies to
- * every breakpoint within the current instance; `layout` holds the user's
- * per-breakpoint position/size overrides.
- */
 interface CardMeta {
   hidden?: boolean
   layout?: Partial<Record<Breakpoint, Partial<GridGeom>>>
@@ -161,29 +154,9 @@ interface CardMeta {
 
 const cols = { lg: 12, md: 12, sm: 6, xs: 4 }
 
-/**
- * Width thresholds (px) that map a container width to a breakpoint. This is the
- * single source of truth: it is both passed to `GridLayout`'s `breakpoints`
- * prop (so the grid picks the same breakpoint we do) and consumed by
- * {@link getBreakpoint}. Tweak these numbers to customize when the layout
- * switches breakpoints.
- */
 const breakpointWidths: Record<Breakpoint, number> = { lg: 1600, md: 1280, sm: 1024, xs: 0 }
 
-/**
- * Hardcoded default geometry per breakpoint per card. The set of cards shown
- * is derived from this — there is no persisted "list" of cards to migrate.
- *
- * Visible-by-default cards: Mod, ResourcePack, ShaderPack, Save, Screenshots.
- * Server / World are opt-in (hidden by default); their geometry only applies
- * once the user shows them, where they tuck in under the visible cards.
- *
- * Layout intent (left→right): Mod and ResourcePack are tall list columns on the
- * edges; Save + ShaderPack sit on top of the wide Screenshots gallery in the
- * middle. `lg` (>1600px) is deliberately roomier than `md` (1280–1600px).
- */
 const DEFAULTS: Record<Breakpoint, Partial<Record<CardType, GridGeom>>> = {
-  // 12 columns, extra-wide — taller cards, bigger gallery.
   lg: {
     [CardType.Mod]: { x: 0, y: 0, w: 3, h: 11, minW: 2, minH: 4 },
     [CardType.Save]: { x: 3, y: 0, w: 3, h: 5, minW: 2, minH: 4 },
@@ -194,7 +167,6 @@ const DEFAULTS: Record<Breakpoint, Partial<Record<CardType, GridGeom>>> = {
     [CardType.Server]: { x: 3, y: 11, w: 3, h: 5, minW: 2, minH: 4 },
     [CardType.World]: { x: 6, y: 11, w: 3, h: 5, minW: 2, minH: 4 },
   },
-  // 12 columns, standard density.
   md: {
     [CardType.Mod]: { x: 0, y: 0, w: 3, h: 9, minW: 2, minH: 4 },
     [CardType.Save]: { x: 3, y: 0, w: 3, h: 4, minW: 2, minH: 4 },
@@ -205,7 +177,6 @@ const DEFAULTS: Record<Breakpoint, Partial<Record<CardType, GridGeom>>> = {
     [CardType.Server]: { x: 3, y: 9, w: 3, h: 5, minW: 2, minH: 4 },
     [CardType.World]: { x: 6, y: 9, w: 3, h: 5, minW: 2, minH: 4 },
   },
-  // 6 columns — two list columns, then a full-width gallery underneath.
   sm: {
     [CardType.Mod]: { x: 0, y: 0, w: 3, h: 8, minW: 2, minH: 4 },
     [CardType.ResourcePack]: { x: 3, y: 0, w: 3, h: 8, minW: 2, minH: 4 },
@@ -216,7 +187,6 @@ const DEFAULTS: Record<Breakpoint, Partial<Record<CardType, GridGeom>>> = {
     [CardType.Server]: { x: 3, y: 18, w: 3, h: 5, minW: 2, minH: 4 },
     [CardType.World]: { x: 0, y: 23, w: 3, h: 5, minW: 2, minH: 4 },
   },
-  // 4 columns — two columns, full-width gallery underneath.
   xs: {
     [CardType.Mod]: { x: 0, y: 0, w: 2, h: 7, minW: 2, minH: 4 },
     [CardType.ResourcePack]: { x: 2, y: 0, w: 2, h: 7, minW: 2, minH: 4 },
@@ -246,15 +216,8 @@ function getBreakpoint(width: number): Breakpoint {
 
 
 
-/**
- * Card types that start hidden. Per-world / per-server cards are opt-in: the
- * grid would otherwise fill up with one card per save and per server. They only
- * appear once the user explicitly shows them from the context menu (which sets
- * `hidden = false`). Blueprints are likewise opt-in.
- */
 const DEFAULT_HIDDEN_TYPES = new Set<CardType>([CardType.World, CardType.Server, CardType.Blueprint])
 
-/** Whether a card is currently hidden, honouring the per-type default. */
 function isHidden(card: CardDescriptor): boolean {
   const meta = cardState.value[card.id]
   if (DEFAULT_HIDDEN_TYPES.has(card.type)) {
@@ -263,12 +226,6 @@ function isHidden(card: CardDescriptor): boolean {
   return !!meta?.hidden
 }
 
-/**
- * Build the live layout array for the given breakpoint from {@link allCards}.
- * Persisted state only contributes per-card overrides and the hidden flag.
- * Multiple cards of the same type (worlds / servers) share one default
- * geometry, so they're stacked by index until the user rearranges them.
- */
 function buildLayout(bp: Breakpoint): GridItemType[] {
   const defs = DEFAULTS[bp] ?? DEFAULTS.xs
   const items: GridItemType[] = []
@@ -297,8 +254,6 @@ const gridRoot = ref<HTMLElement>()
 const currentBreakpoint = ref<Breakpoint>(getBreakpoint(window.innerWidth))
 const layout = ref<GridItemType[]>(buildLayout(currentBreakpoint.value))
 
-// The grid's column count is driven by our own breakpoint rather than
-// grid-layout-plus' responsive mode, so we stay the single source of truth.
 const currentCols = computed(() => cols[currentBreakpoint.value])
 
 function applyBreakpoint(bp: Breakpoint) {
@@ -307,19 +262,12 @@ function applyBreakpoint(bp: Breakpoint) {
   layout.value = buildLayout(bp)
 }
 
-// Watch the grid *container* width (which excludes the launcher sidebar) and
-// switch breakpoints as the window/sidebar resizes. grid-layout-plus' built-in
-// responsive mode does not reliably surface these changes in this embedding, so
-// we own the breakpoint logic: this fires on mount and on every resize, keeping
-// the layout and column count in sync with the available width.
 useResizeObserver(gridRoot, (entries) => {
   const width = entries[0]?.contentRect.width
   if (!width) return
   applyBreakpoint(getBreakpoint(width))
 })
 
-// Rebuild when the set of cards changes (a world or server is added / removed)
-// so the corresponding card shows up / drops out without a reload.
 watch([instancePath, () => allCards.value.map((c) => c.id).join('|')], ([newPath], [oldPath]) => {
   if (oldPath && newPath !== oldPath) {
     writeLayout(oldPath, currentBreakpoint.value, layout.value)
@@ -336,7 +284,6 @@ const containerWidths = reactive({
 
 const screenshotHeight = ref(0)
 
-/** Write the current breakpoint's live geometry back into the per-card store. */
 function writeLayout(instance: string, bp: Breakpoint, items: GridItemType[]) {
   const nextState = { ...cardStates.value[instance] }
   for (const item of items) {
@@ -359,11 +306,6 @@ function onLayoutUpdated() {
   persist(instancePath.value, currentBreakpoint.value, layout.value.map((item) => ({ ...item })))
 }
 
-// The home view is not kept alive, so navigating away unmounts this component.
-// `persist` is debounced and VueUse's `useDebounceFn` cannot flush on teardown,
-// so we write synchronously here — without it a drag/resize made shortly before
-// navigation would never reach localStorage and the layout would appear to
-// reset on return.
 onBeforeUnmount(() => {
   writeLayout(instancePath.value, currentBreakpoint.value, layout.value)
 })

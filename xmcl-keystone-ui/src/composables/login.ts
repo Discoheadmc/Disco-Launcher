@@ -12,15 +12,6 @@ import { kUserContext } from './user'
 import { kSettingsState } from './setting'
 import { useLocalStorage } from '@vueuse/core'
 
-// Disco: the authority ref must be created OUTSIDE any component scope.
-// vueuse's useStorage registers its write watcher in the effect scope that is
-// active during creation, so a ref first created inside a component (e.g. the
-// login form in the "Add account" dialog) stopped persisting as soon as that
-// component unmounted: picking a third-party service in the services page and
-// returning to the form wrote a value that never reached localStorage, and the
-// form silently fell back to the last persisted authority. Creating it at
-// module level gives the watcher no owner scope, so it lives for the whole
-// window lifetime. flush: 'sync' writes immediately.
 const sharedAuthority: Ref<string> = useLocalStorage(
   'loginLastAuthAuthority',
   AUTHORITY_MICROSOFT as string,
@@ -34,9 +25,6 @@ const sharedAuthorityHistory: Ref<{ name: string; authority: string }[]> = useLo
 
 export function useAccountSystemHistory() {
   const authority = sharedAuthority
-  // Same reasoning as above: keep the username history ref out of any
-  // component scope so typing a name and hitting Enter still persists it
-  // after the login form unmounts.
   const allHistoryRaw = sharedAuthorityHistory
   const history = computed({
     get: () =>
@@ -60,7 +48,6 @@ export interface AuthorityItem {
 }
 
 const strictLocales = [
-  // 欧洲 (Europe)
   'de-DE', // 德国 (Germany)
   'en-GB', // 英国 (United Kingdom)
   'fr-FR', // 法国 (France)
@@ -78,10 +65,8 @@ const strictLocales = [
   'en-IE', // 爱尔兰 (Ireland)
   'el-CY', // 塞浦路斯 (Cyprus)
 
-  // 澳洲 (Australia)
   'en-AU', // 澳大利亚 (Australia)
 
-  // 北美 (North America)
   'en-US', // 美国 (United States)
   'en-CA', // 加拿大 (Canada)
 
@@ -107,8 +92,6 @@ export function useAuthorityItems(authorities: Ref<AuthorityMetadata[] | undefin
   const thirdParty = useAllowThirdparty()
   const items: Ref<AuthorityItem[]> = computed(() => {
     const result = [] as AuthorityItem[]
-    // Built-in authorities are always offered, even while the runtime
-    // metadata is still loading: Microsoft (OAuth) and Offline (local).
     result.push({
       value: AUTHORITY_MICROSOFT,
       text: t('userServices.microsoft.name'),
@@ -120,7 +103,6 @@ export function useAuthorityItems(authorities: Ref<AuthorityMetadata[] | undefin
       icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzg4OCIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTQuMmMtMi41IDAtNC43MS0xLjI4LTYtMy4yMi4wMy0xLjk5IDQtMy4wOCA2LTMuMDggMS45OSAwIDUuOTcgMS4wOSA2IDMuMDgtMS4yOSAxLjk0LTMuNSAzLjIyLTYgMy4yMnoiLz48L3N2Zz4=',
     })
     for (const v of authorities.value ?? []) {
-      // Skip built-ins already added above.
       if (v.authority === AUTHORITY_MICROSOFT || v.authority === AUTHORITY_DEV) continue
       if (!thirdParty.value) continue
       if (v.authority === AUTHORITY_MICROSOFT) {
@@ -136,7 +118,6 @@ export function useAuthorityItems(authorities: Ref<AuthorityMetadata[] | undefin
           icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzg4OCIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTQuMmMtMi41IDAtNC43MS0xLjI4LTYtMy4yMi4wMy0xLjk5IDQtMy4wOCA2LTMuMDggMS45OSAwIDUuOTcgMS4wOSA2IDMuMDgtMS4yOSAxLjk0LTMuNSAzLjIyLTYgMy4yMnoiLz48L3N2Zz4=',
         })
       } else {
-        // Use custom SVG icons or fallback to favicon
         let icon = v.favicon ?? ''
         if (v.authority.includes('ely.by') && !icon) {
           icon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzFhOGM2NiIgZD0iTTIyIDEyYzAgNS41LTQuNSAxMC0xMCAxMFMyIDE3LjUgMiAxMiA2LjUgMiAxMiAyczEwIDQuNSAxMCAxMHpNOCA3djEwaDh2LTJoLTZ2LTJoNXYtMmgtNVY5aDZWN0g4eiIvPjwvc3ZnPg=='

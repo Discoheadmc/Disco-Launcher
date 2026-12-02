@@ -1,6 +1,5 @@
 <template>
   <SettingCard>
-    <!-- Group: Language & Data Location -->
     <div class="setting-group" data-testid="setting-group-app">
       <div class="setting-group__header">
         <v-icon size="16">language</v-icon>
@@ -40,7 +39,6 @@
       </div>
     </div>
 
-    <!-- Group: Privacy, Presence & Advanced Behavior -->
     <div class="setting-group" data-testid="setting-group-privacy">
       <div class="setting-group__header">
         <v-icon size="16">privacy_tip</v-icon>
@@ -88,12 +86,6 @@
           icon="new_releases"
         />
 
-        <!-- Disco Launcher: Beta Mode gates the two experimental layout
-             features (Envanter Teması and Yeni Ana Ekran). Turning it off is
-             confirmed first; on confirm the layout switches back to classic
-             immediately, because every layout reader checks the effective
-             value. The switch is bound with :model-value so cancelling the
-             dialog leaves it untouched. -->
         <SettingItem
           data-testid="beta-mode"
           :description="t('setting.betaModeDescription')"
@@ -103,8 +95,6 @@
             {{ t('setting.betaMode') }}
           </template>
           <template #action="{ titleId, descriptionId }">
-            <!-- The switch mirrors "on unless the off dialog is open": cancelling
-               flips it back with no remount, because the prop really changes. -->
             <v-switch
               :model-value="betaMode && !showBetaModeOffConfirm"
               color="primary"
@@ -215,9 +205,6 @@ async function browseRootDir() {
 
 const { show: onMigrateFromOther } = useDialog('migrate-wizard')
 
-// Disco Launcher: Beta Mode confirmation. Turning the gate off is asked first;
-// on confirm the setting is written and every layout reader flips to the
-// classic layout right away.
 const showBetaModeOffConfirm = ref(false)
 function onBetaModeToggle(next: boolean | null) {
   if (next) {

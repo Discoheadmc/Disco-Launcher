@@ -188,24 +188,20 @@ provide('root', root)
 const modpackMetadataContext = useInstanceModpackMetadata()
 provide('modpackMetadata', modpackMetadataContext)
 
-// Mod upgrade feature
 const { mods } = injection(kInstanceModsContext)
 const { refresh: checkUpgrade, upgrade, upgradePolicy, skipVersion, getModsWithoutUpgrade } = injection(kModUpgrade)
 const { show: showModUpgradeDialog } = useDialog(BaseSettingModUpgradeDialogKey)
 
-// Check if the instance is modded (has a mod loader)
 const isModdedInstance = computed(() => {
   const r = runtime.value
   return !!(r.forge || r.fabricLoader || r.quiltLoader || r.neoForged)
 })
 
-// Check if Minecraft version changed
 const isMinecraftVersionChanged = computed(() => {
   return instance.value.runtime.minecraft !== edit.data.runtime.minecraft
 })
 
 async function onSave() {
-  // If Minecraft version changed and instance is modded with mods installed, show upgrade dialog
   if (isMinecraftVersionChanged.value && isModdedInstance.value && mods.value.length > 0) {
     showModUpgradeDialog({ minecraftVersion: edit.data.runtime.minecraft })
   } else {
@@ -215,10 +211,8 @@ async function onSave() {
 
 async function onUpgradeMods() {
   await edit.save()
-  // Trigger mod upgrade check with current runtime
   const policy = upgradePolicy.value as 'modrinth' | 'curseforge' | 'modrinthOnly' | 'curseforgeOnly'
   await checkUpgrade({ skipVersion: skipVersion.value, policy })
-  // Disable mods that don't have an available update for the new version
   const modsToDisable = getModsWithoutUpgrade()
   if (modsToDisable.length > 0) {
     disableMods({ path: instance.value.path, files: modsToDisable })
@@ -290,7 +284,6 @@ useBeforeLeave(() => {
   return true
 })
 
-// Page compact
 const compact = injection(kCompact)
 onMounted(() => {
   compact.value = true

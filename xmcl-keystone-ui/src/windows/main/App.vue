@@ -10,13 +10,6 @@
       }"
     >
     </div>
-    <!-- Disco: the shell is chosen by the "Envanter Temasi" setting.
-         The classic branch is the original layout. The inventory branch
-         renders no top bar, no menu bar and no left icon bar; the
-         functions those carried are reached through the hotbar menu slot
-         and the Esc pause menu. Everything below the shell - dialogs,
-         notifier, context menu, task dialog - is shared, so both layouts
-         keep every feature. -->
     <template v-if="!inventoryThemeEffective">
     <AppSystemBar :back="false" />
     <AppMenuBar />
@@ -24,12 +17,6 @@
       class="app-layout flex-grow relative flex overflow-auto"
       :class="[layoutClasses, { 'workspace-side-panel-attached': hasAttachedWorkspacePanel }]"
     >
-      <!-- Disco (task 4): the sidebar renders in the Classic style only.
-           The conditional Notch render was removed with the "Sidebar Style"
-           setting. The Notch implementation itself is kept untouched:
-           <AppSideBarClassic v-if="sidebarStyle === 'classic'" />
-           <AppSideBarNotch v-else />
-      -->
       <AppSideBarClassic />
       <main class="relative flex max-h-full flex-1 flex-col overflow-auto" :class="mainClasses">
         <router-view v-slot="{ Component }">
@@ -42,8 +29,6 @@
     </template>
     <template v-else>
       <div class="inventory-shell">
-        <!-- The window strip replaces the drag area and window buttons that
-             AppSystemBar carries in the classic layout. -->
         <AppInventoryTitleBar />
         <main class="inventory-shell__main">
           <router-view v-slot="{ Component }">
@@ -53,10 +38,6 @@
           </router-view>
         </main>
         <AppHotbar />
-        <!-- Order matters: AppMinecraftKeys is mounted first so its capture
-             phase window listener is registered before the pause menu's. While
-             the Minecraft-keys mode is on, Esc closes that mode and the event
-             is consumed there; the pause menu then never sees it. -->
         <AppMinecraftKeys />
         <AppPauseMenu />
       </div>
@@ -152,8 +133,6 @@ const lazyDialogComponents = {
 const showSetup = ref(location.search.indexOf('bootstrap') !== -1)
 const { state } = injection(kSettingsState)
 const dialogModel = injection(kDialogModel)
-// Disco: "Envanter Temasi" - the inventory layout replaces the classic shell.
-// Effective value only: it also stays false while Beta Mode is off.
 const { inventoryThemeEffective } = useSettings()
 const lazyDialogComponent = computed(() => lazyDialogComponents[dialogModel.current.value.dialog as keyof typeof lazyDialogComponents])
 const developerMode = computed(() => state.value?.developerMode ?? false)
@@ -162,17 +141,10 @@ const developerMode = computed(() => state.value?.developerMode ?? false)
 provide('streamerMode', useLocalStorage('streamerMode', false, { writeDefaults: false }))
 provide(kLocalizedContent, useLocalizedContentControl())
 provide(kInstanceLauncher, useInstanceLauncher())
-// Disco (fix): the backup-cleanup commit removed the kUpdateSettings provide
-// from Setting.vue but AppMenuBar (added in the same commit) still injects it,
-// so the menu bar crashed on every app start. Provide it app-wide here so
-// AppMenuBar and the update settings UI share one instance.
 provide(kUpdateSettings, useUpdateSettings())
 
-// User profile dialog — moved from AppSystemBarUserMenu to App root
 const userMenu = useUserMenuControl()
 const userProfileDialogShown = userMenu.shown
-// Diyalog kapandiginda paylasilan modul refini guncelle: eskiden @input yerel
-// degiskene yazildigi icin diyalog bir kez kapaninca bir daha acilmiyordu.
 function onUserProfileDialogInput(value: boolean) {
   userMenu.shown.value = value
 }
@@ -182,7 +154,6 @@ const hasAttachedWorkspacePanel = computed(
 )
 provide(UserSkinRenderPaused, computed(() => !userProfileDialogShown.value && route.path !== '/me'))
 
-// Bind Ctrl/Cmd+Shift+C to open the command palette.
 useCommandPaletteHotkey()
 
 const defaultColor = useInstanceGroupDefaultColor()
@@ -195,7 +166,6 @@ provide(kInFocusMode, computed({
     const less = isLessThan490px.value
     const isDashboard = modes.value[basename(path.value)]
     if (isDashboard === undefined) {
-      // Disco: default to the dashboard (Prism-style grid) instead of focus.
       return false
     }
     if (less) {
@@ -241,7 +211,6 @@ watch(dark, (newVal) => {
 }, { immediate: true })
 
 const tutor = injection(kTutorial)
-// Set theme and start tutorial
 const onReady = async (data: any) => {
   await nextTick()
   showSetup.value = false
@@ -259,10 +228,8 @@ const onReady = async (data: any) => {
   tutor.start()
 }
 
-// color theme sync
 const { isDark } = injection(kTheme)
 
-// Notifier
 const { notify } = useNotifier()
 useDefaultErrorHandler(notify)
 useAuthProfileImportNotification(notify)

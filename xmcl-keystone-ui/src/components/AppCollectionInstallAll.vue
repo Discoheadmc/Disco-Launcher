@@ -27,7 +27,6 @@ import { RuntimeVersions } from '@xmcl/instance'
 import { CollectionContentType } from '@xmcl/runtime-api'
 
 const props = defineProps<{
-  /** The market items currently shown for the selected collection. */
   items: ProjectEntry[]
   contentType: CollectionContentType
   runtime: RuntimeVersions
@@ -40,7 +39,6 @@ const { show } = useDialog(InstanceInstallDialog)
 const resolving = ref(false)
 const entries = computed(() => marketItemsToEntries(props.items))
 
-/** provider:projectId -> display title, for naming incompatible projects. */
 const titleByKey = computed(() => {
   const map = new Map<string, string>()
   for (const item of props.items) {
@@ -76,8 +74,6 @@ async function onInstallAll() {
       return { id: key, name: titleByKey.value.get(key) || s.entry.projectId }
     })
 
-    // Route through the instance-install dialog: the user reviews the computed
-    // manifest — and any incompatible projects — then confirms before install.
     if (files.length > 0 || incompatible.length > 0) {
       show({
         type: 'updates',

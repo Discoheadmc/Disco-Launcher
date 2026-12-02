@@ -10,17 +10,6 @@ import { AnyError } from '@/util/error'
 export const InstanceEditInjectionKey: InjectionKey<ReturnType<typeof useInstanceEdit>> =
   Symbol('InstanceEdit')
 
-/**
- * Convert `undefined` properties to `null` so a "reset to global" edit survives
- * Electron's IPC boundary.
- *
- * Electron serializes IPC payloads with the structured clone algorithm, which
- * silently drops object properties whose value is `undefined`. The settings UI
- * resets an instance override to the global default by setting the field to
- * `undefined`; without this conversion that key would never reach the main
- * process and the override would stay in `instance.json`. `null` is preserved
- * by IPC and is treated as an explicit reset by `computeInstanceEditChanges`.
- */
 function nullifyUndefined<T extends Record<string, any>>(payload: T): T {
   const result: Record<string, any> = {}
   for (const key of Object.keys(payload)) {
@@ -30,12 +19,6 @@ function nullifyUndefined<T extends Record<string, any>>(payload: T): T {
   return result as T
 }
 
-/**
- * Edit the instance data model.
- *
- * @param instance The instance to edit
- * @returns The instance edit data
- */
 export function useInstanceEdit(
   instance: Ref<Instance>,
   edit: (instance: EditInstanceOptions & { instancePath: string }) => Promise<void>,
@@ -575,7 +558,6 @@ export function useInstanceEditVersions(
       runtime.labyMod = version
       if (version) {
         data.version = ''
-        // Select all other to empty
         runtime.quiltLoader = runtime.fabricLoader = ''
         runtime.neoForged = ''
         runtime.optifine = ''

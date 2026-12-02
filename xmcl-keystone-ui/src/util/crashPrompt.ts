@@ -64,15 +64,6 @@ ${log}
   }
 }
 
-/**
- * Prompt for the launcher's built-in agent (NOT an external chat).
- *
- * Unlike {@link getCrashPrompt}, this deliberately omits the "you are a crash
- * assistant", locale, and "contact the developers" boilerplate: the agent
- * already gets that from its system prompt + session-context snapshot, and is
- * instructed to reply in the user's locale. Here we only hand it the failure
- * it is looking at and point it at the actions it can actually take.
- */
 export function getCrashAgentPrompt(
   crash: string,
   log: string,

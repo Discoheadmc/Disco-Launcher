@@ -6,7 +6,6 @@
     transition="fade-transition"
     content-class="elevation-0"
   >
-    <!-- Login Window Container: height follows the content (no fixed 680px slab) -->
     <div
       class="flex flex-col w-full transition-all duration-300"
       :class="addService ? 'h-[80vh] max-h-[800px]' : 'h-auto'"
@@ -93,10 +92,6 @@ watch(isShown, (v) => {
   if (!v) {
     addService.value = false;
     options.value = undefined;
-    // Dismissing the dialog while a login (e.g. device code / OAuth flow)
-    // is in-flight would otherwise leave the backend login blocked
-    // waiting for user interaction that will never come. Abort it so
-    // the lock is released. No-op if no login is in progress.
     abortLogin();
   }
 });

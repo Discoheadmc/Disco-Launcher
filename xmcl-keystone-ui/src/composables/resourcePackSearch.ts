@@ -14,9 +14,6 @@ import { useLocalStorage } from '@vueuse/core'
 import { LocalSort } from './sortBy'
 import { mergeSorted } from '@/util/sort'
 
-/**
- * Represent a mod project
- */
 export type ResourcePackProject = ProjectEntry<InstanceResourcePack>
 
 function useLocalSearch(enabled: Ref<InstanceResourcePack[]>, disabled: Ref<InstanceResourcePack[]>, {

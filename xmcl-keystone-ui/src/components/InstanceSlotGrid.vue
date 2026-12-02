@@ -1,16 +1,9 @@
 <template>
-  <!-- Disco: Inventory-theme instance slots. One square slot per instance, the
-       icon centered, the name always shown underneath (it never vanishes, so
-       the grid stays readable even with long names). Small badges carry the
-       running / needs-install state. Hover shows the full name as a tooltip
-       when the label is truncated. -->
   <div
     ref="gridRef"
     class="slot-grid"
     data-testid="instance-slot-grid"
   >
-    <!-- Disco: empty state with a direct "Oyun Oluştur" entry (the classic
-         grid relies on the toolbar button; the inventory home has none). -->
     <div
       v-if="displayInstances.length === 0"
       class="slot-grid__empty"
@@ -98,8 +91,6 @@ const { isRunning } = injection(kInstanceLaunchCoordinator)
 const running = isRunning as (path: string) => boolean
 const { show: showAddInstance } = useDialog(AddInstanceDialogKey)
 
-// Disco: native HTML5 drag & drop reorders the display order (session-only -
-// see useInstances). No drag library, no dependency.
 const dragFrom = ref(-1)
 const dragOver = ref(-1)
 function onDragStart(e: DragEvent, index: number) {
@@ -126,7 +117,6 @@ function onDragEnd() {
   dragOver.value = -1
 }
 
-/** "sürüm · mod yükleyici" meta below the slot name (short loader name). */
 function loaderText(inst: Instance) {
   const r = inst.runtime
   if (r.forge) return 'Forge'
@@ -143,7 +133,6 @@ const emit = defineEmits<{
 const gridRef = ref<HTMLElement>()
 const selectedPath = selectedInstance
 
-// Icon cache - getInstanceIcon must not run again on every render.
 const instanceIconMap = computed(() => {
   const map = new Map<string, string>()
   for (const inst of displayInstances.value) {

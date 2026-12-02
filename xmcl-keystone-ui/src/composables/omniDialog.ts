@@ -8,8 +8,6 @@ const commandInput = ref('')
 const agentInput = ref('')
 
 export function useOmniDialog() {
-  // Registers under the shared dialog model so opening the omni surface
-  // closes any other useDialog-based dialog, and vice versa.
   const { isShown: shown, show: showDialog, hide: close } = useDialog<OmniDialogMode>('omni')
 
   function open(nextMode: OmniDialogMode) {

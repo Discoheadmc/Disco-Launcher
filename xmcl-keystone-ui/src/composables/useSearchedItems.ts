@@ -50,10 +50,8 @@ export function useSearchedItems(options: UseSearchedItemsOptions) {
   const sources = computed(() => getStoreSources(omitSources.value, modrinthCategories.value, curseforgeCategory.value))
   const config = injection(kSWRVConfig)
 
-  // FTB
   const { refreshing: ftbLoading, data: ftbData } = useFeedTheBeast(reactive({ keyword: query }))
 
-  // FTB
   type StoreProject = ExploreProjectModern & { sortMetrics: StoreSortMetrics }
   const ftbItems = shallowRef<StoreProject[]>([])
   watch([ftbData, page], async ([packs, pageNum], _, onCleanup) => {
@@ -69,7 +67,6 @@ export function useSearchedItems(options: UseSearchedItemsOptions) {
       return
     }
 
-    // each page show 5 items
     const offset = (pageNum - 1) * 5
 
     const result = await Promise.all(packs.packs.slice(offset, offset + 5).map(async (p: any) => {
@@ -97,7 +94,6 @@ export function useSearchedItems(options: UseSearchedItemsOptions) {
     if (!cancelled) ftbItems.value = result
   }, { immediate: true })
 
-  // Modrinth
   const {
     error: searchError,
     refreshing: isModrinthSearching,
@@ -116,7 +112,6 @@ export function useSearchedItems(options: UseSearchedItemsOptions) {
     pageSize,
   )
 
-  // Curseforge
   const { projects: curseforgeProjects, pages: curseforgePageCount, isValidating: isCurseforgeSearching } = useCurseforge(
     computed(() => getCurseforgeClassId(contentType.value)),
     query,
@@ -128,7 +123,6 @@ export function useSearchedItems(options: UseSearchedItemsOptions) {
     pageSize,
   )
 
-  // Mappings for search results
   const mappings = ref<Record<string, { name: string; description: string }>>({})
 
   watch([projects, curseforgeProjects], async ([modrinthProjects, cfProjects]) => {
@@ -205,7 +199,6 @@ export function useSearchedItems(options: UseSearchedItemsOptions) {
     })
 
     const results = { modrinth: modrinths, curseforge: curseforges, ftb: ftbItems.value }
-    // A single provider's server-side ordering must survive unchanged across pages.
     if (sources.value.length === 1) return results[sources.value[0]]
     return mergeStoreResults(sources.value.map(source => results[source]), modrinthSort.value)
   })

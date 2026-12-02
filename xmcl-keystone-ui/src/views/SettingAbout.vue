@@ -2,7 +2,6 @@
   <section class="about">
     <SettingCard>
       <div class="pa-4">
-        <!-- Logo + name + tagline -->
         <div class="d-flex align-center flex-wrap gap-4 mb-6">
           <v-img
             :src="logo"
@@ -26,7 +25,6 @@
           </div>
         </div>
 
-        <!-- Version info card -->
         <div class="surface-panel p-4 mb-6">
           <div class="d-flex align-center justify-space-between mb-2">
             <div class="text-sm font-weight-medium opacity-80">{{ t('setting.aboutPage.version') }}</div>
@@ -40,8 +38,6 @@
             <div class="text-sm font-weight-medium opacity-80">{{ t('setting.aboutPage.account') }}</div>
             <div class="text-sm">{{ accountLabel }}</div>
           </div>
-          <!-- Disco Launcher: turning streamer mode on removes this button, so
-               no account detail can be pasted into a chat or a bug report. -->
           <v-btn
             v-if="!streamerMode"
             class="mt-3"
@@ -55,7 +51,6 @@
           </v-btn>
         </div>
 
-        <!-- Action links -->
         <div class="d-flex flex-wrap gap-2 mb-6">
           <v-btn
             v-for="link in links"
@@ -71,7 +66,6 @@
           </v-btn>
         </div>
 
-        <!-- Special thanks + license + legal -->
         <div class="text-caption opacity-70 mb-1">
           {{ t('setting.aboutPage.thanks') }}: {{ t('setting.aboutPage.thanksList') }}
         </div>
@@ -105,7 +99,6 @@ const { notify } = useNotifier()
 const { t } = useI18n()
 
 const version = computed(() => env.value?.version ?? '')
-/** "0.1.0-beta" reads as "0.1.0 Beta"; a plain version passes through. */
 const versionDisplay = computed(() => {
   const raw = version.value
   if (!raw) return ''
@@ -120,7 +113,6 @@ const platformLabel = computed(() => {
   const arch = env.value?.arch
   return arch ? `${name} ${arch}` : name
 })
-/** The account email is masked; only the MC nickname is shown in clear. */
 const maskedUsername = computed(() => {
   const username = userProfile.value?.username ?? ''
   if (!username) return ''
@@ -136,11 +128,6 @@ const accountLabel = computed(() => {
   return nickname || account || '—'
 })
 
-/**
- * The account kind only - never the email, not even masked, and never a
- * path that carries the OS user name. The copied text is meant to be
- * pasted into bug reports and chats.
- */
 const accountKindLabel = computed(() => {
   const authority = userProfile.value?.authority ?? ''
   if (!authority) return '—'
@@ -149,12 +136,10 @@ const accountKindLabel = computed(() => {
     : t('setting.aboutPage.accountOffline')
 })
 
-/** Anything copied with the OS user name replaced by %USERNAME%. */
 function maskUserPaths(text: string) {
   return text.replace(/([A-Za-z]:\\Users\\)[^\\/]+/gi, '$1%USERNAME%')
 }
 
-/** The one place the Discord invite lives. */
 const DISCORD_INVITE_URL = 'https://discord.gg/xU9rNDxNQf'
 
 const links = computed(() => [
@@ -169,8 +154,6 @@ function copyInfo() {
     `${t('setting.aboutPage.platform')}: ${platformLabel.value}`,
     `${t('setting.aboutPage.account')}: ${accountKindLabel.value}`,
   ].join('\n'))
-  // The packaged build is not a secure context, so navigator.clipboard does
-  // not exist there; the window controller's clipboard is the app's own.
   if (windowController?.writeClipboard) {
     try {
       windowController.writeClipboard(text)

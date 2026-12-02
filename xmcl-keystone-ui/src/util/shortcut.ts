@@ -77,7 +77,6 @@ export function matchShortcut(e: KeyboardEvent, parsed: ParsedShortcut): boolean
   if (parsed.shift !== hasShift) return false
   if (parsed.alt !== hasAlt) return false
 
-  // Modifier-only shortcut (e.g. Ctrl+Shift)
   if (!parsed.key) {
     return e.key === 'Control' || e.key === 'Shift' || e.key === 'Alt' || e.key === 'Meta'
   }

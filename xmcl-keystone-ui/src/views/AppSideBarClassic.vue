@@ -49,7 +49,6 @@
 
     <div class="sidebar__divider" />
 
-    <!-- Instances: single launcher button with popover list -->
     <div
       v-roving-tabindex
       role="group"
@@ -181,9 +180,6 @@ function goBack() {
   back()
 }
 
-// Global hotkey: Alt+Left arrow goes back, mirroring the back button.
-// Ignored when focus is inside a text input / textarea / contenteditable
-// so users editing text aren't surprised by an unwanted navigation.
 useEventListener(window, 'keydown', (e: KeyboardEvent) => {
   if (!e.altKey || e.key !== 'ArrowLeft') return
   if (e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -196,8 +192,6 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
   goBack()
 })
 
-// gh #1396 auto-scroll was for the old always-visible instance strip; the
-// popover list scrolls natively now.
 </script>
 
 <style scoped>

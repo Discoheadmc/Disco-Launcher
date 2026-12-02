@@ -1,13 +1,11 @@
 <template>
   <SettingCard>
-    <!-- Group: Download Source & Connection -->
     <div class="setting-group" data-testid="setting-group-connection">
       <div class="setting-group__header">
         <v-icon size="16">public</v-icon>
         <span>{{ t('setting.groupConnection') }}</span>
       </div>
       <div class="setting-group__body">
-        <!-- Download Source -->
         <SettingItemSelect
           v-model="apiSetsPreference"
           :title="''"
@@ -28,7 +26,6 @@
           </template>
         </SettingItemSelect>
 
-        <!-- Proxy Settings -->
         <SettingItemCheckbox
           :title="t('setting.useProxy')"
           :description="t('setting.useProxyDescription')"
@@ -77,10 +74,6 @@
       </div>
     </div>
 
-    <!-- Group: API Keys. Disco: developer-only - the launcher's own build
-         already carries a working key, so the entry field is for testing
-         personal keys. Hiding the group never deletes a stored key, and a
-         stored key keeps working. -->
     <div v-if="developerMode" class="setting-group" data-testid="setting-group-api-keys">
       <div class="setting-group__header">
         <v-icon size="16">vpn_key</v-icon>
@@ -148,9 +141,6 @@ const {
 } = useSettings()
 const { t } = useI18n()
 
-// Disco: user-provided CurseForge API key (Settings > Network > API Keys).
-// Edited locally and committed with an explicit Save so accidental typing
-// does not spam the settings file; applied live through the settings state.
 const { state: settingsState } = injection(kSettingsState)
 const showCurseforgeKey = ref(false)
 const curseforgeKeyDraft = ref(settingsState.value?.curseforgeApiKey ?? '')

@@ -17,13 +17,8 @@ export const kInstanceModsContext: InjectionKey<ReturnType<typeof useInstanceMod
 function useInstanceModsMetadataRefresh(instancePath: Ref<string>, state: Ref<SharedState<ResourceState> | undefined>) {
   const lastUpdateMetadata = useLocalStorage<Record<string, number>>('instanceModsLastRefreshMetadata', {}, { deep: false, writeDefaults: false })
   const { refreshMetadata } = useService(InstanceModsServiceKey)
-  const expireTime = 1000 * 30 * 60 // 0.5 hour
+  const expireTime = 1000 * 30 * 60
 
-  // Resource hashes already accounted for in the current instance. A file whose
-  // hash is not here AND which carries no modrinth/curseforge source yet is a
-  // freshly added local file (the user dropped/copied a jar in) — it must be
-  // resolved right away instead of waiting out the 30-min throttle. Files that
-  // already have a source (installed from market / modpack) never trigger this.
   let attempted = new Set<string>()
   let attemptedPath = ''
 
@@ -50,9 +45,6 @@ function useInstanceModsMetadataRefresh(instancePath: Ref<string>, state: Ref<Sh
 
   async function update() {
     lastUpdateMetadata.value[instancePath.value] = Date.now()
-    // Mark everything currently present as attempted before refreshing so the
-    // `revalidate()` inside `refreshMetadata` (which re-emits `filesUpdates`)
-    // doesn't loop back into another refresh.
     markAllAttempted()
     await refreshMetadata(instancePath.value)
   }
@@ -142,7 +134,6 @@ export function useInstanceMods(instancePath: Ref<string>, instanceRuntime: Ref<
     const allows = getAllowedLoaders(runtimeVersions, newItems)
 
     for (const item of newItems) {
-      // Update icon map
       newIconMap[item.modId] = item.icon
       newIconMap[basename(item.path)] = item.icon
       if (item.enabled) {
@@ -158,7 +149,6 @@ export function useInstanceMods(instancePath: Ref<string>, instanceRuntime: Ref<
     provideRuntime.value = markRaw(runtime)
   }
 
-  // mod duplication detect
   const conflicted = computed(() => {
     const dict: Record<string, ModFile[]> = {}
 
@@ -171,7 +161,6 @@ export function useInstanceMods(instancePath: Ref<string>, instanceRuntime: Ref<
       dict[id].push(mod)
     }
 
-    // remove all the key with only one value
     for (const key in dict) {
       if (dict[key].length === 1) {
         delete dict[key]
@@ -267,9 +256,6 @@ export function useInstanceMods(instancePath: Ref<string>, instanceRuntime: Ref<
     return waitForSnapshot(mods => modsRaw.value !== previous && (!predicate || predicate(mods)))
   }
 
-  /**
-   * Enable the given mod files together with their dependency mods.
-   */
   function enable(options: { path: string; files: string[] }) {
     const target = mods.value.filter(m => options.files.includes(m.path))
     const files = target.length > 0
@@ -278,10 +264,6 @@ export function useInstanceMods(instancePath: Ref<string>, instanceRuntime: Ref<
     return enableMods({ path: options.path, files })
   }
 
-  /**
-   * Disable the given mod files together with their dependency mods that are no
-   * longer required by any other enabled mod.
-   */
   function disable(options: { path: string; files: string[] }) {
     const target = mods.value.filter(m => options.files.includes(m.path))
     const files = target.length > 0

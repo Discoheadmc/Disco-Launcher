@@ -297,10 +297,6 @@ export function useSettings() {
     set: (v) => state.value?.quickActionShortcutSet(v),
   })
 
-  // Disco: UI identity toggles. Applied immediately - the shell reads a
-  // computed, so flipping either one re-renders the layout with no restart.
-  // Defaults match the runtime schema (both true); an absent key in an old
-  // setting.json still resolves to true here.
   const inventoryTheme = computed({
     get: () => state.value?.inventoryTheme ?? true,
     set: (v) => state.value?.inventoryThemeSet(v),
@@ -310,10 +306,6 @@ export function useSettings() {
     set: (v) => state.value?.dashboardHomeSet(v),
   })
 
-  // Disco Launcher: Beta Mode gate. The two layout features below only run
-  // while Beta Mode is on; every consumer reads the effective value, never
-  // the raw key. Existing installs are migrated once when setting.json is
-  // loaded (xmcl-runtime/settings/pluginSettings.ts).
   const betaMode = computed({
     get: () => state.value?.betaMode ?? false,
     set: (v) => state.value?.betaModeSet(v),

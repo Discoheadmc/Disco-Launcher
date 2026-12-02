@@ -45,7 +45,7 @@ export function useImageDialog() {
 
   const totalImages = computed(() => all.value.length)
   const hasMultipleImages = computed(() => all.value.length > 1)
-  const currentIndex = computed(() => index.value + 1) // 1-based for display
+  const currentIndex = computed(() => index.value + 1)
 
   return {
     showAll,

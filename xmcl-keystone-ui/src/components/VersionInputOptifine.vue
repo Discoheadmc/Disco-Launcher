@@ -16,7 +16,6 @@ const items = computed(() => {
   const filtered = versions.value.filter(v => (v.mcversion.endsWith('.0') ? v.mcversion.slice(0, v.mcversion.length - 2) : v.mcversion) === props.minecraft) ?? []
   return filtered.sort((a, b) => {
     const { patch, type } = a
-    // compare type first and then the patch
     const result = type.localeCompare(b.type)
     if (result === 0) {
       return -patch.localeCompare(b.patch)

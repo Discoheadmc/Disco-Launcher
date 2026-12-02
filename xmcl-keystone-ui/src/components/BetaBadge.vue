@@ -1,6 +1,4 @@
 <template>
-  <!-- Disco Launcher: marks the experimental features gated by Beta Mode.
-       Small, square-cornered, uppercase, thin frame, accent color. -->
   <span class="beta-badge" :class="props.class">
     <slot>{{ label }}</slot>
   </span>
@@ -11,7 +9,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
-  /** Overrides the default "Beta" label (already localized). */
   label?: string
   class?: string
 }>()

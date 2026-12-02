@@ -109,7 +109,6 @@ const onIncr = (minor: boolean = false) => {
     inc(modpackMetadata.modpackVersion, minor ? 'minor' : 'patch') || modpackMetadata.modpackVersion
 }
 
-// Gamepad X on the modpack tab exports the modpack.
 const { exportModpack } = injection(kModpackExport)
 useGamepadAction('X', {
   label: () => t('modpack.export'),

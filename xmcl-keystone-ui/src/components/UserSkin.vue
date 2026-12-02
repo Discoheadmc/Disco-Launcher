@@ -17,7 +17,6 @@
         />
       </v-fab-transition>
     </div>
-    <!-- Slim/Classic toggle (top-right, hover only) -->
     <transition name="fade-transition">
       <v-btn-toggle
         v-if="!hideControls && hover && canUploadSkin"

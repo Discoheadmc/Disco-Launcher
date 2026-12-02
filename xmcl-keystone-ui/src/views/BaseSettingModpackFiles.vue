@@ -332,7 +332,6 @@ watch(environments, (val) => {
   modpackMetadata.filesEnvironments = val
 })
 
-// loading
 const { refreshMetadata: refreshMods } = useService(InstanceModsServiceKey)
 const { refreshMetadata: refreshResourcePacks } = useService(InstanceResourcePacksServiceKey)
 const { refreshMetadata: refreshShaderPacks } = useService(InstanceShaderPacksServiceKey)
@@ -437,7 +436,7 @@ const totalSize = computed(() => {
   const existed = selectedPaths.value
   return leaves.value
     .filter((n) => existed.has(n.path))
-    .filter((n) => !n?.curseforge && !n.data?.downloads /* || !canExport(n.data) */)
+    .filter((n) => !n?.curseforge && !n.data?.downloads)
     .map((l) => l.size)
     .reduce((a, b) => a + b, 0)
 })

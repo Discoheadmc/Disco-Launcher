@@ -41,10 +41,8 @@ export function useModDependenciesCheck(path: Ref<string>, runtime: Ref<RuntimeV
     for (const [sha1, version] of Object.entries(versions)) {
       for (const dep of version.dependencies) {
         if (dep.dependency_type === 'required') {
-          // Check this dep existed in the installed mods
           const depMod = mods.find(m => m.modrinth?.projectId === dep.project_id)
           if (!depMod) {
-            // If not, add it to the deps list
             if (dep.version_id) {
               deps[dep.project_id] = dep.version_id
             } else if (!deps[dep.project_id]) {
@@ -134,33 +132,7 @@ export function useModDependenciesCheck(path: Ref<string>, runtime: Ref<RuntimeV
       checkCurseforgeDependencies(mods, runtimes, result),
     ])
 
-    // const similarAppend: InstanceFileUpdate[] = []
-    // for (const f of result) {
-    //   similarAppend.push(f)
-    //   if (f.path.startsWith('/mods')) {
-    //     const fileName = f.path.substring(6)
-    //     const filtered = fuzzy(fileName, mods, {
-    //       extract: (m) => m.path.substring(6),
-    //     })
-    //     const bestMatched = filtered[0]
-    //     if (bestMatched) {
-    //       similarAppend.push({
-    //         operation: 'remove',
-    //         file: {
-    //           path: bestMatched.original.path,
-    //           hashes: {
-    //             sha1: bestMatched.original.hash,
-    //           },
-    //         },
-    //       })
-    //     }
-    //   }
-    // }
 
-    // A dependency can be reported by more than one installed mod (and the
-    // Modrinth / CurseForge checks run in parallel). Keep one file per
-    // dependency project so an install plan can never contain two versions
-    // of the same mod.
     installation.value = deduplicateModDependencyInstallations(result)
     checked.value = true
     operation.begin(_path)

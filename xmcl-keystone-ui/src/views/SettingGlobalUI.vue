@@ -1,25 +1,12 @@
 <template>
   <div>
     <SettingCard class="mb-4" :title="t('setting.uiLayout.name')" icon="dashboard">
-      <!-- Disco (task 4): the "Sidebar Style" (Classic/Notch) selector was
-           removed - the sidebar always renders in the Classic style. Position
-           and pinned-instance settings remain. -->
-
-      <!-- Düzen group: always visible while Beta Mode is on. Never hidden by
-           the layout switches themselves, so nobody can lock themselves out
-           of the toggles that brought them here. -->
       <div v-if="betaMode" class="setting-group" data-testid="setting-group-layout">
         <div class="setting-group__header">
           <v-icon size="16">dashboard</v-icon>
           <span>{{ t('setting.uiLayout.name') }}</span>
         </div>
         <div class="setting-group__body">
-          <!-- Disco: UI identity toggles. Independent switches - all four
-               combinations must work, and "off + off" is the classic layout
-               exactly as it was before this feature existed. Disco Launcher:
-               the layout readers check the effective value, so flipping the
-               gate off restores the classic layout without touching these
-               toggles. -->
           <SettingItem :description="t('setting.uiLayout.inventoryThemeHint')">
             <template #title>
               {{ t('setting.uiLayout.inventoryTheme') }}
@@ -48,9 +35,6 @@
         </div>
       </div>
 
-      <!-- Kenar Çubuğu group: hidden while the Envanter Teması is active
-           (Beta Mode on AND the theme on) - that layout has no sidebar. The
-           stored position choice is never cleared, it simply hides. -->
       <div v-if="!inventoryThemeActive" class="setting-group" data-testid="setting-group-sidebar">
         <div class="setting-group__header">
           <v-icon size="16">view_sidebar</v-icon>
@@ -59,9 +43,6 @@
         <div class="setting-group__body">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
             <div class="md:col-span-5 flex justify-center items-center">
-              <!-- Live Preview: built from theme tokens so it stays readable
-                   in both themes (the old fixed #f5f5f5 box plus a Vuetify 2
-                   grey--text caption was unreadable on a dark surface). -->
               <div class="sidebar-preview-container elevation-1 rounded-lg">
                 <div class="sidebar-preview-wrapper">
                   <div
@@ -89,7 +70,6 @@
               </div>
             </div>
             <div class="md:col-span-7">
-              <!-- Position -->
               <SettingItem :title="t('setting.sidebarPosition')">
                 <template #action>
                   <v-btn-toggle
@@ -111,9 +91,6 @@
               </SettingItem>
 
               <v-divider class="my-2" />
-              <!-- Show Only Pinned Instances. Only the classic sidebar reads
-                   it (AppSideBarInstances / Notch / the instance menu), so
-                   it lives with the sidebar settings and hides with them. -->
               <SettingItem
                 :title="t('setting.sidebarShowOnlyPinned')"
                 :description="t('setting.sidebarShowOnlyPinnedHint')"
@@ -130,7 +107,6 @@
     <SettingCard class="mb-4" :title="t('setting.themeSettings')" icon="style">
       <AppearanceItems :theme="currentTheme" @save="onSave" />
 
-      <!-- Theme Store Management (always shown) -->
       <v-divider class="my-4" />
       <SettingItem
         :title="t('setting.themeStore.name')"
@@ -144,7 +120,6 @@
         </template>
       </SettingItem>
 
-      <!-- Stored Themes List -->
       <div v-if="storedThemes.length > 0" class="px-4 pb-2">
         <div class="text-caption grey--text mb-2">{{ t('setting.themeStore.savedThemes') }}</div>
         <div class="flex flex-wrap gap-2">
@@ -168,7 +143,6 @@
         {{ t('setting.themeStore.noSavedThemes') }}
       </div>
 
-      <!-- Save Theme Dialog -->
       <v-dialog v-model="showSaveDialog" max-width="400">
         <v-card :title="t('setting.themeStore.saveDialogTitle')">
           <v-card-text>
@@ -196,7 +170,6 @@
         </v-card>
       </v-dialog>
 
-      <!-- Load Theme Confirmation Dialog -->
       <v-dialog v-model="showLoadConfirmDialog" max-width="400">
         <v-card
           :title="t('setting.themeStore.loadConfirmTitle')"
@@ -262,9 +235,6 @@ const linuxTitlebar = computed({
   set: (v) => state.value?.linuxTitlebarSet(v),
 })
 
-// Disco: UI identity. Read straight off the shared settings state so the
-// switch reacts the moment the settings file is patched, and writes go
-// through the Settings setters (same path the other toggles use).
 const inventoryTheme = computed({
   get: () => state.value?.inventoryTheme ?? true,
   set: (v) => state.value?.inventoryThemeSet(v),
@@ -273,19 +243,10 @@ const dashboardHome = computed({
   get: () => state.value?.dashboardHome ?? true,
   set: (v) => state.value?.dashboardHomeSet(v),
 })
-// Disco Launcher: Beta Mode gate. The two toggles above only exist while the
-// gate is on; their readers elsewhere check the effective value, so turning it
-// off restores the classic layout right away.
 const betaMode = computed({
   get: () => state.value?.betaMode ?? false,
   set: (v) => state.value?.betaModeSet(v),
 })
-/**
- * The Envanter Teması is really on only when Beta Mode is on and the theme
- * switch is on — the same effective value the layout readers use. While it is
- * on the sidebar (and its settings) do not exist, so the "Kenar Çubuğu"
- * group hides without touching the stored position choice.
- */
 const inventoryThemeActive = computed(() => betaMode.value && inventoryTheme.value)
 function backToClassic() {
   inventoryTheme.value = false
@@ -296,7 +257,6 @@ function onSave() {
   saveCurrentTheme()
 }
 
-// --- Theme Store Management ---
 const showSaveDialog = ref(false)
 const showLoadConfirmDialog = ref(false)
 const newThemeName = ref('')
@@ -325,19 +285,12 @@ async function onDeleteTheme(name: string) {
   await deleteFromStore(name)
 }
 
-// --- UI Customization State ---
-// Disco (task 4): the sidebar style is fixed to Classic — the style, notch
-// align, auto-hide and scale settings were removed. The `sidebarSettings`
-// store still carries them (harmless, ignored by the layout) so the notch
-// implementation remains intact for a possible future re-introduction.
 const sidebarSettings = useInjectSidebarSettings()
 const sidebarPosition = sidebarSettings.position
 const sidebarShowOnlyPinned = sidebarSettings.showOnlyPinned
 const myStuffStyle = useLocalStorage('myStuffStyle', 'new', { writeDefaults: false }) as Ref<'old' | 'new'>
 
-// --- Computed Properties for UI Controls ---
 
-// Sidebar Position Selector
 const sidebarPositionIndex = computed({
   get: () => {
     const positions = ['left', 'right', 'top', 'bottom']
@@ -349,7 +302,6 @@ const sidebarPositionIndex = computed({
   },
 })
 
-// My Stuff Style Selector
 const myStuffStyles = ['old', 'new'] as const
 const myStuffStyleIndex = computed({
   get: () => myStuffStyles.indexOf(myStuffStyle.value as any),

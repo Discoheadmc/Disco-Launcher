@@ -14,12 +14,6 @@ export enum OverState {
 
 export type InstanceOrGroupData = InstanceGroupDataOrString
 
-/**
- * Global flag indicating whether an instance (or instance-group) is currently
- * being dragged. Used by the sidebar scroll container to enable mouse-wheel
- * scrolling while a drag is in progress (native HTML5 drag-and-drop does not
- * scroll containers automatically). See gh #1396.
- */
 export const isDraggingInstance = ref(false)
 
 export function useGroupDragDropState(emit: (event: 'arrange' | 'group' | 'drop-save', data: any) => void, inside?: MaybeRef<boolean | undefined>) {
@@ -27,7 +21,6 @@ export function useGroupDragDropState(emit: (event: 'arrange' | 'group' | 'drop-
   const dragover = ref(0)
   const overState = ref(undefined as OverState | undefined)
   const getOverState = (e: DragEvent, half = get(inside)) => {
-    // determine if this is drag on top 1/4 or bottom 1/4 of the target
     let state = undefined as OverState | undefined
     const rect = (e.target as HTMLElement).getBoundingClientRect()
 
@@ -121,11 +114,6 @@ export function useInstanceGroupDefaultColor() {
   })
 }
 
-/**
- * The pure grouping mutation operations. Does not install the reconciliation
- * watcher / migration hooks, so it is safe to call from multiple places (e.g.
- * the sidebar item context menu) without duplicating side effects.
- */
 export function useInstanceGroupOps() {
   const { groups: groupsData, groupsSet } = injection(kInstances)
 
@@ -138,9 +126,6 @@ export function useInstanceGroupOps() {
 
   const group = (from: string, to: InstanceOrGroupData) => {
     if (isEqualGroup(from, to)) return
-    // make from and to to be group
-    // the previous from should be removed
-    // the previous to should be the new group with the union of from and to
     const data = groupsData.value
     const newOrders = [] as InstanceOrGroupData[]
 
@@ -176,7 +161,6 @@ export function useInstanceGroupOps() {
 
   const move = (from: InstanceOrGroupData, to: InstanceOrGroupData, previous?: boolean) => {
     if (isEqualGroup(from, to)) return
-    // move a group or a instance around
     const data = groupsData.value
     const pivot = typeof to === 'string' ? to : to.id
     const newOrders = [] as InstanceOrGroupData[]
@@ -184,7 +168,6 @@ export function useInstanceGroupOps() {
     for (let i = 0; i < data.length; i++) {
       const current = data[i]
       if (typeof current === 'string') {
-        // move a group or inst to another inst
         if (previous) {
           if (current === pivot) {
             newOrders.push(from)
@@ -250,11 +233,6 @@ export function useInstanceGroupOps() {
     groupsSet(newOrders)
   }
 
-  /**
-   * Create a brand new group that contains only the given instance. The
-   * instance is removed from wherever it currently lives (top-level or another
-   * group) and a new named group is placed where it used to be.
-   */
   const createGroup = (from: string, name: string, color = '') => {
     const data = groupsData.value
     const newGroup: InstanceGroupData = {

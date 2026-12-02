@@ -9,7 +9,6 @@
       <div class="flex min-w-0 flex-1 flex-col">
         <HomeHeader ref="headerEl" class="sticky top-0 z-20" />
 
-        <!-- This is to fix strange hover color issue... -->
         <router-view v-slot="{ Component }">
           <transition
             name="fade-transition"
@@ -22,14 +21,6 @@
         </router-view>
       </div>
 
-      <!-- Disco: full-height instance actions panel (was inside Home.vue,
-           below the header). Its own Başlat/Durdur buttons are the single
-           launch entry now that the header pill is removed. -->
-      <!-- Disco: full-height instance actions panel (was inside Home.vue,
-            below the header). Its own Baslat/Durdur buttons are the single
-            launch entry now that the header pill is removed. In the inventory
-            theme this column becomes the tooltip-style detail panel; both
-            read the same shared action source. -->
       <InstanceTooltipPanel
         v-if="inventoryTheme && !dashboardHome"
         class="home-side-panel"
@@ -73,17 +64,11 @@ import { useGamepadInnerNav } from '@/composables/gamepad'
 
 const router = useRouter()
 
-// Disco: "Envanter Temasi" - the right column becomes the tooltip-style
-// detail panel instead of the classic action list. "Yeni Ana Ekran" hides that
-// column completely, because its own card carries every action.
 const { state } = injection(kSettingsState)
-// Disco Launcher: read the effective values (Beta Mode AND the feature key),
-// computed once in composables/setting.ts.
 const { inventoryThemeEffective, dashboardHomeEffective } = useSettings()
 const inventoryTheme = computed(() => inventoryThemeEffective.value)
 const dashboardHome = computed(() => dashboardHomeEffective.value)
 
-// Gamepad triggers (L2/R2) cycle through the instance pages.
 const HOME_GROUP = ['/', '/mods', '/resourcepacks', '/shaderpacks', '/save']
 useGamepadInnerNav({
   handler: (dir) => {
@@ -142,7 +127,6 @@ const { start, end } = useBlockSharedTooltip()
 const { arrivedState } = useScroll(containerRef)
 provide('scroll', arrivedState)
 
-// Scroll
 provide('scrollElement', containerRef)
 </script>
 
