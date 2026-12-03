@@ -39,6 +39,20 @@ describe('resolveElybyTarget', () => {
     expect(resolveElybyTarget('/auth/authenticate'))
       .toBe('https://authserver.ely.by/auth/authenticate')
   })
+
+  test('strips the apiRoot prefix the injector adds to session endpoints', () => {
+    expect(resolveElybyTarget(`/api/authlib-injector/sessionserver/session/minecraft/profile/${UUID}`))
+      .toBe(`https://authserver.ely.by/session/profile/${UUID}`)
+    expect(resolveElybyTarget('/api/authlib-injector/sessionserver/session/minecraft/join'))
+      .toBe('https://authserver.ely.by/session/join')
+    expect(resolveElybyTarget('/api/authlib-injector/api/profiles/minecraft'))
+      .toBe('https://authserver.ely.by/api/profiles/minecraft')
+  })
+
+  test('the metadata endpoint path itself is forwarded unchanged', () => {
+    expect(resolveElybyTarget('/api/authlib-injector'))
+      .toBe('https://authserver.ely.by/api/authlib-injector')
+  })
 })
 
 describe('startElybyAuthlibProxy', () => {

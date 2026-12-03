@@ -4,29 +4,47 @@ import { request as httpsRequest } from 'node:https'
 const ELYBY_ORIGIN = 'https://authserver.ely.by'
 const PROFILE_PATH_REGEX = /^\/sessionserver\/session\/minecraft\/profile\/([0-9a-fA-F-]+)$/
 
+const API_ROOT_PREFIX = '/api/authlib-injector'
+
 export function resolveElybyTarget(pathWithQuery: string): string {
   const queryIndex = pathWithQuery.indexOf('?')
   const path = queryIndex === -1 ? pathWithQuery : pathWithQuery.slice(0, queryIndex)
   const query = queryIndex === -1 ? '' : pathWithQuery.slice(queryIndex)
 
-  const profile = PROFILE_PATH_REGEX.exec(path)
+  let effective = path
+  if (path === API_ROOT_PREFIX) {
+    return ELYBY_ORIGIN + API_ROOT_PREFIX + query
+  }
+  if (path.startsWith(API_ROOT_PREFIX + '/')) {
+    effective = path.slice(API_ROOT_PREFIX.length)
+  }
+
+  const profile = PROFILE_PATH_REGEX.exec(effective)
   if (profile) {
     return ELYBY_ORIGIN + '/session/profile/' + profile[1] + query
   }
 
-  if (path === '/api/authlib-injector' || path.startsWith('/api/authlib-injector/')) {
-    return ELYBY_ORIGIN + pathWithQuery
+  if (effective.startsWith('/sessionserver/session/minecraft/')) {
+    return ELYBY_ORIGIN + '/session/' + effective.slice('/sessionserver/session/minecraft/'.length) + query
   }
 
-  if (path.startsWith('/https/')) {
-    return 'https://' + path.slice('/https/'.length) + query
+  if (effective === '/api/authlib-injector' || effective.startsWith('/api/authlib-injector/')) {
+    return ELYBY_ORIGIN + effective + query
   }
 
-  if (path.startsWith('/http/')) {
-    return 'http://' + path.slice('/http/'.length) + query
+  if (effective.startsWith('/https/')) {
+    return 'https://' + effective.slice('/https/'.length) + query
   }
 
-  return ELYBY_ORIGIN + pathWithQuery
+  if (effective.startsWith('/http/')) {
+    return 'http://' + effective.slice('/http/'.length) + query
+  }
+
+  if (effective === '/session/join' || effective === '/session/hasJoined' || effective.startsWith('/session/legacy/')) {
+    return ELYBY_ORIGIN + effective + query
+  }
+
+  return ELYBY_ORIGIN + effective + query
 }
 
 export interface ElybyAuthlibProxy {
