@@ -1,5 +1,5 @@
 import { MinecraftFolder, type LaunchOption as ResolvedLaunchOptions, type ResolvedVersion, type ServerOptions, type ResolvedServerVersion, createMinecraftProcessWatcher, generateArguments, generateArgumentsServer, launch, launchServer } from '@xmcl/core'
-import { AUTHORITY_DEV, type CreateLaunchShortcutOptions, type GameProcess, type LaunchService as ILaunchService, LaunchException, type LaunchOptions, LaunchServiceKey } from '@xmcl/runtime-api'
+import { AUTHORITY_DEV, type CreateLaunchShortcutOptions, type GameProcess, type LaunchService as ILaunchService, LaunchException, type LaunchOptions, LaunchServiceKey, AuthlibInjectorServiceKey, ELY_BY_INJECTOR_ALIAS } from '@xmcl/runtime-api'
 import { offline } from '@xmcl/user'
 import { ChildProcess, spawn } from 'child_process'
 import createDesktopShortcut, { type ShortcutOptions } from 'create-desktop-shortcuts'
@@ -21,6 +21,7 @@ import { IS_DEV } from '~/constant'
 import { normalizeCommandLine } from './utils/cmd'
 import { isSystemError } from '@xmcl/utils'
 import { VersionService } from './VersionService'
+import { AuthlibInjectorService } from '../authlibInjector/AuthlibInjectorService'
 import { LauncherApp } from '../app/LauncherApp'
 import { UTF8 } from '../util/encoding'
 import type { LaunchMiddleware } from './LaunchMiddleware'
@@ -48,6 +49,7 @@ export class LaunchService extends AbstractService implements ILaunchService {
     @Inject(kUserTokenStorage) private userTokenStorage: UserTokenStorage,
     @Inject(kEncodingWorker) private encoder: EncodingWorker,
     @Inject(VersionService) private versionService: VersionService,
+    @Inject(AuthlibInjectorService) private authlibInjector: AuthlibInjectorService,
   ) {
     super(app)
     this.launchHistory = new LaunchHistoryStore(this.getAppDataPath('launch-history'))
@@ -243,9 +245,12 @@ export class LaunchService extends AbstractService implements ILaunchService {
     }
 
     if (launchOptions.yggdrasilAgent) {
-      launchOptions.yggdrasilAgent.server = launchOptions.yggdrasilAgent.server === AUTHORITY_DEV
-        ? getAddress()
-        : launchOptions.yggdrasilAgent.server
+      const server = launchOptions.yggdrasilAgent.server
+      if (server === AUTHORITY_DEV) {
+        launchOptions.yggdrasilAgent.server = getAddress()
+      } else if (server === ELY_BY_INJECTOR_ALIAS) {
+        launchOptions.yggdrasilAgent.server = await this.authlibInjector.getElybyAuthlibServer()
+      }
       launchOptions.extraJVMArgs?.push(
         '-Dauthlibinjector.debug',
       )

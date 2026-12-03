@@ -1,7 +1,7 @@
 import type { Instance } from '@xmcl/instance'
 import { UserProfile } from '../entities/user.schema'
 import { LaunchException, LaunchOptions } from '../services/LaunchService'
-import { AUTHORITY_DEV } from './authority'
+import { AUTHORITY_DEV, ELY_BY_INJECTOR_ALIAS } from './authority'
 
 function tryParseUrl(url: string) {
   try {
@@ -15,7 +15,7 @@ export function getAuthlibInjectorServer(authority: string): string {
   try {
     const host = new URL(authority).host.toLowerCase()
     if (host === 'authserver.ely.by') {
-      return 'ely.by'
+      return ELY_BY_INJECTOR_ALIAS
     }
   } catch {
   }

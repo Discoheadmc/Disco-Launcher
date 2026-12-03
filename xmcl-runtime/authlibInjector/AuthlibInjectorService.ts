@@ -18,6 +18,7 @@ import { LauncherApp } from '../app/LauncherApp'
 import { validateSha256 } from '../util/fs'
 import { Tracker, onDownloadSingle } from '@xmcl/installer'
 import { getTracker } from '~/util/taskHelper'
+import { startElybyAuthlibProxy, type ElybyAuthlibProxy } from './elybyProxy'
 
 const AUTHLIB_ORG_NAME = 'org.to2mbn:authlibinjector'
 
@@ -37,6 +38,15 @@ export class AuthlibInjectorService extends AbstractService implements IAuthlibI
 
   async abortAuthlibInjectorInstall(): Promise<void> {
     this.#abortController.abort()
+  }
+
+  #elybyProxy: ElybyAuthlibProxy | undefined
+
+  async getElybyAuthlibServer(): Promise<string> {
+    if (!this.#elybyProxy) {
+      this.#elybyProxy = await startElybyAuthlibProxy()
+    }
+    return `http://127.0.0.1:${this.#elybyProxy.port}/api/authlib-injector`
   }
 
   @Lock('authlib-injector')
