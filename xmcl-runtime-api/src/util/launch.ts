@@ -110,7 +110,8 @@ export async function generateLaunchOptionsWithGlobal(
         jar: await track(token, getOrInstallAuthlibInjector, 'preparing-authlib', operationId),
         server: getAuthlibInjectorServer(userProfile.authority),
       }
-    } catch {
+    } catch (e) {
+      console.warn('[authlib-injector] In-game skin service is unavailable because the authlib injector could not be prepared.', e)
     }
   }
 
