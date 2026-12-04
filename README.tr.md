@@ -123,7 +123,7 @@ Sihirbazı hesap eklemeden bitirebilir, hesabı sonra ekleyebilirsiniz.
 İndiricileri Releases sayfasından indirin:
 <https://github.com/Discoheadmc/Disco-Launcher/releases>
 
-Windows için dosya adı `DiscoLauncher-Setup-0.1.0-beta.exe` şeklindedir. Yanında yayınlanan `.sha256` dosyasıyla indirmeyi çalıştırmadan önce doğrulayabilirsiniz.
+Windows için dosya adı `DiscoLauncher-Setup-0.1.0.exe` şeklindedir. Yanında yayınlanan `.sha256` dosyasıyla indirmeyi çalıştırmadan önce doğrulayabilirsiniz.
 
 Desteklenen platformlar:
 - Windows (NSIS yükleyici, x64)

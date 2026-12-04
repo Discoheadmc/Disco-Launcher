@@ -123,7 +123,7 @@ You can finish the wizard without adding an account and add one later.
 Download the installer for your system from the Releases page:
 <https://github.com/Discoheadmc/Disco-Launcher/releases>
 
-For Windows the file is named `DiscoLauncher-Setup-0.1.0-beta.exe`. A `.sha256` sidecar file is published next to it, so you can verify the download before running it.
+For Windows the file is named `DiscoLauncher-Setup-0.1.0.exe`. A `.sha256` sidecar file is published next to it, so you can verify the download before running it.
 
 Supported platforms:
 - Windows (NSIS installer, x64)
