@@ -19,30 +19,18 @@ import { buildModUpgradeManifest } from './modUpgradeManifest'
 import { useInstanceInstallOperation } from './instanceInstallOperation'
 
 export type UpgradePlan = {
-  /**
-   * The curseforge file
-   */
   file: File
 
   mod: ModFile
 
   updating: boolean
-  /**
-   * Relative filepath to the instance
-   */
   filePath: string
 } | {
-  /**
-   * The modrinth version
-   */
   version: ProjectVersion
 
   mod: ModFile
 
   updating: boolean
-  /**
-   * Relative filepath to the instance
-   */
   filePath: string
 }
 
@@ -64,8 +52,6 @@ export function useModUpgrade(
   })
 
   const skipVersion = useLocalStorage(computed(() => `${destinationPrefix}UpgradeSkipVersion:${path.value}`), false, { writeDefaults: false })
-  // Default to ignoring alpha/beta versions so mods upgrade to the latest stable release,
-  // keeping clients in sync with launchers that only ship stable updates.
   const releaseOnly = useLocalStorage(computed(() => `${destinationPrefix}UpgradeIgnoreAlphaBeta:${path.value}`), true, { writeDefaults: false })
   const upgradePolicy = useLocalStorage<'modrinth' | 'curseforge' | 'curseforgeOnly' | 'modrinthOnly'>(computed(() => `${destinationPrefix}UpgradePolicy:${path.value}`), 'modrinth', { writeDefaults: false })
 
@@ -98,26 +84,21 @@ export function useModUpgrade(
       mods = mods.filter(m => !shouldIgnored.has(m.curseforge!.projectId))
     }
 
-    // batch 8 curseforge requests each time
     const batch = 8
     for (let i = 0; i < mods.length; i += batch) {
       await Promise.allSettled(mods.slice(i, i + batch).map(async (mod) => {
         const gameVersion = runtime.minecraft
         const modLoaderType = destinationPrefix === 'mods' ? getCurseforgeModLoaderTypeFromRuntime(runtime) : FileModLoaderType.Any
-        // this is a curseforge project and installed
         const files = await swrvGet(`/curseforge/${mod.curseforge!.projectId}/files?gameVersion=${gameVersion}&modLoaderType=${modLoaderType}&index=0`, () => clientCurseforgeV1.getModFiles({
           modId: mod.curseforge!.projectId!,
           gameVersion,
           modLoaderType,
         }), cache, dedupingInterval)
-        // releaseType: 1 = release, 2 = beta, 3 = alpha
         const candidates = releaseOnly ? files.data.filter(f => f.releaseType === 1) : files.data
         if (candidates.length > 0) {
           const file = markRaw(candidates[0])
           const current = mod
           if (file.id !== current.curseforge?.fileId) {
-            // Key by modrinthId when available so it matches the item.id used by
-            // modSearch (which also prefers modrinthId over curseforgeId).
             const planKey = mod.modrinth?.projectId ?? mod.curseforge!.projectId.toString()
             if (!result[planKey]) {
               result[planKey] = {
@@ -164,9 +145,6 @@ export function useModUpgrade(
       gameVersions,
       loaders,
     })
-    // Modrinth's update endpoint returns the single latest version regardless of
-    // its release channel. When releaseOnly is set, fall back to the project's
-    // version list to pick the latest stable (version_type === 'release') version.
     const resolveReleaseVersion = async (mod: ModFile, candidate: ProjectVersion): Promise<ProjectVersion | undefined> => {
       if (!releaseOnly || candidate.version_type === 'release') {
         return candidate
@@ -180,7 +158,6 @@ export function useModUpgrade(
       if (!mod) return
       const resolved = await resolveReleaseVersion(mod, version)
       if (resolved && resolved.id !== mod.modrinth?.versionId) {
-        // this is the new version
         result[mod.modrinth!.projectId] = {
           version: markRaw(resolved),
           mod,
@@ -205,16 +182,11 @@ export function useModUpgrade(
   }
 
   const { refresh, refreshing, error } = useRefreshable<{ skipVersion: boolean; releaseOnly?: boolean; policy: 'curseforge' | 'modrinth' | 'curseforgeOnly' | 'modrinthOnly' }>(async ({ skipVersion, releaseOnly: releaseOnlyOpt, policy }) => {
-    // Refresh the mod platform metadata (modrinth/curseforge ids) first so that
-    // mods which haven't been resolved yet can be matched against the providers.
-    // Without this, a click on "check update" finds nothing and returns instantly.
     await updateMetadata()
 
     const onlyRelease = releaseOnlyOpt ?? releaseOnly.value
     const result: Record<string, UpgradePlan> = {}
 
-    // Skip manually disabled mods (.disabled), but include incompatible mods (.incompatible)
-    // so they can be re-enabled if an update becomes available
     const mods = new Set(instanceMods.value.filter(m => !m.path.endsWith('.disabled')))
     const runtimes = runtime.value
     const _path = path.value
@@ -270,10 +242,6 @@ export function useModUpgrade(
     })
   }
 
-  /**
-   * Get the list of enabled mod file paths that don't have an available upgrade plan.
-   * Used to disable mods without updates when switching MC versions.
-   */
   function getModsWithoutUpgrade(): string[] {
     const plansModPaths = new Set(
       Object.values(plans.value).map(p => p.mod.path),

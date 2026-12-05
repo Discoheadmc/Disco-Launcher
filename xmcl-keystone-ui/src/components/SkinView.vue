@@ -7,7 +7,6 @@
 </template>
 
 <script lang="ts" setup>
-// G2: skinview3d'yi ihtiyaç anında yükle — dynamic import (bundle splitting)
 let skinview3dModule: typeof import('skinview3d') | undefined
 async function getSkinview3d() {
   if (!skinview3dModule) skinview3dModule = await import('skinview3d')
@@ -35,8 +34,6 @@ const props = withDefaults(defineProps<{
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const data = { disposed: false }
-// G2: Animasyon constructor'ı yalnızca viewer yüklenince oluşturulur.
-// Dış computed'ı sync tutuyoruz; animation değişimi watcher'la yapılır.
 const animationObject = ref<any>(null)
 
 onUnmounted(() => {
@@ -102,7 +99,7 @@ onMounted(async () => {
     zoom: 0.5,
   })
 
-  viewer.animation = animationObject.value // Still null on first mount, set below
+  viewer.animation = animationObject.value
   viewer.renderPaused = props.paused ?? false
   viewer.animation = createAnimation(props.animation) ?? null
 

@@ -12,7 +12,6 @@
     @navigate-addition="onPlay"
   >
     <div class="flex flex-col gap-2">
-      <!-- Top row: favicon + address + players/ping -->
       <div class="flex items-center gap-3">
         <img
           v-if="favicon"
@@ -23,7 +22,6 @@
         <v-icon v-else size="28" color="primary" class="flex-shrink-0">dns</v-icon>
 
         <div class="min-w-0 flex-grow">
-          <!-- When there are multiple servers, the name acts as a switcher -->
           <v-menu v-if="candidates.length > 1" location="bottom start">
             <template #activator="{ props: menuProps }">
               <button
@@ -77,7 +75,6 @@
         </div>
       </div>
 
-      <!-- MOTD -->
       <div v-if="hasDescription" class="text-xs text-medium-emphasis server-card__motd">
         <TextComponent :source="descriptionSource" />
       </div>
@@ -109,7 +106,6 @@ const { servers: datServers } = injection(kInstanceServerInfo)
 const { launch } = injection(kInstanceLaunch)
 
 const props = defineProps<{
-  /** `host[:port]` to pin this card to a single server. */
   serverKey?: string
 }>()
 
@@ -123,9 +119,6 @@ function toDataUrl(icon?: string) {
   return icon.startsWith('data:') ? icon : `data:image/png;base64,${icon}`
 }
 
-// The card works whether or not the instance has a pinned server: the pinned
-// server (if any) is shown first, followed by the remaining entries from
-// `servers.dat`, de-duplicated by host:port.
 const allCandidates = computed<CardServer[]>(() => {
   const list: CardServer[] = []
   const pinned = instance.value?.server
@@ -141,8 +134,6 @@ const allCandidates = computed<CardServer[]>(() => {
   return list
 })
 
-// When pinned to a specific server, show only that one (no switcher). Fall back
-// to a bare entry built from the key if it isn't in the known list (yet).
 const candidates = computed<CardServer[]>(() => {
   if (!props.serverKey) return allCandidates.value
   const target = parseServerAddress(props.serverKey)
@@ -160,15 +151,11 @@ const current = computed<CardServer>(() => candidates.value[selectedIndex.value]
 const server = computed(() => ({ host: current.value.host, port: current.value.port }))
 const displayName = computed(() => current.value.name || current.value.host || '')
 const address = computed(() => formatAddress(current.value))
-// The card title is the server's name, falling back to its address, so each
-// per-server card is identifiable at a glance.
 const title = computed(() => current.value.name || address.value || t('server.serversListTitle'))
 
 const protocol = useMinecraftProtocol(computed(() => instance.value?.runtime.minecraft))
 const { status, refresh, refreshIfStale } = useServerStatus(server, protocol)
 
-// Prefer the live favicon from the latest ping, fall back to the static
-// servers.dat icon.
 const favicon = computed(() => status.value.favicon || toDataUrl(current.value.icon))
 
 function onPlay() {
@@ -188,7 +175,6 @@ onMounted(() => {
 onUnmounted(() => {
   if (refreshInterval) clearInterval(refreshInterval)
 })
-// Re-ping when the user switches to a different server in the dropdown.
 watch(server, () => {
   if (server.value.host) refreshIfStale()
 })
@@ -204,8 +190,6 @@ const descriptionSource = computed(() => {
   return typeof d === 'string' ? { text: d } : d
 })
 
-// Map a ping value to a 0..5 connection-bar level, mirroring the vanilla
-// Minecraft multiplayer list.
 const signalLevel = computed(() => {
   const ping = status.value.ping
   if (ping < 0) return 0

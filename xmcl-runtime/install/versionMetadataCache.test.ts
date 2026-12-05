@@ -65,9 +65,6 @@ describe('fetchVersionMetadata (cold cache, blocking)', () => {
     })
 
     expect(result).toEqual(remote)
-    // Cold-cache success must also fire onFresh so subscribers that weren't
-    // the original caller (e.g. a sibling composable mounted in parallel) get
-    // notified the moment data lands.
     expect(onFresh).toHaveBeenCalledWith(remote)
     const onDisk = JSON.parse(readFileSync(cachePath, 'utf-8'))
     expect(onDisk).toEqual({
@@ -192,7 +189,6 @@ describe('fetchVersionMetadata (warm cache, stale-while-revalidate)', () => {
     let fetchStarted = false
     app.fetch.mockImplementation(async () => {
       fetchStarted = true
-      // Block forever so we can prove the caller did not wait for us.
       await new Promise(() => {})
       return jsonResponse(cached)
     })
@@ -265,7 +261,6 @@ describe('fetchVersionMetadata (warm cache, stale-while-revalidate)', () => {
 
     await flushRevalidation(cachePath)
     expect(onFresh).not.toHaveBeenCalled()
-    // Only the preferred source was contacted — no mirror race on 304.
     expect(app.fetch).toHaveBeenCalledTimes(1)
     expect(readFileSync(cachePath, 'utf-8')).toBe(original)
   })
@@ -292,7 +287,6 @@ describe('fetchVersionMetadata (warm cache, stale-while-revalidate)', () => {
 
     await flushRevalidation(cachePath)
     expect(onFresh).not.toHaveBeenCalled()
-    // A broken network must never poison a healthy cache.
     expect(readFileSync(cachePath, 'utf-8')).toBe(original)
   })
 
@@ -408,17 +402,12 @@ describe('fetchVersionMetadata (warm cache, stale-while-revalidate)', () => {
     ])
     expect(a).toEqual(cached)
     expect(b).toEqual(cached)
-    // Only one in-flight network call despite two concurrent callers.
     expect(app.fetch).toHaveBeenCalledTimes(1)
 
     const fresh: Payload = [{ version: 'fresh' }]
     resolveFetch(jsonResponse(fresh))
     await flushRevalidation(cachePath)
 
-    // The dedupe is by design: both callers already returned data, and the
-    // service layer broadcasts a single event to all subscribers. Exactly
-    // one onFresh fires per revalidation cycle (whichever caller's
-    // scheduleRevalidation won the race to set the in-flight flag).
     const calls = [...onFreshA.mock.calls, ...onFreshB.mock.calls]
     expect(calls).toEqual([[fresh]])
   })
@@ -445,7 +434,6 @@ describe('fetchVersionMetadata (force refresh)', () => {
 
     const fresh: Payload = [{ version: 'fresh' }]
     app.fetch.mockImplementation(async (_url, init) => {
-      // Force still uses conditional headers; it just makes the caller wait.
       expect(init?.headers?.['If-None-Match']).toBe('old-etag')
       return jsonResponse(fresh, { headers: { etag: 'new-etag' } })
     })

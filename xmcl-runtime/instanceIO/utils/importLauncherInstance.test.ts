@@ -75,7 +75,6 @@ describe('launcher directory persistence', () => {
     async (folder, mavenLayout) => {
       const source = await writeInstance(folder, mavenLayout)
       const preview = await parseLauncherData(source, 'mmc')
-      // A version from source metadata/preview must never become an output path.
       preview.instances[0].options.version = '../../untrusted'
       await importLauncherInstance(preview.instances[0], gameDirectory, createInstance, refreshVersion)
 

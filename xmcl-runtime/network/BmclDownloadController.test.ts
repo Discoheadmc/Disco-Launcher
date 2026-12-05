@@ -51,15 +51,12 @@ describe('BmclDownloadController', () => {
 
   it('re-rolls a transient error on a reassignable origin but not a 404', () => {
     const c = make()
-    // reassignable origin (cdn.test) configured in make()
     expect(c.shouldReroll(ORIGIN, new Error('socket hang up'))).toBe(true)
     expect(c.shouldReroll(ORIGIN, Object.assign(new Error('forbidden'), { statusCode: 403 }))).toBe(
       true,
     )
-    // 404/410 are definitive — do not waste the reroll budget.
     expect(c.shouldReroll(ORIGIN, Object.assign(new Error('nope'), { statusCode: 404 }))).toBe(false)
     expect(c.shouldReroll(ORIGIN, Object.assign(new Error('gone'), { statusCode: 410 }))).toBe(false)
-    // never reroll a non-reassignable (fixed) origin.
     expect(
       c.shouldReroll('https://libraries.minecraft.net', new Error('socket hang up')),
     ).toBe(false)
@@ -67,9 +64,7 @@ describe('BmclDownloadController', () => {
 
   it('does not abort on the threshold until enough global samples exist', () => {
     const c = make()
-    // One completed sample only — below minGlobalSamples (2).
     c.report(completed(1_000_000))
-    // A slow-but-not-stalled connection should still be kept.
     expect(c.onSample(sample({ total: 10 * 1024 * 1024, received: 0, speed: 100_000 }))).toBe(
       'continue',
     )
@@ -79,7 +74,6 @@ describe('BmclDownloadController', () => {
     const c = make()
     c.report(completed(1_000_000))
     c.report(completed(1_000_000))
-    // remaining=10MB, overhead=1s, eFresh=1MB/s -> vMin ~= 0.909 MB/s.
     expect(c.onSample(sample({ total: 10 * 1024 * 1024, received: 0, speed: 100_000 }))).toBe(
       'abort',
     )
@@ -96,9 +90,8 @@ describe('BmclDownloadController', () => {
 
   it('ignores results too small to measure', () => {
     const c = make()
-    c.report(completed(5_000_000, 'mirror-a.test', 1024)) // tiny -> ignored
     c.report(completed(5_000_000, 'mirror-a.test', 1024))
-    // Model is still unconfident, so a slow connection is kept.
+    c.report(completed(5_000_000, 'mirror-a.test', 1024))
     expect(c.onSample(sample({ total: 10 * 1024 * 1024, received: 0, speed: 50_000 }))).toBe(
       'continue',
     )
@@ -111,12 +104,11 @@ describe('BmclDownloadController', () => {
       const a = make()
       a.report(completed(2_000_000))
       a.report(completed(2_000_000))
-      await a.load(path) // sets persistPath; file absent is fine
+      await a.load(path)
       await a.save()
 
       const b = make()
       await b.load(path)
-      // Restored model is confident and treats a slow connection as abortable.
       expect(b.onSample(sample({ total: 10 * 1024 * 1024, received: 0, speed: 100_000 }))).toBe(
         'abort',
       )
@@ -224,7 +216,6 @@ describe('BmclDownloadController circuit breaker', () => {
     expect(c.shouldSkip(ORIGIN)).toBe(false)
     for (let i = 0; i < 4; i++) c.report(noData())
     expect(c.shouldSkip(ORIGIN)).toBe(true)
-    // A fixed (official) origin is the last resort and is never skipped.
     expect(c.shouldSkip(OFFICIAL)).toBe(false)
     const telemetry = c.telemetrySnapshot()
     expect(telemetry?.properties.breakerOpen).toBe(true)
@@ -243,8 +234,6 @@ describe('BmclDownloadController circuit breaker', () => {
     const c = makeCb()
     for (let i = 0; i < 4; i++) c.report(noData())
     expect(c.shouldSkip(ORIGIN)).toBe(true)
-    // The fallback we were forced onto delivers nothing either — it is no
-    // better than the CDN, so reconsider the CDN immediately.
     c.report(noData(OFFICIAL, 'failed'))
     expect(c.shouldSkip(ORIGIN)).toBe(false)
   })
@@ -261,7 +250,6 @@ describe('BmclDownloadController circuit breaker', () => {
     const c = makeCb({ cbProbeEvery: 3 })
     for (let i = 0; i < 4; i++) c.report(noData())
     const decisions = Array.from({ length: 6 }, () => c.shouldSkip(ORIGIN))
-    // 1 in 3 requests is let through to probe for recovery.
     expect(decisions).toEqual([true, true, false, true, true, false])
   })
 

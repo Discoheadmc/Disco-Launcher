@@ -21,7 +21,6 @@ import {
   trackRendererException,
 } from '@/telemetry'
 
-// to prevent the universal drop activated on self element dragging
 document.addEventListener('dragstart', (e) => {
   if (e.dataTransfer?.effectAllowed === 'uninitialized') {
     e.dataTransfer!.effectAllowed = 'none'
@@ -65,14 +64,11 @@ function handleMigrate(from: string, to: string) {
     localStorage.setItem('remoteSSHServers', JSON.stringify(transformed))
   }
 
-  // The currently selected instance is stored as a plain absolute path.
   const selectedInstancePath = localStorage.getItem('selectedInstancePath')
   if (selectedInstancePath) {
     localStorage.setItem('selectedInstancePath', selectedInstancePath.split(from).join(to))
   }
 
-  // Java bypass whitelist: { <instancePath>: <javaPath> }. Both the key and the
-  // value (for a managed JRE under the root) may reference the old root.
   const instanceJavaBypass = localStorage.getItem('instanceJavaBypass')
   if (instanceJavaBypass) {
     try {
@@ -85,13 +81,9 @@ function handleMigrate(from: string, to: string) {
       )
       localStorage.setItem('instanceJavaBypass', JSON.stringify(transformed))
     } catch {
-      // ignore malformed cache
     }
   }
 
-  // Per-instance settings whose localStorage KEY embeds the absolute instance
-  // path. Rename the keys so the settings stay attached to their instance after
-  // the data root moves. (These keys hold raw, unescaped paths.)
   const pathKeyedPrefixes = [
     'instanceDefaultSource?instance=',
     'instanceUpstreamOnlyShowCurrentVersion/',
@@ -115,7 +107,6 @@ const app = createApp(
   defineComponent({
     setup() {
       document.body.classList.remove('unloaded')
-      // get from to from the query
       const query = new URLSearchParams(window.location.search)
       const from = query.get('from')
       const to = query.get('to')
@@ -140,6 +131,23 @@ app.use(i18n)
 app.use(vuetify)
 app.use(router)
 
+const lastRouteKey = 'lastTopLevelRoute'
+const topLevelRoutes = new Set([
+  '/', '/store', '/me', '/setting', '/mods', '/save',
+  '/resourcepacks', '/shaderpacks', '/blueprints', '/base-setting',
+])
+router.afterEach((to) => {
+  if (to.path && topLevelRoutes.has(to.path)) {
+    try { localStorage.setItem(lastRouteKey, to.path) } catch { }
+  }
+})
+try {
+  const savedRoute = localStorage.getItem(lastRouteKey)
+  if (savedRoute && topLevelRoutes.has(savedRoute) && router.currentRoute.value.path !== savedRoute) {
+    router.replace(savedRoute)
+  }
+} catch { }
+
 app.component('TextComponent', TextComponent as any)
 
 app.config.warnHandler = (msg, vm, trace) => {
@@ -158,7 +166,6 @@ app.config.errorHandler = (err: any, vm, info) => {
     return
   }
   if (err?.message?.indexOf('ResizeObserver') !== -1) {
-    // ignore ResizeObserver error
     return
   }
   if (typeof err?.message === 'string' && isIgnorableRendererExceptionMessage(err.message)) {

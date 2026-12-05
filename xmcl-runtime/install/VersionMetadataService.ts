@@ -115,19 +115,10 @@ export class VersionMetadataService extends AbstractService implements IVersionM
 
   constructor(@Inject(LauncherAppKey) app: LauncherApp) {
     super(app)
-    // Clean up cache files that previous builds wrote with an empty
-    // minecraft key (`forge-.json`, `neoforged-.json`). They poison the
-    // singleton-keyed in-memory state for real lookups.
     unlink(this.cachePath('forge-.json')).catch(() => {})
     unlink(this.cachePath('neoforged-.json')).catch(() => {})
   }
 
-  /**
-   * Whether third-party mirror metadata sources (e.g. BMCLAPI) may be
-   * queried at all. False when the user picked the official source, or
-   * picked "auto" and is detected outside the GFW — in which case no
-   * version-list lookup may touch a mirror.
-   */
   async #useMirror(): Promise<boolean> {
     const [settings, gfw] = await Promise.all([
       this.app.registry.get(kSettings),
@@ -324,9 +315,6 @@ export class VersionMetadataService extends AbstractService implements IVersionM
         return list.map(v => v.version)
       },
     }))
-    // Loader/game pieces revalidate independently. Both `onFresh` paths
-    // re-read the *current* (possibly still-stale) sibling and emit a single
-    // combined event so the renderer always sees a consistent shape.
     let lastGame: string[] | undefined
     let lastLoader: FabricArtifactVersion[] | undefined
     const emitCombined = () => {
@@ -361,11 +349,6 @@ export class VersionMetadataService extends AbstractService implements IVersionM
 
   @Singleton((force) => `optifine-${!!force}`)
   async getOptifineVersions(force?: boolean): Promise<OptifineVersion[]> {
-    // OptiFine is distributed *only* via BMCLAPI — there is no official
-    // source to fall back to. For official / outside-GFW users we honour the
-    // "never touch a mirror" contract by not querying bmcl, but we still
-    // serve any previously-cached version list from disk so the UI isn't
-    // left permanently empty.
     const useMirror = await this.#useMirror()
     const sources: VersionMetadataSource<OptifineVersion[]>[] = useMirror
       ? [
@@ -382,13 +365,10 @@ export class VersionMetadataService extends AbstractService implements IVersionM
         schema: optifineVersionsSchema,
         sources,
         logger: this.logger,
-        // Without a permitted source there is nothing to refresh against;
-        // fall back to the stale-while-revalidate cache read.
         force: force && useMirror,
         onFresh: (versions) => this.emit('optifineVersions', versions),
       })
     } catch {
-      // Cold cache and no permitted source — nothing to show yet.
       return []
     }
   }

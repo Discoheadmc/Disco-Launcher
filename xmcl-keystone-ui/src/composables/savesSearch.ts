@@ -60,11 +60,6 @@ function useSaveLocalSearch({ keyword }: SearchModel, saves: Ref<InstanceSaveFil
 
 export function useSavesSearch(saves: Ref<InstanceSaveFile[]>, sharedSaves: Ref<InstanceSaveFile[]>,
   searchModel: SearchModel) {
-  // The save market mixes two content types:
-  // - Worlds (CurseForge only, classId 17) filtered by `curseforgeCategory`
-  // - Data packs (CurseForge classId 6945 + Modrinth `datapack`) which are
-  //   installed per-save. Data packs get their own CurseForge category ref so
-  //   they don't collide with the world category namespace.
   const curseforgeDatapackCategory = ref<number | undefined>(undefined)
 
   const {
@@ -88,8 +83,6 @@ export function useSavesSearch(saves: Ref<InstanceSaveFile[]>, sharedSaves: Ref<
   const { instanceSaves, sharedSaves: _sharedSaves } = useSaveLocalSearch(searchModel, saves, sharedSaves)
   const { currentView, keyword } = searchModel
 
-  // Tag data pack results so the view can reliably distinguish them from worlds
-  // regardless of CurseForge classId gaps or Modrinth's `project_type: mod`.
   const datapacks = computed(() => {
     const tag = (p: ProjectEntry) => { p.contentType = 'datapack'; return p }
     return mergeSorted(cfDatapacks.value.map(tag), mrDatapacks.value.map(tag))

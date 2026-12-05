@@ -58,7 +58,6 @@ describe('generateDistinctName', () => {
   })
 
   test('should increment suffix until unique', () => {
-    // name accumulates: 1.20.1 -> 1.20.1-1 -> 1.20.1-1-2
     expect(generateDistinctName('1.20.1', ['1.20.1', '1.20.1-1'])).toBe('1.20.1-1-2')
     expect(generateDistinctName('1.20.1', ['1.20.1', '1.20.1-1', '1.20.1-1-2'])).toBe('1.20.1-1-2-3')
   })
@@ -68,28 +67,17 @@ describe('generateDistinctName', () => {
   })
 })
 
-/**
- * Test the name validation logic used in StepConfig.vue:
- *   const effectiveName = getEffectiveInstanceName(input, placeHolderName)
- *   return !instances.some(i => i.name === effectiveName)
- *
- * When the user leaves the name field empty, the effective name
- * should be the placeholder (generated distinct name), NOT empty string.
- */
 describe('instance name validation logic', () => {
-  /** Simulates the validation rule from StepConfig.vue */
   function validateName(input: string, placeHolderName: string, instanceNames: string[]): boolean {
     const effectiveName = getEffectiveInstanceName(input, placeHolderName)
     return effectiveName !== '' && !instanceNames.some(name => name === effectiveName)
   }
 
   test('empty input with unique placeholder should be valid', () => {
-    // placeholder is "1.20.1" and no instance has that name
     expect(validateName('', '1.20.1', ['my-server', 'test'])).toBe(true)
   })
 
   test('empty input with conflicting placeholder should be invalid', () => {
-    // placeholder is "1.20.1" but an instance already has that name
     expect(validateName('', '1.20.1', ['1.20.1', 'other'])).toBe(false)
   })
 
@@ -108,8 +96,6 @@ describe('instance name validation logic', () => {
   })
 
   test('original bug: empty input should NOT conflict with empty-name instances', () => {
-    // With the old logic: v.trim() === "" matches instance with name ""  -> false positive!
-    // With the fix: effectiveName = placeHolderName = "1.20.1", no conflict -> valid
     expect(validateName('', '1.20.1', [''])).toBe(true)
   })
 

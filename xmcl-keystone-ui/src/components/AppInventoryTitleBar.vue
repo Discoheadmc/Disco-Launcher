@@ -1,9 +1,4 @@
 <template>
-  <!-- Disco: the window strip of the inventory layout. The classic layout
-       gets its drag area and window buttons from AppSystemBar, which the
-       inventory shell hides - without this strip the window can no longer be
-       moved, minimized, maximized or closed. The empty middle is the drag
-       region, the three buttons are the usual window controls. -->
   <div
     class="inv-titlebar"
     data-testid="app-inventory-titlebar"
@@ -50,8 +45,6 @@ const maximized = ref(false)
 
 function toggleMaximize() {
   maximize()
-  // The controller has no "isMaximized" query; the icon only matters as a
-  // hint, so track the last action instead of guessing the real state.
   maximized.value = !maximized.value
 }
 

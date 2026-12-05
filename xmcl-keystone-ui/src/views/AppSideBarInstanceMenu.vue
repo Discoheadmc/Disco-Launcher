@@ -133,8 +133,6 @@ const menuEntries = computed(() => {
   return list
 })
 
-// Keep the pinned/group order from the existing sidebar grouping when the
-// group data is available; fall back to the plain instance list.
 const { groups } = useInstanceGroupOps()
 const { pinnedInstances, showOnlyPinned } = useInjectSidebarSettings()
 
@@ -154,7 +152,6 @@ const flatItems = computed<MenuItem[]>(() => {
     if (typeof item === 'string') pushPath(item)
     else item.instances.forEach(pushPath)
   }
-  // any instance not covered by groups (e.g. fresh install before group sync)
   for (const entry of menuEntries.value) pushPath(entry.path)
   return ordered.filter(i => i.name)
 })
@@ -163,8 +160,6 @@ const activeEntry = computed(() => flatItems.value.find(i => i.path === selected
 const activeFavicon = computed(() => activeEntry.value?.favicon || '')
 
 const { status, refreshIfStale } = useInstanceServerStatus(computed(() => instances.value.find(i => i.path === selectedInstance.value)))
-// The live server favicon is the authoritative icon once a ping succeeds;
-// `activeFavicon` remains the fallback until then.
 const activeFaviconWithStatus = computed(() => {
   const inst = instances.value.find(i => i.path === selectedInstance.value)
   if (!inst) return ''

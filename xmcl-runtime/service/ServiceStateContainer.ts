@@ -35,9 +35,6 @@ function untrackClient(client: Client, container: ServiceStateContainer) {
   }
 }
 
-/**
- * The util class to hold each service state snapshot
- */
 export class ServiceStateContainer<T = any> implements ServiceStateContext {
   static unwrap(v: object) {
     return (v as any)[kStateContainer] as ServiceStateContainer | undefined
@@ -68,7 +65,6 @@ export class ServiceStateContainer<T = any> implements ServiceStateContext {
 
       for (const [key, prop] of Object.entries(Object.getOwnPropertyDescriptors(Object.getPrototypeOf(state)))) {
         if (key !== 'constructor' && prop.value instanceof Function) {
-          // decorate original mutation
           const func = prop.value.bind(state)
           Reflect.set(state as any, key, function (this: any, value: any) {
             func(value)

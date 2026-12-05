@@ -107,7 +107,6 @@ export const pluginMarketProvider: LauncherAppPlugin = async (app) => {
     if (dirname(file.path) === destination) {
       return
     }
-    // try to link the file
     file.path = await hardLinkFiles(file.path, destination)
   }
 
@@ -116,7 +115,6 @@ export const pluginMarketProvider: LauncherAppPlugin = async (app) => {
     domainDir: string,
     downloadOptions: DownloadBaseOptions,
   ) {
-    // Defend against corrupted refs (paths leaked into versionId etc.).
     if (instFile.modrinth && !isValidModrinthRef(instFile.modrinth)) {
       instFile.modrinth = undefined
     }
@@ -147,7 +145,6 @@ export const pluginMarketProvider: LauncherAppPlugin = async (app) => {
     const expectedHash = instFile.hashes.sha1 || instFile.hashes.md5
     const algorithm = instFile.hashes.sha1 ? 'sha1' : instFile.hashes.md5 ? 'md5' : undefined
 
-    // Check if file already exists and is valid
     if (expectedHash && algorithm) {
       const issue = await diagnoseFile(
         {
@@ -160,7 +157,6 @@ export const pluginMarketProvider: LauncherAppPlugin = async (app) => {
         { checksum: (file, algo) => hashWorker.checksum(file, algo) },
       )
       if (!issue) {
-        // File exists and is valid, no need to download
         return {
           uris,
           path: filePath,

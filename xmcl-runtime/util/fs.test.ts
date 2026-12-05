@@ -3,9 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, mkdirSync
 import { tmpdir } from 'os'
 import { join } from 'path'
 
-// fs-extra uses getters, so the spread operator drops most of its
 // exports. Hand back a Proxy that forwards every property except the
-// three we override per-test.
 const overrides: { readdir?: Function; copyFile?: Function; link?: Function } = {}
 
 vi.mock('fs-extra', async (importOriginal) => {

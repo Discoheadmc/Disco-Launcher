@@ -1,6 +1,5 @@
 <template>
   <SettingCard id="java-card" title="Java" icon="coffee">
-    <!-- Hero Java row -->
     <div class="java-hero flex items-center gap-3 px-2">
       <v-avatar
         size="48"
@@ -139,7 +138,6 @@
       </v-menu>
     </div>
 
-    <!-- Memory subsection -->
     <div class="java-subheader flex items-center gap-2 px-2 mt-8 mb-5">
       <v-icon start color="primary" size="small">memory</v-icon>
       <span class="text-subtitle-1 font-weight-medium select-none flex items-center">
@@ -164,7 +162,6 @@
       />
     </div>
 
-    <!-- Advanced subsection -->
     <div class="java-subheader flex items-center px-2 mt-8 mb-3">
       <span class="text-subtitle-1 font-weight-medium select-none">
         <v-icon start color="primary" size="small">code</v-icon>
@@ -276,8 +273,6 @@ function onPickJava(value: JavaRecord) {
   if (next === undefined) {
     java.value = undefined
   } else {
-    // Preserve the full record so the picker shows correct metadata even
-    // before the next java-status refresh round-trips.
     java.value = value
   }
   pickerOpen.value = false
@@ -334,10 +329,6 @@ const java = computed({
   },
 })
 
-// When the user has not pinned a Java (auto mode), fall back to whatever
-// the launcher would actually run with. `selectedJava` from kInstanceJava is
-// resolved by the same logic used at launch time, so the user can see what
-// will be picked instead of a generic "system default" placeholder.
 const isAuto = computed(() => !javaPath.value)
 const displayJava = computed<JavaRecord & { path: string; valid: boolean; majorVersion: number; version: string }>(() => {
   if (!isAuto.value) return java.value as any
@@ -351,11 +342,6 @@ const displayJava = computed<JavaRecord & { path: string; valid: boolean; majorV
   return java.value as any
 })
 
-// In auto mode the resolver may decide no installed Java is compatible (e.g.
-// the version needs Java 25 but only 18/21 are installed). Surface that to
-// the user instead of pretending we'd "use system default": show a missing
-// state when no Java is installed at all, or an install-pending hint when
-// some Java exists but none satisfies the requirement.
 const autoIssue = computed<'none' | 'no-java' | 'no-match'>(() => {
   if (!isAuto.value) return 'none'
   const stat = javaStatus.value

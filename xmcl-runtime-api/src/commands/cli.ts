@@ -3,38 +3,22 @@ import type { CommandRegistry } from './registry'
 
 type AnyCommand = Command<any, any>
 
-/**
- * Convert a kebab-case CLI flag name to camelCase, matching the input
- * field naming convention used by Zod schemas in this codebase.
- *
- * `--mod-count` ⇄ `modCount`
- */
 export function kebabToCamel(s: string): string {
   return s.replace(/-([a-z0-9])/gi, (_, ch: string) => ch.toUpperCase())
 }
 
-/**
- * Inverse of {@link kebabToCamel}. Used when generating help text.
- */
 export function camelToKebab(s: string): string {
   return s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 }
 
-/** Global flags shared by every CLI invocation. */
 export interface CliGlobalFlags {
-  /** Output structured JSON envelopes instead of human text. */
   json: boolean
-  /** Suppress opening the launcher window. */
   noWindow: boolean
-  /** Override the launcher root directory. */
   root?: string
-  /** Bump log verbosity. */
   verbose: boolean
-  /** Auto-accept confirmations. */
   yes: boolean
 }
 
-/** Result of {@link parseCli}. */
 export type ParsedCli =
   | { kind: 'none'; globals: CliGlobalFlags }
   | { kind: 'help'; globals: CliGlobalFlags }
@@ -67,14 +51,6 @@ function normalizePositional<I>(p: CommandCliPositional<I>): { name: keyof I & s
   return typeof p === 'string' ? { name: p } : p
 }
 
-/**
- * Parse argv against the registry. Argv is the full process argv; the
- * parser scans left-to-right and ignores leading tokens until it
- * encounters a recognized command name. Global flags may appear anywhere.
- *
- * The parser performs no IO and never calls into the registry's handlers.
- * All shape errors are returned as `kind: 'error'` rather than thrown.
- */
 export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry): ParsedCli {
   const globals = makeGlobals()
   const commandIndex = buildCommandIndex(registry)
@@ -85,8 +61,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
   let cmdHelpRequested = false
   let cmdNameTokenIndex = -1
 
-  // First pass: locate the command and harvest globals that appear before/after it.
-  // We do not parse command-specific flags here.
   for (let i = 0; i < argv.length; i++) {
     const tok = argv[i]
     if (!cmd) {
@@ -96,7 +70,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
         continue
       }
     }
-    // Global flags handling — recognise on either side of the command.
     if (tok === '--help' || tok === '-h') {
       if (cmd) cmdHelpRequested = true
       else helpRequested = true
@@ -135,9 +108,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
     return { kind: 'help-command', commandId: cmd.id, globals }
   }
 
-  // Second pass: parse positionals and command-specific flags from the tail
-  // after the command-name token. We re-skip global flags so they don't get
-  // misclassified as positionals.
   const tail = argv.slice(cmdNameTokenIndex + 1)
   const positionals = (cmd.cli?.positionals ?? []).map(normalizePositional)
   const flagsByCanonical = new Map<string, CommandCliFlag>()
@@ -160,7 +130,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
   for (let i = 0; i < tail.length; i++) {
     const tok = tail[i]
 
-    // Skip global flags (they were handled above). Long form may carry a value.
     if (tok === '--json' || tok === '--no-window' || tok === '--verbose' || tok === '--yes' || tok === '-y' || tok === '--help' || tok === '-h' || tok === '--version' || tok === '-V') continue
     if (tok === '--root') { i++; continue }
     if (tok.startsWith('--root=')) continue
@@ -192,7 +161,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
         }
         continue
       }
-      // Non-boolean flag: needs a value (inline or next argv element).
       const value = inlineValue ?? tail[i + 1]
       if (value === undefined) {
         return { kind: 'error', message: `Flag --${rawName} requires a value`, commandId: cmd.id, globals }
@@ -222,7 +190,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
       continue
     }
 
-    // Positional.
     const slot = positionals[positionalIdx]
     if (!slot) {
       return { kind: 'error', message: `Unexpected argument '${tok}'`, commandId: cmd.id, globals }
@@ -234,9 +201,6 @@ export function parseCli(argv: ReadonlyArray<string>, registry: CommandRegistry)
   return { kind: 'command', commandId: cmd.id, input, globals }
 }
 
-/**
- * Render a top-level help string listing every CLI-bound command in the registry.
- */
 export function formatHelp(registry: CommandRegistry, opts: { programName?: string } = {}): string {
   const program = opts.programName ?? 'xmcl'
   const lines: string[] = []
@@ -269,9 +233,6 @@ export function formatHelp(registry: CommandRegistry, opts: { programName?: stri
   return lines.join('\n')
 }
 
-/**
- * Render help for a specific command, including its positionals and flags.
- */
 export function formatCommandHelp(cmd: AnyCommand, opts: { programName?: string } = {}): string {
   const program = opts.programName ?? 'xmcl'
   const name = getCommandName(cmd)

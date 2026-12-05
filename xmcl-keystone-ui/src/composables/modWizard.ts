@@ -10,7 +10,6 @@ import { injection } from '@/util/inject'
 import { kInstance } from './instance'
 import { RuntimeVersions } from '@xmcl/instance'
 
-// Install modloader wizard
 interface WizardOptions {
   loaders: string[]
   instance: string

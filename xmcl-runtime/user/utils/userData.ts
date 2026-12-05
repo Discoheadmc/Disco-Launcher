@@ -6,11 +6,6 @@ import { join } from 'path'
 import { LauncherProfile } from './launchProfile'
 import { UserTokenStorage } from '../userTokenStore'
 
-/**
- * Fill the user data from loaded user data and loaded launcher profile json
- * @param output The output user data
- * @param input The loaded user data
- */
 export async function preprocessUserData(output: Omit<Users, 'users'> & { users: Record<string, UserProfile> }, input: Users, minecraftJsonPath: string, tokenStorage: UserTokenStorage) {
   let mojangSelectedUserId = ''
   try {
@@ -18,7 +13,6 @@ export async function preprocessUserData(output: Omit<Users, 'users'> & { users:
     fillData(output, input, minecraftProfile, tokenStorage)
     mojangSelectedUserId = minecraftProfile?.selectedUser?.account || ''
   } catch {
-    // Ignore
   }
 
   const checkToken = async (u: UserProfile) => {
@@ -30,7 +24,6 @@ export async function preprocessUserData(output: Omit<Users, 'users'> & { users:
         }
       }
     } catch {
-      // Ignore
     }
   }
 
@@ -76,9 +69,6 @@ function migrateUserProfile(userProfile: UserProfileCompatible): UserProfile | u
   return undefined
 }
 
-/**
- * Fit the user data from loaded user data and loaded launcher profile json
- */
 function fillData(output: Omit<Users, 'users'> & { users: Record<string, UserProfile> }, input: Users, launchProfile: LauncherProfile | undefined, tokenStorage: UserTokenStorage) {
   output.users = input.users as any
 
@@ -88,7 +78,6 @@ function fillData(output: Omit<Users, 'users'> & { users: Record<string, UserPro
     }
   }
 
-  // Fill the user data from minecraft launcher profile
   if (launchProfile?.authenticationDatabase) {
     const adb = launchProfile.authenticationDatabase
     for (const userId of Object.keys(adb)) {
@@ -132,6 +121,5 @@ export async function ensureLauncherProfile(dir: string) {
     settings: {},
   }
 
-  // Create empty profile for install
   await writeFile(profilePath, JSON.stringify(profile, undefined, 2))
 }

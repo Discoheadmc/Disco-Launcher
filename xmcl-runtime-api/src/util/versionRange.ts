@@ -5,12 +5,6 @@ export enum VersionIs {
   GreaterThan = 1,
 }
 
-/**
- * Compare two versions quickly.
- * @param current Is this version greater, equal to, or less than the other?
- * @param other The version to compare against the current version
- * @return 1 if current is greater than other, 0 if they are equal or equivalent, and -1 if current is less than other
- */
 export function versionCompare(
   current: Version,
   other: Version,
@@ -32,12 +26,6 @@ export type Range = Version | Version[]
 
 const regex = /^([<>=]*)\s*([\d.]+)\s*$/
 
-/**
- * Compare two versions quickly.
- * @param current Is this version greater, equal to, or less than the other?
- * @param other The version to compare against the current version
- * @return 1 if current is greater than other, 0 if they are equal or equivalent, and -1 if current is less than other
- */
 export function withinVersionRange(
   subject: Version,
   range: Range,

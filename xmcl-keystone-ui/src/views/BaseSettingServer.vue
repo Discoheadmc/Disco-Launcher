@@ -183,9 +183,6 @@ const hasPin = computed(() => !!instance.value?.server?.host)
 const pinName = computed(() => instance.value?.server?.name || instance.value?.server?.host || '')
 const isServerUpstream = computed(() => instance.value?.upstream?.type === 'server')
 
-// Bulk "refresh all" (Minecraft-style single button). Bumping the token makes
-// every row re-ping; each reports back via `refreshed` so we can clear the
-// aggregate spinner once the last one settles.
 const refreshToken = ref(0)
 const pendingRefresh = ref(0)
 const refreshing = computed(() => pendingRefresh.value > 0)
@@ -251,9 +248,6 @@ async function onRemove(s: ServerInfoWithStatus, index: number) {
     host: parsed.host,
     port: parsed.port,
     name: s.name || undefined,
-    // Always send the array index too. The runtime prefers it over the
-    // (host, port, name) lookup, which is what lets us delete corrupt rows
-    // that have an empty `ip`.
     index,
   })
 }

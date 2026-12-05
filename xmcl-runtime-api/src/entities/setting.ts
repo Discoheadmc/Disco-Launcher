@@ -2,11 +2,6 @@ import { type InvalidDirectoryErrorCode } from '../services/BaseService'
 import { type SettingSchema } from './setting.schema'
 import { type ReleaseInfo } from './update'
 
-/**
- * The basic setting of the launcher.
- *
- * It also contains the some state properties of the launcher.
- */
 export class Settings implements SettingSchema {
   globalDisableAuthlibInjector = false
   globalDisableElyByAuthlib = false
@@ -20,54 +15,46 @@ export class Settings implements SettingSchema {
   globalPreExecuteCommand: string = ''
   globalFastLaunch = false
   globalHideLauncher = false
+  globalFreeMemoryWhileGameRunning = true
+  globalDisableHardwareAcceleration = false
   globalShowLog = false
   globalEnv: Record<string, string> = {}
   globalResolution: { width?: number; height?: number; fullscreen?: boolean; monitor?: string } = {}
   discordPresence = false
   developerMode = false
-  // Disco Launcher: telemetry off by default.
+  betaMode: boolean | undefined = false
   disableTelemetry = true
   linuxTitlebar = false
   windowTranslucent = false
   quickActionShortcut = ''
 
-  // Disco: UI identity. The inventory layout replaces the top menu bar and
-  // the left icon bar with a bottom hotbar, square instance slots and a
-  // tooltip detail panel. The new lobby replaces the instance grid with a
-  // large "last played" card plus a compact list. Both are independent.
-  // Defaults are ON (see setting.schema.ts); a missing key in an existing
-  // setting.json is filled with the default by the zod `.catch(true)`.
   inventoryTheme = true
   dashboardHome = true
+  showMinecraftSnapshots = false
+
+  backgroundHomePage = false
+  backgroundInstancePages = false
+  backgroundStorePage = false
+  backgroundSettingsPage = false
+  backgroundAccountPage = false
+  backgroundDimmer = 50
 
   locale = ''
 
   theme = 'dark' as 'dark' | 'light' | 'system'
-  /**
-   * All supported languages of the launcher
-   */
   locales: {
-    /**
-     * The i18n locale key
-     */
     locale: string
-    /**
-     * The human readable name of the locale
-     */
     name: string
   }[] = []
 
   updateInfo: ReleaseInfo | null = null
   updateStatus: 'ready' | 'none' | 'pending' = 'none'
   allowPrerelease = false
-  autoInstallOnAppQuit = false
+  autoInstallOnAppQuit = true
   autoDownload = false
   enableDedicatedGPUOptimization = true
   apiSetsPreference: 'mojang' | 'bmcl' | '' = ''
   apiSets = [{ name: 'bmcl', url: 'https://bmclapi2.bangbang93.com' }]
-  /**
-   * Is current environment connecting to internet?
-   */
   online = false
   replaceNatives: 'all' | 'legacy-only' | false = 'legacy-only'
 
@@ -75,7 +62,6 @@ export class Settings implements SettingSchema {
 
   httpProxyEnabled = false
 
-  /** User-provided CurseForge API key (Settings > Network > API Keys). */
   curseforgeApiKey = ''
 
   maxSockets = 0
@@ -86,13 +72,6 @@ export class Settings implements SettingSchema {
 
   databaseReady = false
 
-  /**
-   * Number of resource DB rows whose curseforge/modrinth metadata was
-   * detected as corrupted (e.g. a file path leaked into modrinth.versionId)
-   * during the startup sweep. The rows have already been healed
-   * (offending fields nulled); this count is purely a UI hint so the
-   * user knows some resource attribution was lost.
-   */
   corruptedResourceCount = 0
 
   invalidGameDataPath: InvalidDirectoryErrorCode = undefined
@@ -100,7 +79,7 @@ export class Settings implements SettingSchema {
   config(config: SettingSchema) {
     this.locale = config.locale
     this.autoDownload = config.autoDownload || false
-    this.autoInstallOnAppQuit = config.autoInstallOnAppQuit || false
+    this.autoInstallOnAppQuit = config.autoInstallOnAppQuit ?? true
     this.allowPrerelease = config.allowPrerelease || false
     this.apiSetsPreference = config.apiSetsPreference
     this.httpProxy = config.httpProxy
@@ -118,6 +97,8 @@ export class Settings implements SettingSchema {
     this.globalFastLaunch = config.globalFastLaunch
     this.globalPrependCommand = config.globalPrependCommand
     this.globalHideLauncher = config.globalHideLauncher
+    this.globalFreeMemoryWhileGameRunning = config.globalFreeMemoryWhileGameRunning ?? true
+    this.globalDisableHardwareAcceleration = config.globalDisableHardwareAcceleration ?? false
     this.globalShowLog = config.globalShowLog
     this.globalDisableElyByAuthlib = config.globalDisableElyByAuthlib
     this.globalDisableAuthlibInjector = config.globalDisableAuthlibInjector
@@ -125,6 +106,7 @@ export class Settings implements SettingSchema {
     this.globalEnv = config.globalEnv
     this.discordPresence = config.discordPresence
     this.developerMode = config.developerMode
+    this.betaMode = config.betaMode
     this.disableTelemetry = config.disableTelemetry
     this.linuxTitlebar = config.linuxTitlebar
     this.windowTranslucent = config.windowTranslucent
@@ -134,10 +116,49 @@ export class Settings implements SettingSchema {
     this.quickActionShortcut = config.quickActionShortcut ?? ''
     this.inventoryTheme = config.inventoryTheme ?? true
     this.dashboardHome = config.dashboardHome ?? true
+    this.showMinecraftSnapshots = config.showMinecraftSnapshots ?? false
+    this.backgroundHomePage = config.backgroundHomePage ?? false
+    this.backgroundInstancePages = config.backgroundInstancePages ?? false
+    this.backgroundStorePage = config.backgroundStorePage ?? false
+    this.backgroundSettingsPage = config.backgroundSettingsPage ?? false
+    this.backgroundAccountPage = config.backgroundAccountPage ?? false
+    this.backgroundDimmer = config.backgroundDimmer ?? 50
+  }
+
+  showMinecraftSnapshotsSet(enabled: boolean) {
+    this.showMinecraftSnapshots = enabled
+  }
+
+  backgroundHomePageSet(enabled: boolean) {
+    this.backgroundHomePage = enabled
+  }
+
+  backgroundInstancePagesSet(enabled: boolean) {
+    this.backgroundInstancePages = enabled
+  }
+
+  backgroundStorePageSet(enabled: boolean) {
+    this.backgroundStorePage = enabled
+  }
+
+  backgroundSettingsPageSet(enabled: boolean) {
+    this.backgroundSettingsPage = enabled
+  }
+
+  backgroundAccountPageSet(enabled: boolean) {
+    this.backgroundAccountPage = enabled
+  }
+
+  backgroundDimmerSet(value: number) {
+    this.backgroundDimmer = Math.max(0, Math.min(100, Math.round(value)))
   }
 
   developerModeSet(developerMode: boolean) {
     this.developerMode = developerMode
+  }
+
+  betaModeSet(enabled: boolean) {
+    this.betaMode = enabled
   }
 
   quickActionShortcutSet(shortcut: string) {
@@ -156,6 +177,14 @@ export class Settings implements SettingSchema {
     this.discordPresence = presence
   }
 
+  globalFreeMemoryWhileGameRunningSet(enabled: boolean) {
+    this.globalFreeMemoryWhileGameRunning = enabled
+  }
+
+  globalDisableHardwareAccelerationSet(enabled: boolean) {
+    this.globalDisableHardwareAcceleration = enabled
+  }
+
   themeSet(theme: 'dark' | 'light' | 'system') {
     this.theme = theme
   }
@@ -169,13 +198,7 @@ export class Settings implements SettingSchema {
   }
 
   localesSet(languages: {
-    /**
-     * The i18n locale key
-     */
     locale: string
-    /**
-     * The human readable name of the locale
-     */
     name: string
   }[]) {
     this.locales = languages
@@ -278,6 +301,8 @@ export class Settings implements SettingSchema {
     globalMcOptions: string[]
     globalFastLaunch: boolean
     globalHideLauncher: boolean
+    globalFreeMemoryWhileGameRunning: boolean
+    globalDisableHardwareAcceleration: boolean
     globalShowLog: boolean
     globalDisableAuthlibInjector: boolean
     globalDisableElyByAuthlib: boolean
@@ -294,6 +319,8 @@ export class Settings implements SettingSchema {
     this.globalMcOptions = settings.globalMcOptions
     this.globalFastLaunch = settings.globalFastLaunch
     this.globalHideLauncher = settings.globalHideLauncher
+    this.globalFreeMemoryWhileGameRunning = settings.globalFreeMemoryWhileGameRunning ?? true
+    this.globalDisableHardwareAcceleration = settings.globalDisableHardwareAcceleration ?? false
     this.globalShowLog = settings.globalShowLog
     this.globalDisableAuthlibInjector = settings.globalDisableAuthlibInjector
     this.globalDisableElyByAuthlib = settings.globalDisableElyByAuthlib

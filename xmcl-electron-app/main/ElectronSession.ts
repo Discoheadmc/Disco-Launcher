@@ -69,7 +69,6 @@ export class ElectronSession {
                             ? 'font/woff2'
                             : url.pathname.endsWith('.ttf')
                               ? 'font/ttf'
-                              // webp
                               : url.pathname.endsWith('.webp') ? 'image/webp' : ''
         return new Response(Readable.toWeb(createReadStream(realPath)) as any, {
           headers: {

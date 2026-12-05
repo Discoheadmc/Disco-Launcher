@@ -2,6 +2,7 @@ import { type Frame, parse, encodeUnicodeEscapes, decodeUnicodeEscapes } from '@
 import {
   type EditGameSettingOptions,
   type EditShaderOptions,
+  GameLanguageEntry,
   GameOptionsState,
   getInstanceGameOptionKey,
   type InstanceOptionsService as IInstanceOptionsService,
@@ -10,8 +11,9 @@ import {
   stringifyShaderOptions,
 } from '@xmcl/runtime-api'
 import { FSWatcher } from 'chokidar'
-import { copyFile, ensureDir, ensureFile, readdir, readFile, rename, unlink, writeFile } from 'fs-extra'
+import { copyFile, ensureDir, ensureFile, readdir, readFile, readJson, rename, unlink, writeFile } from 'fs-extra'
 import { basename, dirname, join, resolve, sep } from 'path'
+import { open, readAllEntries, readEntry } from '@xmcl/unzip'
 import { Inject, kGameDataPath, LauncherAppKey, type PathResolver } from '~/app'
 import { AbstractService, ExposeServiceKey, ServiceStateManager } from '~/service'
 import { LauncherApp } from '../app/LauncherApp'
@@ -27,11 +29,6 @@ import {
 import { requireString } from '../util/object'
 import { existsSync } from 'fs'
 
-/**
- * Top-level files under `<instance>/server/` that the agent / UI may read &
- * write directly. Restricted to a fixed allowlist so callers cannot read or
- * overwrite arbitrary paths.
- */
 const SERVER_FILES = new Set([
   'server.properties',
   'eula.txt',
@@ -42,9 +39,108 @@ const SERVER_FILES = new Set([
   'usercache.json',
 ])
 
-/**
- * The service to watch game setting (options.txt) and shader options (optionsshader.txt)
- */
+const GAME_LANGUAGE_NAMES: Record<string, [string, string]> = {
+  af_za: ['Afrikaans', ''],
+  ar_sa: ['العربية', ''],
+  ast_es: ['Asturianu', ''],
+  az_az: ['Azərbaycan', ''],
+  ba_ru: ['Башҡортса', ''],
+  be_by: ['Беларуская', ''],
+  bg_bg: ['Български', ''],
+  br_f: ['Brezhoneg', ''],
+  bs_ba: ['Bosanski', ''],
+  ca_es: ['Català', ''],
+  cs_cs: ['Čeština', ''],
+  cy_gb: ['Cymraeg', ''],
+  da_dk: ['Dansk', 'Danmark'],
+  de_at: ['Österreichisch', 'Österreich'],
+  de_de: ['Deutsch', 'Deutschland'],
+  el_gr: ['Ελληνικά', ''],
+  en_gb: ['English', 'United Kingdom'],
+  en_pt: ['Pirate Speak', ''],
+  en_ud: ['Anglish', ''],
+  en_us: ['English', 'United States'],
+  eo_uy: ['Esperanto', ''],
+  es_ar: ['Español', 'Argentina'],
+  es_cl: ['Español', 'Chile'],
+  es_es: ['Español', 'España'],
+  es_mx: ['Español', 'México'],
+  es_uy: ['Español', 'Uruguay'],
+  es_ve: ['Español', 'Venezuela'],
+  et_ee: ['Eesti', ''],
+  eu_es: ['Euskara', ''],
+  fa_ir: ['فارسی', ''],
+  fi_fi: ['Suomi', ''],
+  fil_ph: ['Filipino', ''],
+  fo_fo: ['Føroyskt', ''],
+  fr_ca: ['Français', 'Canada'],
+  fr_fr: ['Français', 'France'],
+  fur_it: ['Furlan', ''],
+  fy_nl: ['Frysk', ''],
+  ga_ie: ['Gaeilge', ''],
+  gd_gb: ['Gàidhlig', ''],
+  gl_es: ['Galego', ''],
+  haw_us: ['ʻŌlelo Hawaiʻi', ''],
+  he_il: ['עברית', ''],
+  hi_in: ['हिन्दी', ''],
+  hr_hr: ['Hrvatski', ''],
+  hu_hu: ['Magyar', ''],
+  hy_am: ['Հայերեն', ''],
+  id_id: ['Bahasa Indonesia', ''],
+  ig_ng: ['Igbo', ''],
+  is_is: ['Íslenska', ''],
+  it_it: ['Italiano', 'Italia'],
+  ja_jp: ['日本語', '日本'],
+  ka_ge: ['ქართული', ''],
+  kk_kz: ['Қазақша', ''],
+  kn_in: ['ಕನ್ನಡ', ''],
+  ko_kr: ['한국어', '한국'],
+  kw_gb: ['Kernewek', ''],
+  la_va: ['Latina', ''],
+  lb_lu: ['Lëtzebuergesch', ''],
+  lo_la: ['ລາວ', ''],
+  lt_lt: ['Lietuvių', ''],
+  lv_lv: ['Latviešu', ''],
+  zh_cn: ['简体中文', '中国'],
+  zh_hk: ['繁體中文', '香港'],
+  zh_tw: ['繁體中文', ''],
+  mk_mk: ['Македонски', ''],
+  mn_mn: ['Монгол', ''],
+  ms_my: ['Bahasa Melayu', ''],
+  mt_mt: ['Malti', ''],
+  nds_de: ['Plattdüütsch', ''],
+  nl_be: ['Nederlands', 'België'],
+  nl_nl: ['Nederlands', 'Nederland'],
+  nn_no: ['Nynorsk', ''],
+  no_no: ['Norsk', ''],
+  oc_fr: ['Occitan', ''],
+  pl_pl: ['Polski', 'Polska'],
+  pt_br: ['Português', 'Brasil'],
+  pt_pt: ['Português', 'Portugal'],
+  ro_ro: ['Română', ''],
+  ru_ru: ['Русский', 'Россия'],
+  se_no: ['Davvisámegiella', ''],
+  sk_sk: ['Slovenčina', ''],
+  sl_sl: ['Slovenščina', ''],
+  so_so: ['Soomaali', ''],
+  sq_al: ['Shqip', ''],
+  sr_cs: ['Српски', ''],
+  sv_se: ['Svenska', 'Sverige'],
+  sw_ke: ['Kiswahili', ''],
+  ta_in: ['தமிழ்', ''],
+  th_th: ['ภาษาไทย', ''],
+  tl_ph: ['Tagalog', ''],
+  tok: ['Toki Pona', ''],
+  tr_tr: ['Türkçe', 'Türkiye'],
+  tt_ru: ['Татарча', ''],
+  uk_ua: ['Українська', 'Україна'],
+  val_es: ['Valencià', ''],
+  vec_it: ['Vèneto', ''],
+  vi_vn: ['Tiếng Việt', 'Việt Nam'],
+  yi_de: ['ייִדיש', ''],
+  yo_ng: ['Yorùbá', ''],
+}
+
 @ExposeServiceKey(InstanceOptionsServiceKey)
 export class InstanceOptionsService extends AbstractService implements IInstanceOptionsService {
   constructor(
@@ -80,11 +176,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     await writeFile(path, content)
   }
 
-  /**
-   * Resolve a top-level server file to its absolute path, rejecting anything
-   * that is not in the {@link SERVER_FILES} allowlist (including subpaths and
-   * path traversal).
-   */
   #resolveServerFile(instancePath: string, file: string) {
     if (basename(file) !== file || !SERVER_FILES.has(file)) {
       throw new AnyError('ServerFileError', `Invalid or unsupported server file: ${file}`)
@@ -104,11 +195,84 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     await writeFile(target, content)
   }
 
-  /**
-   * Resolve a `config/`-relative path to an absolute path, guarding against
-   * path traversal (e.g. `../options.txt`). Throws if the resolved path would
-   * escape the instance `config` directory.
-   */
+  async getGameLanguages(instancePath: string): Promise<{ languages: GameLanguageEntry[]; approximate: boolean }> {
+    try {
+      const id = await readJson(join(instancePath, 'instance.json'))
+        .then((v: any) => v?.runtime?.minecraft ?? '')
+        .catch(() => '')
+      if (!id) return this.#fallbackGameLanguages()
+
+      const versionJsonPath = this.getPath('versions', id, `${id}.json`)
+      const assetsId = await readJson(versionJsonPath)
+        .then((v: any) => (typeof v?.assets === 'string' ? v.assets : ''))
+        .catch(() => '')
+      const codes = new Set<string>()
+      if (assetsId) {
+        const indexPath = this.getPath('assets', 'indexes', `${assetsId}.json`)
+        const objects = await readJson(indexPath)
+          .then((v: any) => (v?.objects && typeof v.objects === 'object' ? v.objects as Record<string, unknown> : undefined))
+          .catch(() => undefined)
+        for (const key of Object.keys(objects ?? {})) {
+          if (!key.startsWith('minecraft/lang/') || !key.endsWith('.json')) continue
+          const code = key.slice('minecraft/lang/'.length, -'.json'.length)
+          if (code) codes.add(code)
+        }
+      }
+
+      const meta: Record<string, { name?: string; region?: string }> = {}
+      const jarPath = this.getPath('versions', id, `${id}.jar`)
+      if (existsSync(jarPath)) {
+        try {
+          const zip = await open(jarPath)
+          const entry = (await readAllEntries(zip)).find(e => e.fileName === 'pack.mcmeta')
+          if (entry) {
+            const buffer = await readEntry(zip, entry)
+            const parsed = JSON.parse(buffer.toString('utf-8')) as any
+            const language = parsed?.language
+            if (language && typeof language === 'object') {
+              for (const [code, value] of Object.entries(language)) {
+                const v = value as any
+                meta[code] = { name: typeof v?.name === 'string' ? v.name : undefined, region: typeof v?.region === 'string' ? v.region : undefined }
+              }
+            }
+          }
+        } catch {
+        }
+      }
+
+      if (codes.size === 0) return this.#fallbackGameLanguages()
+
+      for (const code of Object.keys(meta)) codes.add(code)
+      codes.add('en_us')
+
+      const languages = [...codes]
+        .map(code => {
+          const builtin = GAME_LANGUAGE_NAMES[code]
+          return {
+            code,
+            name: meta[code]?.name || builtin?.[0] || code,
+            region: meta[code]?.region || builtin?.[1] || '',
+          }
+        })
+        .sort((a, b) => a.name.localeCompare(b.name))
+      return { languages, approximate: false }
+    } catch (e) {
+      this.warn(`Failed to read game languages for ${instancePath}`)
+      this.warn(e as Error)
+      return this.#fallbackGameLanguages()
+    }
+  }
+
+  #fallbackGameLanguages(): { languages: GameLanguageEntry[]; approximate: boolean } {
+    const codes = Object.keys(GAME_LANGUAGE_NAMES)
+    return {
+      languages: codes
+        .map(code => ({ code, name: GAME_LANGUAGE_NAMES[code][0], region: GAME_LANGUAGE_NAMES[code][1] }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      approximate: true,
+    }
+  }
+
   #resolveConfigPath(instancePath: string, filePath: string) {
     const configDir = resolve(instancePath, 'config')
     const target = resolve(configDir, filePath)
@@ -244,9 +408,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
     )
   }
 
-  /**
-   * Load `optionsshader.txt` file
-   */
   async getShaderOptions(instancePath: string) {
     const optionsPath = join(instancePath, 'optionsshaders.txt')
 
@@ -300,15 +461,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       try {
         result.resourcePacks = JSON.parse(raw)
       } catch (e) {
-        // options.txt's `resourcePacks:` line stores a JSON array on a
-        // single line. We've observed truncated values in telemetry
-        // (issue #1469 — partial writes by other launchers / crashes
-        // mid-save: `[`, `["`, `["vanilla","fabric","file/Foo.zip"`).
-        // Salvage what we can with a lenient regex, then silently fall
-        // back to `[]`. The previous explicit telemetry probe was kept
-        // only until we could see the pattern — we now have plenty of
-        // samples; sending it as an exception every time pollutes
-        // App Insights for no operational gain.
         const recovered: string[] = []
         const re = /"((?:[^"\\]|\\.)*)"/g
         let m: RegExpExecArray | null
@@ -316,7 +468,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
           try {
             recovered.push(JSON.parse('"' + m[1] + '"'))
           } catch {
-            // ignore individual decode errors
           }
         }
         result.resourcePacks = recovered
@@ -373,7 +524,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       string,
       string
     >
-    // Decode Java-style unicode escape sequences
     for (const key of Object.keys(options)) {
       if (typeof options[key] === 'string') {
         options[key] = decodeUnicodeEscapes(options[key])
@@ -412,8 +562,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       this.log(`Edit gamesetting: ${JSON.stringify(diff, null, 4)} to ${instancePath}`)
       const optionsTxtPath = join(instancePath, 'options.txt')
 
-      // Patch the raw file line-by-line so keys we are not changing keep their
-      // exact formatting and order — only the changed lines are rewritten.
       let raw = ''
       try {
         raw = await readFile(optionsTxtPath, 'utf-8')
@@ -440,9 +588,6 @@ export class InstanceOptionsService extends AbstractService implements IInstance
       let content = outLines.join(eol)
       if (!content.endsWith(eol)) content += eol
 
-      // Keep a single rolling backup of the previous file so a bad edit can be
-      // recovered manually, then write through a temp file + rename so an
-      // interrupted write can never leave a half-written options.txt behind.
       if (existsSync(optionsTxtPath)) {
         await copyFile(optionsTxtPath, optionsTxtPath + '.bak').catch(() => undefined)
       }

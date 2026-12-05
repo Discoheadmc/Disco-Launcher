@@ -3,7 +3,6 @@
     data-testid="settings-page"
     class="d-flex fill-height setting-page"
   >
-    <!-- Navigation Sidebar (Only in Wide/Scroll Mode) -->
     <nav v-if="!isNarrowView" id="settings-nav" class="setting-sidebar pt-6 pl-4 pr-2" :aria-label="t('setting.name', 2)">
       <v-card class="surface-card-subsection" :elevation="tokens.cardSubsectionElevation.value">
         <v-list nav density="compact" color="transparent" :selected="[activeSectionIndex]" @update:selected="v => activeSectionIndex = (v[0] as number) ?? 0">
@@ -27,14 +26,12 @@
       </v-card>
     </nav>
 
-    <!-- Content Area -->
     <div 
       class="flex-grow-1 overflow-y-auto fill-height scroll-container visible-scroll" 
       :class="{ 'has-sticky-tabs': isNarrowView }"
       ref="scrollContainer"
       @scroll="onScroll"
     >
-      <!-- Sticky Tabs Header (Only in Narrow/Tabs Mode) -->
       <div v-if="isNarrowView" class="sticky-tabs-wrapper">
         <v-tabs
           v-model="activeSectionIndex"
@@ -53,7 +50,6 @@
       </div>
 
       <div class="content-wrapper mx-auto pa-4 pa-md-6" :class="{ 'tabs-mode': isNarrowView }">
-        <!-- All sections rendered vertically in both modes -->
         <section id="general" class="mb-8 scroll-target" role="region" :aria-label="t('setting.general')">
           <SettingHeader
             :title="t('setting.general')"
@@ -83,6 +79,13 @@
             icon="public"
           />
           <SettingNetwork />
+        </section>
+        <section id="update" class="mb-12 scroll-target" role="region" :aria-label="t('setting.update')">
+          <SettingHeader
+            :title="t('setting.update')"
+            icon="rocket_launch"
+          />
+          <SettingUpdate />
         </section>
         <section id="about" class="mb-12 scroll-target" role="region" :aria-label="t('setting.about')">
           <SettingHeader
@@ -114,6 +117,7 @@ import { kTheme } from '@/composables/theme'
 import SettingGlobalUI from './SettingGlobalUI.vue'
 import { useMediaQuery } from '@vueuse/core'
 import SettingAdvanced from './SettingAdvanced.vue'
+import SettingUpdate from './SettingUpdate.vue'
 import SettingHeader from '@/components/SettingHeader.vue'
 
 const { t } = useI18n()
@@ -131,10 +135,9 @@ onUnmounted(() => {
   suppressed.value = false
 })
 
-const NARROW_BREAKPOINT = 960 // Switch to tabs view when window is narrower than this
+const NARROW_BREAKPOINT = 960
 const isNarrowView = useMediaQuery(`(max-width: ${NARROW_BREAKPOINT - 1}px)`)
 
-// Navigation Logic
 const activeSectionIndex = ref(0)
 const scrollContainer = ref<HTMLElement | null>(null)
 const isUserScrolling = ref(false)
@@ -145,6 +148,7 @@ const sections = [
   { id: 'appearance', title: 'setting.appearance', icon: 'palette' },
   { id: 'global', title: 'setting.globalSetting', icon: 'videogame_asset' },
   { id: 'network', title: 'setting.network', icon: 'wifi' },
+  { id: 'update', title: 'setting.update', icon: 'rocket_launch' },
   { id: 'about', title: 'setting.about', icon: 'info' },
 ]
 
@@ -162,12 +166,10 @@ function scrollTo(id: string) {
   const el = document.getElementById(id)
   if (el && scrollContainer.value) {
     isUserScrolling.value = true
-    // Account for sticky tabs height in narrow view
     const stickyOffset = isNarrowView.value ? 60 : 20
     const offsetTop = el.offsetTop - stickyOffset
     scrollContainer.value.scrollTo({ top: offsetTop, behavior: 'smooth' })
     
-    // Reset user scrolling flag after animation completes
     if (scrollTimeout) clearTimeout(scrollTimeout)
     scrollTimeout = setTimeout(() => {
       isUserScrolling.value = false
@@ -186,7 +188,6 @@ function onScroll() {
   if (!scrollContainer.value || isUserScrolling.value) return
   
   const container = scrollContainer.value
-  // Account for sticky tabs height in narrow view
   const stickyOffset = isNarrowView.value ? 80 : 100
   const scrollTop = container.scrollTop + stickyOffset
   
@@ -258,6 +259,9 @@ useTutorial(
 .scroll-container {
   scroll-behavior: smooth;
   position: relative;
+  /* Disco: room for the floating hotbar overlay, so the last setting row
+     can still scroll above it. 0px fallback in the classic shell. */
+  padding-bottom: calc(var(--hotbar-h, 0px) + 16px);
 }
 
 .scroll-container.has-sticky-tabs {

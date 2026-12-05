@@ -43,10 +43,8 @@ describe('Users', () => {
       users: {
         'user-1': createValidUserProfile('user-1'),
         'user-2': {
-          // Partial: missing some fields - should use defaults
           id: 'user-2',
           username: 'partial@example.com',
-          // missing: invalidated, expiredAt, profiles, selectedProfile
         },
         'user-3': createValidUserProfile('user-3'),
       },
@@ -54,20 +52,18 @@ describe('Users', () => {
 
     const result = Users.parse(data)
 
-    // Valid users should be preserved
     expect(result.users['user-1']).toBeDefined()
     expect(result.users['user-1'].id).toBe('user-1')
     expect(result.users['user-3']).toBeDefined()
     expect(result.users['user-3'].id).toBe('user-3')
 
-    // Partial user should be salvaged with defaults
     expect(result.users['user-2']).toBeDefined()
     expect(result.users['user-2'].id).toBe('user-2')
     expect(result.users['user-2'].username).toBe('partial@example.com')
-    expect(result.users['user-2'].invalidated).toBe(false) // default
-    expect(result.users['user-2'].expiredAt).toBe(-1) // default
-    expect(result.users['user-2'].profiles).toEqual({}) // default
-    expect(result.users['user-2'].selectedProfile).toBe('') // default
+    expect(result.users['user-2'].invalidated).toBe(false)
+    expect(result.users['user-2'].expiredAt).toBe(-1)
+    expect(result.users['user-2'].profiles).toEqual({})
+    expect(result.users['user-2'].selectedProfile).toBe('')
   })
 
   test('should use defaults for invalid field types while preserving valid fields', () => {
@@ -76,8 +72,8 @@ describe('Users', () => {
         'user-1': createValidUserProfile('user-1'),
         'user-2': {
           ...createValidUserProfile('user-2'),
-          invalidated: 'not-a-boolean', // invalid - should use default
-          expiredAt: 'not-a-number', // invalid - should use default
+          invalidated: 'not-a-boolean',
+          expiredAt: 'not-a-number',
         },
         'user-3': createValidUserProfile('user-3'),
       },
@@ -88,12 +84,10 @@ describe('Users', () => {
     expect(result.users['user-1']).toBeDefined()
     expect(result.users['user-3']).toBeDefined()
     
-    // user-2 should be salvaged with defaults for invalid fields
     expect(result.users['user-2']).toBeDefined()
     expect(result.users['user-2'].id).toBe('user-2')
-    expect(result.users['user-2'].invalidated).toBe(false) // default
-    expect(result.users['user-2'].expiredAt).toBe(-1) // default
-    // Valid fields should be preserved
+    expect(result.users['user-2'].invalidated).toBe(false)
+    expect(result.users['user-2'].expiredAt).toBe(-1)
     expect(result.users['user-2'].authority).toBe('https://auth.example.com')
   })
 
@@ -132,9 +126,7 @@ describe('Users', () => {
           ...createValidUserProfile('user-1'),
           profiles: {
             'profile-1': {
-              // Malformed profile: missing required fields
               id: 'profile-1',
-              // missing: name, textures
             },
             'profile-2': {
               id: 'profile-2',
@@ -153,13 +145,10 @@ describe('Users', () => {
 
     const result = Users.parse(data)
 
-    // User should be preserved
     expect(result.users['user-1']).toBeDefined()
-    // Malformed profile should be skipped, valid profile should be preserved
     expect(result.users['user-1'].profiles['profile-1']).toBeUndefined()
     expect(result.users['user-1'].profiles['profile-2']).toBeDefined()
     expect(result.users['user-1'].profiles['profile-2'].name).toBe('ValidPlayer')
-    // Valid user should be preserved
     expect(result.users['user-2']).toBeDefined()
   })
 
@@ -168,7 +157,6 @@ describe('Users', () => {
       users: {
         'user-1': createValidUserProfile('user-1'),
         'user-2': {
-          // Missing id - should be skipped
           username: 'no-id@example.com',
           invalidated: false,
           expiredAt: 123456,
@@ -191,7 +179,6 @@ describe('Users', () => {
       users: {
         'user-1': createValidUserProfile('user-1'),
         'user-2': {
-          // Missing username - should be skipped
           id: 'user-2',
           invalidated: false,
           expiredAt: 123456,

@@ -12,60 +12,26 @@ export interface MinecraftVersion {
 export interface ForgeDownload {
   md5?: string
   sha1: string
-  /**
-   * The url path to concat with forge maven
-   */
   path: string
 }
 export interface ForgeVersion {
-  /**
-   * The minecraft version
-   */
   mcversion: string
-  /**
-   * The forge version (without minecraft version)
-   */
   version: string
-  /**
-   * @default ""
-   */
   date: string
   installer?: ForgeDownload
   universal?: ForgeDownload
-  /**
-   * The changelog info
-   */
   changelog?: ForgeDownload
   mdk?: ForgeDownload
   source?: ForgeDownload
   launcher?: ForgeDownload
-  /**
-   * The type of the forge release. The `common` means the normal release.
-   * @default "common"
-   */
   type: 'buggy' | 'recommended' | 'common' | 'latest'
 }
 
 export interface MinecraftVersions {
-  /**
-   * @default { "snapshot": "", "release": "" }
-   */
   latest: {
-    /**
-     * Snapshot version id of the Minecraft
-     * @default ""
-     */
     snapshot: string
-    /**
-     * Release version id of the Minecraft, like 1.14.2
-     * @default ""
-     */
     release: string
   }
-  /**
-   * All the versions in list
-   * @default []
-   */
   versions: MinecraftVersion[]
 }
 
@@ -86,17 +52,8 @@ export interface FabricArtifactVersion {
 
 
 export interface OptifineVersion {
-  /**
-   * The minecraft version
-   */
   mcversion: string
-  /**
-   * The type of the optifine like HD_U
-   */
   type: string
-  /**
-   * The patch of the optifine
-   */
   patch: string
 }
 
@@ -104,9 +61,6 @@ export interface QuiltArtifactVersion {
   loader: {
     separator: string
     build: number
-    /**
-      * e.g. "org.quiltmc:quilt-loader:0.16.1",
-      */
     version: string
     maven: string
   }
@@ -259,14 +213,11 @@ function isVersionMatched(version: VersionHeader,
   quiltLoader: string | undefined,
   labyMod: string | undefined,
 ) {
-  // compute version
   if (version.minecraft !== minecraft) {
     return false
   }
   if (forge) {
-    // require forge
     if (!version.forge || !isSameForgeVersion(forge, version.forge, minecraft)) {
-      // require forge but not forge
       return false
     }
   } else if (version.forge) {
@@ -274,9 +225,7 @@ function isVersionMatched(version: VersionHeader,
   }
 
   if (neoForged) {
-    // require neoForged
     if (!version.neoForged || version.neoForged !== neoForged) {
-      // require neoForged but not neoForged
       return false
     }
   } else if (version.neoForged) {
@@ -284,7 +233,6 @@ function isVersionMatched(version: VersionHeader,
   }
 
   if (labyMod) {
-    // require labyMod
     if (!version.labyMod || version.labyMod !== labyMod) {
       return false
     }
@@ -293,7 +241,6 @@ function isVersionMatched(version: VersionHeader,
   }
 
   if (fabricLoader) {
-    // require fabric
     if (!version.fabric || version.fabric !== fabricLoader) {
       return false
     }
@@ -302,7 +249,6 @@ function isVersionMatched(version: VersionHeader,
   }
 
   if (optifine) {
-    // require optifine
     if (!version.optifine || (optifine !== version.optifine)) {
       return false
     }
@@ -311,7 +257,6 @@ function isVersionMatched(version: VersionHeader,
   }
 
   if (quiltLoader) {
-    // require quilt
     if (!version.quilt || version.quilt !== quiltLoader) {
       return false
     }
@@ -381,29 +326,10 @@ export interface VersionHeader {
   path: string
   id: string
   inheritances: string[]
-  /**
-   * Minecraft version of this version. e.g. 1.7.10
-   * @default ""
-   */
   minecraft: string
-  /**
-   * Forge version of this version. e.g. 14.23.5.2838
-   * @default ""
-   */
   forge: string
-  /**
-   * Fabric loader version, e.g. 0.7.2+build.175
-   * @default ""
-   */
   fabric: string
-  /**
-   * Optifine version e.g. HD_U_F1_pre6 or HD_U_E6
-   * @default ""
-   */
   optifine: string
-  /**
-   * NeoForged version of this version. e.g. 47.0.1
-   */
   neoForged: string
   liteloader: string
   quilt: string
@@ -421,9 +347,6 @@ export type ServerVersionHeader = {
 export type { ResolvedServerVersion } from '@xmcl/core'
 
 export class LocalVersions {
-  /**
-   * All the local versions installed in the disk
-   */
   local = [] as VersionHeader[]
 
   servers = [] as ServerVersionHeader[]
@@ -436,10 +359,6 @@ export class LocalVersions {
   localVersionAdd(local: VersionHeader) {
     Object.freeze(local)
     const found = this.local.findIndex(l => l.id === local.id)
-    // Always allocate a new array so that downstream renderers (which observe
-    // this collection through a shallowRef-backed computed) detect the change.
-    // Array.prototype.sort mutates in place and returns the same reference,
-    // so reassigning the result of sort still yields an identical array.
     if (found !== -1) {
       const next = [...this.local]
       next[found] = local

@@ -16,7 +16,6 @@ export const pluginResourcePackLink: LauncherAppPlugin = async (app) => {
     await ensureDir(folder)
     const files = await readdir(folder).catch(() => [] as string[])
 
-    // if not linked, we need to link the resource pack to the instance
     const promises: Promise<any>[] = []
     const gameOptions = await options.getGameOptions(path)
     const packs = gameOptions.resourcePacks || []
@@ -28,16 +27,13 @@ export const pluginResourcePackLink: LauncherAppPlugin = async (app) => {
         if (fileName.startsWith('file/')) {
           fileName = fileName.slice(5)
         } else {
-          // Skip for external resource pack. This might be a mod
           continue
         }
       }
       if (fileName.indexOf(':') !== -1) {
-        // Skip for external resource pack. This might be a mod
         continue
       }
       if (files.includes(fileName)) {
-        // Skip for existed file
         continue
       }
       const src = getPath(ResourceDomain.ResourcePacks, fileName)
@@ -62,7 +58,6 @@ export const pluginResourcePackLink: LauncherAppPlugin = async (app) => {
     const shaderPackPath = opShader.shaderPack || irisShader.shaderPack || ocShader.shaderPack
     if (shaderPackPath) {
       const shaderPack = basename(shaderPackPath)
-      // Ensure this file is linked
       const src = getPath(ResourceDomain.ShaderPacks, shaderPack)
       const dest = join(path, ResourceDomain.ShaderPacks, shaderPack)
       if (await missing(dest) && !(await missing(src))) {

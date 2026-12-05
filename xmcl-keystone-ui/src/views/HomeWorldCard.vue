@@ -12,7 +12,6 @@
     @navigate-addition="onPlay"
   >
     <div class="flex flex-col gap-2">
-      <!-- Top row: world icon + name + version -->
       <div class="flex items-center gap-3">
         <img
           v-if="icon"
@@ -24,7 +23,6 @@
         <v-icon v-else size="28" color="primary" class="flex-shrink-0">map</v-icon>
 
         <div class="min-w-0 flex-grow">
-          <!-- When there are multiple worlds, the name acts as a switcher -->
           <v-menu v-if="candidates.length > 1" location="bottom start">
             <template #activator="{ props: menuProps }">
               <button
@@ -84,17 +82,13 @@ const { saves } = injection(kInstanceSave)
 const { launch } = injection(kInstanceLaunch)
 
 const props = defineProps<{
-  /** Save folder name to pin this card to a single world. */
   world?: string
 }>()
 
-// Most recently played world first.
 const sorted = computed<InstanceSaveFile[]>(() =>
   [...saves.value].sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0)),
 )
 
-// When pinned to a specific world, show only that one (no switcher). Fall back
-// to the full list if the pinned world no longer exists.
 const candidates = computed<InstanceSaveFile[]>(() => {
   if (!props.world) return sorted.value
   const match = sorted.value.filter((s) => s.name === props.world)

@@ -30,7 +30,7 @@
       >
         <PlayerAvatar
           class="overflow-hidden rounded-full"
-          :src="gameProfile?.textures?.SKIN?.url"
+          :src="skinUrl"
           :dimension="32"
         />
       </AppSideBarItem>
@@ -49,7 +49,6 @@
 
     <div class="sidebar__divider" />
 
-    <!-- Instances: single launcher button with popover list -->
     <div
       v-roving-tabindex
       role="group"
@@ -104,7 +103,7 @@
       >
         <PlayerAvatar
           class="overflow-hidden rounded-full"
-          :src="gameProfile?.textures?.SKIN?.url"
+          :src="skinUrl"
           :dimension="28"
         />
       </v-btn>
@@ -147,15 +146,22 @@ import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import { useInjectSidebarSettings } from '@/composables/sidebarSettings'
 import { kTheme } from '@/composables/theme'
 import { kUserContext } from '@/composables/user'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { vRovingTabindex } from '@/directives/rovingTabindex'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
 import { useEventListener } from '@vueuse/core'
+import { computed } from 'vue'
 import AppSideBarInstanceMenu from './AppSideBarInstanceMenu.vue'
 import AppSideBarItem from './AppSideBarItem.vue'
 
 const { blurSidebar, sideBarColor } = injection(kTheme)
-const { gameProfile } = injection(kUserContext)
+const { gameProfile, userProfile } = injection(kUserContext)
+const { dataUrl: skinUrl } = useSkinTextureUrl(
+  computed(() => gameProfile.value?.textures?.SKIN?.url),
+  computed(() => userProfile.value?.authority),
+  computed(() => gameProfile.value?.id),
+)
 const { position } = useInjectSidebarSettings()
 
 const isHorizontal = computed(() => position.value === 'top' || position.value === 'bottom')
@@ -174,9 +180,6 @@ function goBack() {
   back()
 }
 
-// Global hotkey: Alt+Left arrow goes back, mirroring the back button.
-// Ignored when focus is inside a text input / textarea / contenteditable
-// so users editing text aren't surprised by an unwanted navigation.
 useEventListener(window, 'keydown', (e: KeyboardEvent) => {
   if (!e.altKey || e.key !== 'ArrowLeft') return
   if (e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -189,8 +192,6 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
   goBack()
 })
 
-// gh #1396 auto-scroll was for the old always-visible instance strip; the
-// popover list scrolls natively now.
 </script>
 
 <style scoped>

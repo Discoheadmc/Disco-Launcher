@@ -44,7 +44,6 @@
         {{ t('optional') }}
       </span>
       {{ com.modId }}
-      <!-- {{ com.requirements || '⭕' }} -->
       <template #append>
         <v-avatar end>
           {{ getCompatibleIcon(com) }}
@@ -119,9 +118,6 @@ const { isDark } = injection(kTheme)
 
 const container = ref(null as null | HTMLElement)
 function onWheel(e: WheelEvent) {
-  // Walk up to find the nearest horizontally-scrollable ancestor.
-  // The container itself may not scroll because the parent (MarketItem.market-item__tags)
-  // is the actual overflow:auto container, so we need to scroll that.
   let el: HTMLElement | null = container.value
   while (el) {
     const style = getComputedStyle(el)

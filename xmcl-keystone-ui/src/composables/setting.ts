@@ -73,6 +73,8 @@ export function useGlobalSettings({ state } = injection(kSettingsState)) {
   const globalMcOptions = computed(() => state.value?.globalMcOptions ?? [])
   const globalFastLaunch = computed(() => state.value?.globalFastLaunch ?? false)
   const globalHideLauncher = computed(() => state.value?.globalHideLauncher ?? false)
+  const globalFreeMemoryWhileGameRunning = computed(() => state.value?.globalFreeMemoryWhileGameRunning ?? true)
+  const globalDisableHardwareAcceleration = computed(() => state.value?.globalDisableHardwareAcceleration ?? false)
   const globalShowLog = computed(() => state.value?.globalShowLog ?? false)
   const globalDisableAuthlibInjector = computed(() => state.value?.globalDisableAuthlibInjector ?? true)
   const globalDisableElyByAuthlib = computed(() => state.value?.globalDisableElyByAuthlib ?? false)
@@ -89,6 +91,8 @@ export function useGlobalSettings({ state } = injection(kSettingsState)) {
     globalMcOptions: string[]
     globalFastLaunch: boolean
     globalHideLauncher: boolean
+    globalFreeMemoryWhileGameRunning: boolean
+    globalDisableHardwareAcceleration: boolean
     globalShowLog: boolean
     globalDisableAuthlibInjector: boolean
     globalDisableElyByAuthlib: boolean
@@ -109,6 +113,8 @@ export function useGlobalSettings({ state } = injection(kSettingsState)) {
     globalMcOptions,
     globalFastLaunch,
     globalHideLauncher,
+    globalFreeMemoryWhileGameRunning,
+    globalDisableHardwareAcceleration,
     globalShowLog,
     globalDisableAuthlibInjector,
     globalDisableElyByAuthlib,
@@ -223,6 +229,42 @@ export function useSettings() {
     set: (v) => state.value?.discordPresenceSet(v),
   })
   const apiSets = computed(() => state.value?.apiSets || [])
+  const showMinecraftSnapshots = computed({
+    get: () => state.value?.showMinecraftSnapshots ?? false,
+    set: v => state.value?.showMinecraftSnapshotsSet(v),
+  })
+  const autoDownload = computed({
+    get: () => state.value?.autoDownload ?? false,
+    set: v => state.value?.autoDownloadSet(v),
+  })
+  const autoInstallOnAppQuit = computed({
+    get: () => state.value?.autoInstallOnAppQuit ?? true,
+    set: v => state.value?.autoInstallOnAppQuitSet(v),
+  })
+  const backgroundHomePage = computed({
+    get: () => state.value?.backgroundHomePage ?? false,
+    set: v => state.value?.backgroundHomePageSet(v),
+  })
+  const backgroundInstancePages = computed({
+    get: () => state.value?.backgroundInstancePages ?? false,
+    set: v => state.value?.backgroundInstancePagesSet(v),
+  })
+  const backgroundStorePage = computed({
+    get: () => state.value?.backgroundStorePage ?? false,
+    set: v => state.value?.backgroundStorePageSet(v),
+  })
+  const backgroundSettingsPage = computed({
+    get: () => state.value?.backgroundSettingsPage ?? false,
+    set: v => state.value?.backgroundSettingsPageSet(v),
+  })
+  const backgroundAccountPage = computed({
+    get: () => state.value?.backgroundAccountPage ?? false,
+    set: v => state.value?.backgroundAccountPageSet(v),
+  })
+  const backgroundDimmer = computed({
+    get: () => state.value?.backgroundDimmer ?? 50,
+    set: v => state.value?.backgroundDimmerSet(v),
+  })
 
   onMounted(() => {
     const p = getProxy()
@@ -255,10 +297,6 @@ export function useSettings() {
     set: (v) => state.value?.quickActionShortcutSet(v),
   })
 
-  // Disco: UI identity toggles. Applied immediately - the shell reads a
-  // computed, so flipping either one re-renders the layout with no restart.
-  // Defaults match the runtime schema (both true); an absent key in an old
-  // setting.json still resolves to true here.
   const inventoryTheme = computed({
     get: () => state.value?.inventoryTheme ?? true,
     set: (v) => state.value?.inventoryThemeSet(v),
@@ -268,15 +306,34 @@ export function useSettings() {
     set: (v) => state.value?.dashboardHomeSet(v),
   })
 
+  const betaMode = computed({
+    get: () => state.value?.betaMode ?? false,
+    set: (v) => state.value?.betaModeSet(v),
+  })
+  const inventoryThemeEffective = computed(() => betaMode.value && inventoryTheme.value)
+  const dashboardHomeEffective = computed(() => betaMode.value && dashboardHome.value)
+
   return {
     enableDedicatedGPUOptimization,
     streamerMode,
     developerMode,
+    betaMode,
+    inventoryThemeEffective,
+    dashboardHomeEffective,
     httpProxyEnabled,
     enableDiscord,
     quickActionShortcut,
     inventoryTheme,
     dashboardHome,
+    showMinecraftSnapshots,
+    autoDownload,
+    autoInstallOnAppQuit,
+    backgroundHomePage,
+    backgroundInstancePages,
+    backgroundStorePage,
+    backgroundSettingsPage,
+    backgroundAccountPage,
+    backgroundDimmer,
     maxSockets,
     maxAPISockets,
     locales,

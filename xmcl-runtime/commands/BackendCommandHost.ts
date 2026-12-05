@@ -18,17 +18,8 @@ import { LauncherApp } from '../app'
 import { AbstractService, ServiceConstructor, getServiceKey } from '../service/Service'
 import { Logger } from '../infra'
 
-/**
- * Lookup map ServiceKey → concrete service constructor. Built once at host
- * startup from the same `definedServices` list used by `pluginServicesHandler`,
- * so the command system reuses the existing DI graph.
- */
 export type ServiceLocator = (key: ServiceKey<any>) => ServiceConstructor | undefined
 
-/**
- * Build a `ServiceLocator` from an array of service constructors. The
- * `ServiceKey` is read from the `ExposeServiceKey` reflection metadata.
- */
 export function createServiceLocator(services: ReadonlyArray<ServiceConstructor>): ServiceLocator {
   const map = new Map<string, ServiceConstructor>()
   for (const ctor of services) {
@@ -38,10 +29,6 @@ export function createServiceLocator(services: ReadonlyArray<ServiceConstructor>
   return (key) => map.get(String(key))
 }
 
-/**
- * Sink for prompts/selects when running headless. The default impl throws
- * `MissingInputError` — hosts can plug in TTY readers or IPC bridges.
- */
 export interface InteractiveBridge {
   prompt(spec: PromptSpec): Promise<string>
   confirm(message: string): Promise<boolean>
@@ -50,9 +37,6 @@ export interface InteractiveBridge {
   pickUser(): Promise<UserProfile>
 }
 
-/**
- * Output sink. Default writes to stdout / stderr.
- */
 export function createStdoutOutput(json = false): CommandOutput {
   return {
     log(message: string) {
@@ -63,7 +47,6 @@ export function createStdoutOutput(json = false): CommandOutput {
       process.stdout.write(`${JSON.stringify(payload)}\n`)
     },
     table(rows) {
-      // Avoid pulling a dep — minimal CSV-ish layout is good enough for now.
       if (rows.length === 0) return
       const cols = Object.keys(rows[0])
       process.stdout.write(`${cols.join('\t')}\n`)
@@ -83,10 +66,6 @@ export interface BackendCommandHostOptions {
   out?: CommandOutput
 }
 
-/**
- * Backend host that wires {@link CommandContext} to the runtime's DI graph
- * (`app.registry` + service constructors). One host instance per process.
- */
 export class BackendCommandHost {
   readonly registry: CommandRegistry
   readonly app: LauncherApp
@@ -111,10 +90,6 @@ export class BackendCommandHost {
     this.bridge = { ...fallback, ...opts.bridge }
   }
 
-  /**
-   * Resolve a service instance by key, ensuring it is initialized exactly
-   * once (matches `pluginServicesHandler.get` semantics).
-   */
   async resolveService<T extends AbstractService>(key: ServiceKey<T>): Promise<T> {
     const ctor = this.serviceLocator(key)
     if (!ctor) {
@@ -125,10 +100,6 @@ export class BackendCommandHost {
     return service as T
   }
 
-  /**
-   * Build a fresh {@link CommandContext} for a dispatch. Reusing host
-   * helpers keeps every dispatch consistent.
-   */
   createContext(opts: { mode?: CommandMode; signal?: AbortSignal; out?: CommandOutput } = {}): CommandContext {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const host = this
@@ -149,9 +120,6 @@ export class BackendCommandHost {
         return fn.apply(service, args)
       },
       async state() {
-        // For the backend, state objects are accessed through service
-        // methods (e.g. `getSettings`, `getUserState`). Keep this stub
-        // until a concrete need surfaces.
         throw new AnyError('NotImplemented', 'CommandContext.state is not implemented for the backend host')
       },
       async resolveInstance(ref: string): Promise<Instance> {
@@ -173,8 +141,6 @@ export class BackendCommandHost {
           if (byName) return byName
           throw new UserNotFoundError(ref)
         }
-        // No explicit ref — fall back to the first known user, matching the
-        // legacy `directLaunch` behaviour. If none, prompt.
         const first = Object.values(state.users)[0]
         if (first) return first
         return host.bridge.pickUser()
@@ -185,7 +151,6 @@ export class BackendCommandHost {
       confirm: (msg) => host.bridge.confirm(msg),
       select: (opts) => host.bridge.select(opts),
       async task<T>(name: string, run: (handle: TaskHandle) => Promise<T>): Promise<T> {
-        // Lightweight in-process task — backend telemetry can be wired up later.
         const handle: TaskHandle = {
           update(progress, total, message) {
             host.logger?.log(`[${name}] ${progress}${total ? `/${total}` : ''} ${message ?? ''}`)
@@ -203,10 +168,6 @@ export class BackendCommandHost {
     return ctx
   }
 
-  /**
-   * Validate input and dispatch a command. Errors are surfaced verbatim;
-   * the CLI driver is responsible for formatting them.
-   */
   async dispatch<O = unknown>(id: string, input: unknown, opts?: Parameters<this['createContext']>[0]): Promise<O> {
     const ctx = this.createContext(opts)
     return this.registry.dispatch<O>(id, input, ctx)

@@ -8,13 +8,9 @@ const builtin: Record<string, string> = {
   logoDark,
 }
 
-/**
- * The plugin to handle builtin icons
- */
 export const pluginIconProtocol: LauncherAppPlugin = (app) => {
   app.protocol.registerHandler('http', async ({ request, response }) => {
     if (request.url.host === 'launcher' && request.url.pathname.startsWith('/icons')) {
-      // Builtin image
       const name = request.url.pathname.substring('/icons/'.length)
       const path = builtin[name]
       if (path) {

@@ -231,8 +231,6 @@ async function getVersionDetail(version: StoreProjectVersion) {
   }
 }
 
-// Disco: mods and resource packs install into an existing instance; only
-// modpacks keep the create-instance flow.
 const installTargets = computed(() => {
   const classId = proj.value?.classId
   return classId === CurseforgeBuiltinClassId.mod || classId === CurseforgeBuiltinClassId.resourcePack

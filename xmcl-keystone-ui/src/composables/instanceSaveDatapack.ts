@@ -9,10 +9,6 @@ import { useState } from './syncableState'
 export interface InstanceDatapackFile extends ProjectFile, InstanceDatapack {
 }
 
-/**
- * Watch the datapacks installed under a specific save's `datapacks/` folder.
- * @param savePath The reactive save folder path. Empty string disables the watch.
- */
 export function useInstanceSaveDatapacks(savePath: Ref<string>) {
   const { watchSaveDatapacks } = useService(InstanceSavesServiceKey)
   const { state, isValidating, error, revalidate } = useState(
@@ -39,11 +35,6 @@ export function useInstanceSaveDatapacks(savePath: Ref<string>) {
   }
 }
 
-/**
- * Read every datapack installed across all saves of an instance, grouped by the
- * owning save folder path. Used to render datapacks as child rows under their
- * save in the local (installed) view.
- */
 export function useInstanceSavesDatapacks(instancePath: Ref<string>) {
   const { getInstanceSaveDatapacks } = useService(InstanceSavesServiceKey)
   const { data, mutate, isValidating, error } = useSWRV(
@@ -68,12 +59,6 @@ export function useInstanceSavesDatapacks(instancePath: Ref<string>) {
   }
 }
 
-/**
- * Build CurseForge / Modrinth installer objects (compatible with
- * `kCurseforgeInstaller` / `kModrinthInstaller`) that install datapacks into a
- * specific save's `datapacks/` folder. Data packs are not mod-loader based, so
- * the mod-loader bootstrap step is intentionally skipped.
- */
 export function useSaveDatapackInstallers(savePath: Ref<string>, onInstalled?: () => void) {
   const { installDatapackFromMarket } = useService(InstanceSavesServiceKey)
 

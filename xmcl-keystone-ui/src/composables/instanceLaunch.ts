@@ -205,7 +205,6 @@ export function useInstanceLaunch(
 
   function getLaunchToken(userProfile: UserProfile, instancePath: string) {
     return `${userProfile.id}@${instancePath}`
-    // return instancePath
   }
 
   async function _launch(
@@ -217,9 +216,6 @@ export function useInstanceLaunch(
     overrides?: Partial<LaunchOptions>,
   ) {
     const token = getLaunchToken(user, instancePath)
-    // Bedrock instances are launched through the Microsoft Store UWP package
-    // (Windows only). They have no JVM, version or asset pipeline, so bypass
-    // the Java launch flow entirely.
     if (isBedrockInstance(instance.value)) {
       try {
         error.value = undefined
@@ -246,11 +242,6 @@ export function useInstanceLaunch(
         action,
       )
 
-      // Always refresh the access token before launching so the game uses
-      // a fresh one. The Singleton lock on refreshUser dedupes with the
-      // startup refresh, and refreshUser is a no-op when the token isn't
-      // close to expiry. Only ping Mojang's joinServer to validate when
-      // the slow asset check is also enabled — fast launch keeps fast.
       if (user.id && side === 'client') {
         try {
           await track(
@@ -394,13 +385,6 @@ export function useInstanceLaunch(
     }
   }
 
-  /**
-   * The launch token is derived from the *currently selected* instance/user,
-   * so if the user switches instance while a launch is in flight the naive
-   * `abort()` targets a key that has no state and crashes on `state.aborted`.
-   * Fall back to the single live launch in that case — cancelling the wrong
-   * launch is still better than a crash that leaves the real one unstoppable.
-   */
   function resolveAbortToken(): string | undefined {
     const token = launchToken.value
     if (allLaunchingStatus.value[token]) return token

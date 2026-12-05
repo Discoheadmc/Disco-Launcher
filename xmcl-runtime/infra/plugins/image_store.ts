@@ -11,7 +11,6 @@ export const pluginImageStorage: LauncherAppPlugin = (app) => {
   app.registry.register(ImageStorage, new ImageStorage(root))
   app.protocol.registerHandler('http', async ({ request, response }) => {
     if (request.url.host === 'launcher' && request.url.pathname.startsWith('/image')) {
-      // Get the last part of the image
       const sha1 = request.url.pathname.substring('/image/'.length)
       if (sha1.length === 40) {
         const image = join(root, sha1)
@@ -24,7 +23,6 @@ export const pluginImageStorage: LauncherAppPlugin = (app) => {
           response.body = createReadStream(image)
           if (fileType?.mime) {
             if (fileType.ext === 'xml') {
-              // svg
               response.headers['Content-Type'] = 'image/svg+xml'
             } else {
               response.headers['Content-Type'] = fileType.mime

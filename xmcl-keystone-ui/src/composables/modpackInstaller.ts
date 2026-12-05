@@ -24,24 +24,11 @@ export type InstallModpackOptions =
       icon?: string
     }
 
-/**
- * Payload for the "update existing instance or create a new one" dialog shown
- * when the modpack being installed already has a corresponding instance.
- */
 export interface ModpackUpdateDialogPayload {
-  /**
-   * The downloaded modpack file path.
-   */
   modpackFile: string
   icon?: string
   upstream: InstanceData['upstream']
-  /**
-   * The path of the existing instance that matches this modpack.
-   */
   instancePath: string
-  /**
-   * The display name of the existing instance (for the prompt text).
-   */
   instanceName: string
 }
 
@@ -82,12 +69,6 @@ function getRetainedInstance(error: unknown, seen = new Set<object>()): string |
   }
 }
 
-/**
- * Shared logic to finish installing a downloaded modpack file, either into a
- * new instance (when `instancePath` is omitted) or into an existing instance
- * (update). It selects the resulting instance and kicks off the version
- * install.
- */
 export function useModpackFinishInstall() {
   const { notify } = useNotifier()
   const { t } = useI18n()
@@ -184,8 +165,6 @@ export function useModpackInstaller() {
         const icon = f.icon
         const upstream = toUpstream(f)
 
-        // If an instance for this modpack already exists, ask the user whether to
-        // update it or create a new one instead of silently creating a duplicate.
         const existing = findInstanceForModpack(instances.value, { upstream })
         if (existing) {
           showUpdateDialog({

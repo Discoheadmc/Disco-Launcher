@@ -11,14 +11,13 @@ export class LocalStroageCache extends SWRVCache<any> {
   #callbackId: number | undefined
   #lastTTLCheck: number | undefined
 
-  constructor(private prefix: string, protected ttl = 24 * 60 * 60 * 1000 * 7 /* 7days */) {
+  constructor(private prefix: string, protected ttl = 24 * 60 * 60 * 1000 * 7) {
     super()
   }
 
   checkTTL() {
     if (this.#callbackId) { return }
-    if (this.#lastTTLCheck && Date.now() - this.#lastTTLCheck < (1000 * 60 * 5) /* 5mins */) { return }
-    // iterate all items in localStorage and find the cache entry and check if the entry is expired
+    if (this.#lastTTLCheck && Date.now() - this.#lastTTLCheck < (1000 * 60 * 5)) { return }
     this.#callbackId = requestIdleCallback(() => {
       const now = Date.now()
       const length = localStorage.length

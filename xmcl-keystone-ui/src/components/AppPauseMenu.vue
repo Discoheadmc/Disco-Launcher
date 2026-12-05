@@ -1,10 +1,4 @@
 <template>
-  <!-- Disco: the Minecraft-style pause menu. In the inventory theme the top
-       menu bar and the left icon bar are hidden, so everything they carried is
-       reachable from here. Opened with Esc (and from the hotbar "menu" slot);
-       closed with Esc again or the "back to game" button, exactly like
-       Minecraft's pause screen. Every entry mirrors an entry of AppMenuBar, so
-       no function is lost when the menu bar is hidden. -->
   <v-dialog
     v-model="open"
     max-width="420px"
@@ -26,7 +20,6 @@
         {{ t('userAccount.add') }}
       </button>
 
-      <!-- Files: the exact three entries of the classic "Dosyalar" menu. -->
       <button
         type="button"
         class="pause-menu__btn"
@@ -159,14 +152,8 @@ function toggle() {
   open.value = !open.value
 }
 
-/**
- * Esc anywhere opens/closes the menu, like Minecraft's pause screen. Ignored
- * while typing so the key keeps working inside text inputs.
- */
 function onKeydown(e: KeyboardEvent) {
   if (e.key !== 'Escape') return
-  // Esc is already spoken for while the Minecraft-keys mode is on (it closes
-  // that mode instead) - never open the pause menu on top of it.
   if (e.defaultPrevented) return
   const target = e.target as HTMLElement | null
   if (target) {
@@ -180,15 +167,12 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onKeydown, true))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, true))
 
-// The hotbar "menu" slot asks for the menu through a custom event, so the two
-// components stay decoupled.
 function onHotbarMenu() {
   open.value = true
 }
 onMounted(() => window.addEventListener('hotbar-menu', onHotbarMenu))
 onBeforeUnmount(() => window.removeEventListener('hotbar-menu', onHotbarMenu))
 
-// --- Actions (mirrors of AppMenuBar) ---
 
 function goMe() {
   open.value = false

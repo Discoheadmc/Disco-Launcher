@@ -16,7 +16,6 @@
       @wheel.prevent="onWheel"
     />
 
-    <!-- Top toolbar -->
     <div
       class="map-toolbar absolute left-3 top-3 flex items-center gap-2 rounded bg-[rgba(0,0,0,0.55)] px-2 py-1 backdrop-blur"
     >
@@ -44,7 +43,6 @@
       </v-btn>
     </div>
 
-    <!-- Height (Y level) slider -->
     <div
       class="map-height absolute right-3 bottom-3 flex flex-col items-center gap-1 rounded bg-[rgba(0,0,0,0.55)] px-1 py-2 text-xs text-gray-200 backdrop-blur"
       data-testid="save-world-map-height"
@@ -64,7 +62,6 @@
       <v-icon size="14">height</v-icon>
     </div>
 
-    <!-- Hotkey legend -->
     <div
       class="map-legend absolute top-3 right-3 flex items-center gap-3 rounded bg-[rgba(0,0,0,0.55)] px-3 py-1.5 text-xs text-gray-200 backdrop-blur"
       data-testid="save-world-map-legend"
@@ -86,7 +83,6 @@
       </span>
     </div>
 
-    <!-- Bottom action bar -->
     <div class="map-actions absolute bottom-3 left-3 flex items-center gap-2">
       <v-btn size="small" variant="flat" @click="resetView">
         <v-icon start> center_focus_strong </v-icon>
@@ -148,7 +144,6 @@
       {{ t('save.noRegions') }}
     </div>
 
-    <!-- Paste placement bar -->
     <div
       v-if="placing"
       class="map-place-bar absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 rounded bg-[rgba(0,0,0,0.7)] px-3 py-1.5 text-sm text-gray-100 backdrop-blur"
@@ -190,7 +185,6 @@ const props = defineProps<{
 const { t } = useI18n()
 const { listSaveDimensions, getSaveRegions, renderSaveRegion, deleteSaveChunks, copySaveChunks, pasteSaveChunks } =
   useService(InstanceSavesServiceKey)
-// Shared across saves, so chunks copied in one world can be pasted into another.
 const chunkClipboard = useSavesChunkClipboard()
 const root = ref<HTMLDivElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -203,10 +197,6 @@ const renderingRegions = ref(0)
 const deleting = ref(false)
 const pasting = ref(false)
 const confirmDeleteShown = ref(false)
-// Interactive paste placement. While `placing`, a ghost footprint of the
-// clipboard chunks follows the cursor and clicking commits the paste at the
-// chosen offset. `ghostOrigin` is the destination chunk coord of the
-// footprint's top-left corner.
 const placing = ref(false)
 let ghostOriginX = 0
 let ghostOriginZ = 0
@@ -215,16 +205,12 @@ const dragging = ref(false)
 const selectedCount = ref(0)
 const clipboardCount = computed(() => chunkClipboard.value.length)
 
-// Region (.mca) grid overlay. Persisted so it survives navigation.
 const showGrid = useLocalStorage('saveWorldMapGrid', true, { writeDefaults: false })
 function toggleGrid() {
   showGrid.value = !showGrid.value
   requestRender()
 }
 
-// Vertical render height. The world is rendered as if everything above this Y
-// were peeled away, so users can inspect underground/structure layers. `top`
-// means the full visible surface (no cap).
 const heightBounds = computed(() => {
   if (dimension.value === 'minecraft:overworld') return { min: -64, max: 320 }
   return { min: 0, max: 256 }
@@ -232,8 +218,6 @@ const heightBounds = computed(() => {
 const renderHeight = ref(320)
 const atTop = computed(() => renderHeight.value >= heightBounds.value.max)
 
-// Modifier keys currently held, tracked globally so the cursor and legend can
-// reflect the active interaction even before the pointer goes down.
 const ctrlHeld = ref(false)
 const shiftHeld = ref(false)
 
@@ -264,16 +248,12 @@ function dimensionLabel(d: string) {
   return d
 }
 
-// Camera state in world-block coordinates.
 let centerX = 0
 let centerZ = 0
-let scale = 0.5 // pixels per block
+let scale = 0.5
 
-// Region image cache. Value: ImageBitmap | 'loading' | 'empty'
 const tileCache = new Map<string, ImageBitmap | 'loading' | 'empty'>()
-// Chunk existence per region, keyed by region. Used to limit selection to real chunks.
 const chunkCache = new Map<string, boolean[]>()
-// Selected chunks, keyed by `${chunkX},${chunkZ}`.
 const selected = new Set<string>()
 const regionRenderGate = createConcurrencyGate(2)
 let tileGeneration = 0
@@ -430,7 +410,6 @@ function draw() {
     drawGrid(w, h)
   }
 
-  // Selected chunk overlay.
   if (selected.size > 0) {
     ctx.fillStyle = 'rgba(33, 150, 243, 0.35)'
     ctx.strokeStyle = 'rgba(33, 150, 243, 0.9)'
@@ -445,7 +424,6 @@ function draw() {
     }
   }
 
-  // Rubber-band rectangle while selecting / deselecting.
   if (dragging.value && band && gestureMode !== 'pan') {
     const deselecting = gestureMode === 'deselect'
     ctx.fillStyle = deselecting ? 'rgba(255, 193, 7, 0.18)' : 'rgba(33, 150, 243, 0.18)'
@@ -457,7 +435,6 @@ function draw() {
     ctx.strokeRect(x, y, Math.abs(band.x1 - band.x0), Math.abs(band.y1 - band.y0))
   }
 
-  // Paste-placement ghost footprint.
   if (placing.value) {
     const chunks = chunkClipboard.value
     const bounds = footprintBounds()
@@ -478,17 +455,11 @@ function draw() {
   }
 }
 
-/**
- * Draw the .mca region grid (every 512 blocks). A finer chunk grid (every 16
- * blocks) fades in once chunks are large enough to be legible, and region
- * coordinates are labelled when there is room.
- */
 function drawGrid(w: number, h: number) {
   if (!ctx) return
   const topLeft = screenToWorld(0, 0)
   const bottomRight = screenToWorld(w, h)
 
-  // Finer chunk grid, only when zoomed in enough to be useful.
   const chunkPx = 16 * scale
   if (chunkPx >= 6) {
     ctx.lineWidth = 1
@@ -509,7 +480,6 @@ function drawGrid(w: number, h: number) {
     ctx.stroke()
   }
 
-  // Region grid.
   const minRx = Math.floor(topLeft.x / 512)
   const maxRx = Math.ceil(bottomRight.x / 512)
   const minRz = Math.floor(topLeft.z / 512)
@@ -527,7 +497,6 @@ function drawGrid(w: number, h: number) {
   }
   ctx.stroke()
 
-  // Region coordinate labels, when a region is large enough on screen.
   const regionPx = 512 * scale
   if (regionPx >= 64) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'
@@ -542,7 +511,6 @@ function drawGrid(w: number, h: number) {
   }
 }
 
-// Pointer interaction
 type GestureMode = 'pan' | 'select' | 'deselect'
 let gestureMode: GestureMode = 'pan'
 let pointerStart: { x: number; y: number } | null = null
@@ -568,9 +536,6 @@ function onPointerDown(e: PointerEvent) {
   lastPointer = p
   dragging.value = true
   moved = false
-  // The gesture mode is locked in for the whole drag based on the modifier
-  // held when the pointer goes down: default pan, Ctrl select, Alt deselect.
-  // While placing a paste, dragging only ever pans (a click commits instead).
   gestureMode = placing.value ? 'pan' : modeFromEvent(e)
   if (gestureMode !== 'pan') {
     band = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }
@@ -579,7 +544,6 @@ function onPointerDown(e: PointerEvent) {
 
 function onPointerMove(e: PointerEvent) {
   const p = localPoint(e)
-  // The paste footprint tracks the cursor even before the pointer goes down.
   if (placing.value) {
     updateGhostFromScreen(p.x, p.y)
   }
@@ -607,7 +571,6 @@ function onPointerUp(e: PointerEvent) {
   dragging.value = false
   const p = lastPointer
   if (placing.value) {
-    // A click (no meaningful drag) commits the paste at the ghost location.
     if (gestureMode === 'pan' && !moved) {
       confirmPlacement()
     }
@@ -676,7 +639,6 @@ function onWheel(e: WheelEvent) {
   const factor = e.deltaY > 0 ? 0.9 : 1.1
   scale = Math.max(0.05, Math.min(16, scale * factor))
   const after = screenToWorld(sx, sy)
-  // Keep the point under the cursor fixed.
   centerX += before.x - after.x
   centerZ += before.z - after.z
   requestRender()
@@ -689,7 +651,6 @@ function clearSelection() {
 }
 
 function zoomIn() {
-  // zoom in when dbclick
   const { w, h } = cssSize()
   const before = screenToWorld(w / 2, h / 2)
   scale = Math.min(16, scale * 1.5)
@@ -736,18 +697,14 @@ async function doDelete() {
       return { chunkX, chunkZ }
     })
     await deleteSaveChunks({ savePath: props.savePath, dimension: dimension.value, chunks })
-    // Invalidate affected region tiles so they re-render.
     invalidateChunkTiles(chunks)
     clearSelection()
-    // Region list may have shrunk if files were removed.
     await loadRegions()
   } finally {
     deleting.value = false
   }
 }
 
-// Drop the cached tiles/chunk maps for every region touched by `chunks` so the
-// affected area is rendered fresh on the next draw.
 function invalidateChunkTiles(chunks: Array<{ chunkX: number; chunkZ: number }>) {
   const affected = new Set<string>()
   for (const { chunkX, chunkZ } of chunks) {
@@ -771,7 +728,6 @@ async function copySelection() {
   chunkClipboard.value = copied ?? []
 }
 
-/** Bounding box of the clipboard footprint, in absolute chunk coordinates. */
 function footprintBounds() {
   const chunks = chunkClipboard.value
   if (chunks.length === 0) return undefined
@@ -788,7 +744,6 @@ function footprintBounds() {
   return { minX, minZ, maxX, maxZ, width: maxX - minX + 1, height: maxZ - minZ + 1 }
 }
 
-/** Center the paste footprint on the chunk under the given screen point. */
 function updateGhostFromScreen(sx: number, sy: number) {
   const bounds = footprintBounds()
   if (!bounds) return
@@ -803,7 +758,6 @@ function updateGhostFromScreen(sx: number, sy: number) {
 function startPlacement() {
   const bounds = footprintBounds()
   if (!bounds) return
-  // Default the footprint to its original coordinates.
   ghostOriginX = bounds.minX
   ghostOriginZ = bounds.minZ
   placing.value = true
@@ -833,9 +787,7 @@ async function doPaste(offsetX = 0, offsetZ = 0) {
   pasting.value = true
   try {
     await pasteSaveChunks({ savePath: props.savePath, dimension: dimension.value, chunks, offsetX, offsetZ })
-    // Destination coordinates are the clipboard chunks shifted by the offset.
     invalidateChunkTiles(chunks.map((c) => ({ chunkX: c.chunkX + offsetX, chunkZ: c.chunkZ + offsetZ })))
-    // Pasting may introduce regions that did not exist before.
     await loadRegions()
     requestRender()
   } finally {
@@ -849,7 +801,6 @@ async function loadRegions() {
 
 async function loadDimension() {
   loading.value = true
-  // Drop cached tiles from the previous dimension.
   for (const tile of tileCache.values()) {
     if (tile && tile !== 'loading' && tile !== 'empty') tile.close()
   }
@@ -857,7 +808,6 @@ async function loadDimension() {
   chunkCache.clear()
   clearSelection()
   placing.value = false
-  // Reset the render height to the top of the new dimension's range.
   renderHeight.value = heightBounds.value.max
   try {
     await loadRegions()
@@ -867,7 +817,6 @@ async function loadDimension() {
   }
 }
 
-// Re-render all tiles when the height cap changes (debounced for slider drags).
 let heightTimer: ReturnType<typeof setTimeout> | undefined
 function invalidateTiles() {
   tileGeneration++
@@ -886,8 +835,6 @@ watch(renderHeight, () => {
 
 async function init() {
   loading.value = true
-  // Drop cached tiles/chunks from the previously shown save so its rendered
-  // regions are not drawn over the new one.
   invalidateTiles()
   clearSelection()
   placing.value = false

@@ -104,8 +104,6 @@ const queue = injection(kNotificationQueue)
 const queueLength = computed(() => queue.value.length)
 const close = () => {
   data.show = false
-  // Drop the currently-shown entry from the queue. Without this the watcher
-  // below would immediately re-show the same notification.
   if (currentRef.value) {
     const idx = queue.value.indexOf(currentRef.value)
     if (idx >= 0) queue.value.splice(idx, 1)
@@ -119,17 +117,10 @@ const more = () => {
   }
 }
 
-// Reference to the notification object currently being shown. Held so that
-// (a) new duplicates can merge into its `count` while it is still visible and
-// (b) `close()` can remove it from the queue.
 const currentRef = shallowRef<LocalNotification | null>(null)
-// Live count from the underlying queue entry — updates reactively when the
-// notifier merges more duplicates into the same record while the toast is up.
 const displayedCount = computed(() => currentRef.value?.count ?? 1)
 
 function consume() {
-  // Show the most recently added notification (LIFO) but keep it in the queue
-  // until the user dismisses it, so further duplicates can merge in.
   const last = queue.value[queue.value.length - 1]
   if (last) {
     currentRef.value = last
@@ -147,7 +138,6 @@ watch(queueLength, (newLength, oldLength) => {
   }
 })
 
-// Pull next item from the queue when the user dismisses the current one
 watch(() => data.show, (shown) => {
   if (!shown && queue.value.length > 0) {
     setTimeout(consume, 200)
@@ -172,7 +162,6 @@ const colors = {
   warning: 'warning',
 }
 
-// Subtle surface tint based on level so the snackbar feels themed but not loud
 const surfaceColor = computed(() => 'surface')
 </script>
 

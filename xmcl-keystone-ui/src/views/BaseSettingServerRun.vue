@@ -16,7 +16,6 @@
         />
       </v-alert>
 
-      <!-- EULA acceptance (launch action lives in the header) -->
       <div
         ref="eulaBox"
         data-testid="server-eula"
@@ -48,7 +47,6 @@
         </v-checkbox>
       </div>
 
-      <!-- Server settings -->
       <section data-testid="server-properties">
         <div class="server-run__section-header">
           <v-icon
@@ -103,7 +101,6 @@
         </div>
       </section>
 
-      <!-- Save selection -->
       <section data-testid="server-worlds">
         <div class="server-run__section-header">
           <v-icon
@@ -165,7 +162,6 @@
         </v-item-group>
       </section>
 
-      <!-- Mods -->
       <section v-if="enabled.length > 0" data-testid="server-mods">
         <div class="server-run__section-header">
           <v-icon
@@ -443,8 +439,6 @@ watch(() => targetLogLines.value.length, () => {
   })
 })
 
-// Draw attention to the EULA checkbox (shake + highlight) when the user tries
-// to launch without accepting it — instead of disabling the launch button.
 const eulaBox = ref<HTMLElement | null>(null)
 const eulaShake = ref(false)
 let shakeTimer: ReturnType<typeof setTimeout> | undefined
@@ -459,7 +453,6 @@ function triggerEulaShake() {
   })
 }
 
-// Bridge to the header action button (BaseSettingExtension).
 const serverLaunch = injection(kInstanceServerLaunch)
 if (target === 'local') {
   serverLaunch.setHandlers({
@@ -585,7 +578,6 @@ async function init() {
   await refresh()
   loadingSelectedMods.value = true
   selectNone()
-  // Existing server mods are authoritative until the user explicitly unlocks the list.
   await getServerInstanceMods(path.value).then((mods) => {
     const all = enabled.value
     serverModsDetected.value = mods.length > 0
@@ -883,7 +875,6 @@ watch(error, (e) => {
   }
 })
 
-// Gamepad X on the server tab launches (or stops) the local server.
 useGamepadAction('X', {
   label: () => isServerRunning.value ? t('server.stop') : t('server.launch'),
   handler: () => {

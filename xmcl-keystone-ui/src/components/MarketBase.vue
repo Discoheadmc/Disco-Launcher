@@ -153,10 +153,6 @@ const selectedCurseforgeId = computed(() => {
   return selectedItem.value?.curseforgeProjectId || selectedItem.value?.curseforge?.id || undefined
 })
 
-// Anchor item for shift-click range selection. Unlike `selectedId` (which only
-// reflects the item selected outside of selection mode), this is updated on
-// every click while in selection mode so range-selecting a new chunk doesn't
-// require leaving and re-entering selection mode.
 const anchorId = ref<string | undefined>()
 
 watch(() => props.selectionMode, (v) => {
@@ -200,7 +196,6 @@ const selections = inject('selections', () => ref({} as Record<string, boolean>)
 const { current } = injection(kDialogModel)
 const onKeyPress = (e: KeyboardEvent) => {
   if (current.value.dialog) return
-  // ctrl+a
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyA') {
     e.preventDefault()
     e.stopPropagation()
@@ -215,7 +210,6 @@ const onKeyPress = (e: KeyboardEvent) => {
     }
     selections.value = _selections
   }
-  // esc
   if (e.key === 'Escape') {
     emit('update:selectionMode', false)
     selections.value = {}

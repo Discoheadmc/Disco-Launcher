@@ -1,6 +1,5 @@
 <template>
   <div class="java-memory">
-    <!-- System memory bar with allocation overlay -->
     <div class="java-memory__system pb-2">
       <div class="flex items-center justify-between text-caption text-medium-emphasis mb-1">
         <span class="flex items-center gap-1">
@@ -27,7 +26,6 @@
       </div>
     </div>
 
-    <!-- Min memory -->
     <div class="java-memory__row">
       <div class="java-memory__label">
         <v-icon size="small" color="deep-orange" class="mr-1">south</v-icon>
@@ -66,7 +64,6 @@
       />
     </div>
 
-    <!-- Max memory -->
     <div class="java-memory__row">
       <div class="java-memory__label">
         <v-icon size="small" color="primary" class="mr-1">north</v-icon>
@@ -105,7 +102,6 @@
       />
     </div>
 
-    <!-- Quick presets -->
     <div v-if="manual && presets.length" class="flex flex-wrap items-center gap-1">
       <span class="text-caption text-medium-emphasis mr-2">{{ t('java.presets') }}</span>
       <v-btn
@@ -119,7 +115,6 @@
         {{ p.label }}
       </v-btn>
     </div>
-    <!-- Auto mode hint -->
     <div v-if="auto" class="text-caption text-medium-emphasis d-flex align-center gap-1">
       <v-icon size="small">smart_toy</v-icon>
       {{ t('java.autoHint') }}
@@ -181,13 +176,11 @@ const autoMin = computed(() => {
 const displayMin = computed(() => {
   if (auto.value) return autoMin.value
   const raw = Math.max(MIN_MEM, props.min || MIN_MEM)
-  // Defensive clamp: never render a min that exceeds max - STEP
   const ceiling = Math.max(MIN_MEM, (props.max || MIN_MAX) - STEP)
   return Math.min(raw, ceiling)
 })
 const displayMax = computed(() => (auto.value ? totalMb.value : Math.max(MIN_MAX, props.max || MIN_MAX)))
 
-// Auto-correct invalid saved state where min > max - STEP
 watch(
   [() => props.min, () => props.max, manual],
   ([min, max, isManual]) => {
@@ -230,7 +223,6 @@ function setMax(v: number | undefined | null) {
   if (v === undefined || v === null || isNaN(Number(v))) return
   let value = Math.max(MIN_MAX, snap(Number(v)))
   if (value > totalMb.value) value = totalMb.value
-  // Ensure max stays at least one step above min
   const floor = Math.max(MIN_MAX, displayMin.value + STEP)
   if (value < floor) value = floor
   emit('update:max', value)

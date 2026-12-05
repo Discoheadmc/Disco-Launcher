@@ -20,8 +20,6 @@ export function useSearchPattern<T>(search: (offset: number, signal: AbortSignal
   let abortController: AbortController | undefined
 
   const doSearch = useDebounceFn(async (offset: number, append: boolean) => {
-    // Cancel any in-flight request so its (possibly out-of-order) response
-    // cannot overwrite the result of this newer search.
     abortController?.abort()
     const controller = new AbortController()
     abortController = controller

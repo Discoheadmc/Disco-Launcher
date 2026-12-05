@@ -56,9 +56,6 @@ import { getTracker } from '~/util/taskHelper'
 import { readPendingInstalls, writeInstallState } from './utils/pendingInstall'
 import { activeInstallFiles, hasInstallWork, installPathKey, supersedeInstallPlans } from './utils/installPlan'
 
-/**
- * Provide the abilities to import/export instance from/to modpack
- */
 @ExposeServiceKey(InstanceInstallServiceKey)
 export class InstanceInstallService extends AbstractService implements IInstanceInstallService {
   private readonly pendingInstallRefreshers = new Map<string, () => Promise<void>>()
@@ -160,7 +157,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
     const fs = { getFile: this.getInstallFile, getSha1: this.getSha1, getCrc32: this.getCrc32, getChecksum: this.getChecksum, join }
 
     if (lockState) {
-      // check if upstream are the same
       if (isUpstreamIsSameOrigin(newUpstream, lockState.upstream)) {
         fileDelta = await computeFileUpdates(
           instancePath,
@@ -262,9 +258,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
   // eslint-disable-next-line @typescript-eslint/no-this-alias
     const logger = this
 
-    // Track the task at service level. Created BEFORE the lock so the
-    // abort handler below has a stable controller to flip when
-    // deleteInstance fires while we're still waiting for the lock.
     const task = this.tasks.create<InstallInstanceTask>({
       type: 'installInstance',
       key: `install-instance-${instancePath}`,
@@ -273,16 +266,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
     })
     this.activeInstallTasks.set(profilePath, task.controller)
 
-    // Race fix: deleteInstance and #install used to take different
-    // mutex keys, so `rm -rf <instance>` could run while our install
-    // was still writing files (ENOENT/EPERM/EBUSY storm on
-    // .install-profile / staging-dir rename). We now:
-    //   1. Register a strong-ref abort callback so deleteInstance can
-    //      cancel us fast (held to keep the closure alive — previously
-    //      handlers were WeakRef'd and could be GC'd mid-install).
-    //   2. Serialize every instance mutation on the same LockKey.instance(p)
-    //      that deleteInstance waits on. Local diff installs may prepare in
-    //      an isolated workspace before taking this lock.
     const instanceService = await this.app.registry.get(InstanceService)
     let removing = false
     let preparing = false
@@ -290,8 +273,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
     const abortOnRemove = () => {
       removing = true
       task.controller.abort()
-      // Preparation runs outside the instance mutex. Deletion must wait
-      // for its writers, but not for the commit that also needs that mutex.
       return preparing ? writersSettled.promise : undefined
     }
     const unregisterRemoveHandler = instanceService.registerRemoveHandler(
@@ -355,7 +336,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
       }
     }
 
-    // Create tracker that updates task substate
     const tracker: Tracker<InstallInstanceTrackerEvents> = getTracker(task)
 
     const createHandler = (finished: Set<string>) => new InstanceFileOperationHandlerV2(
@@ -472,8 +452,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
         throw new DOMException('Installation superseded by a newer plan', 'AbortError')
       }
       targetState = current.state
-      // Also covers a crash between publishing a newer plan and recording its
-      // ownership transfers in the older profiles.
       for (const newer of profiles.filter(profile =>
         (profile.state.revision ?? 0) > (targetState.revision ?? 0),
       )) {
@@ -588,9 +566,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
       }
       if (final && task.controller.signal.aborted && errors.length === 0) errors.push(task.controller.signal.reason)
 
-      // A lock describes what was actually published, never the entire target
-      // of a failed installation. Keep the old timestamp until completion so
-      // user edits to files that have not been replaced remain protected.
       try {
         if (!noLock) {
           const latestLock = await readLock()
@@ -714,24 +689,13 @@ export class InstanceInstallService extends AbstractService implements IInstance
       }
       const attachInstance = (error: unknown) => {
         if (error instanceof Error) Object.assign(error, { installInstance: { instancePath } })
-        // IPC unwraps aggregate errors, so retained-instance information must
-        // also travel on each leaf error.
         if (error instanceof AggregateError) error.errors.forEach(attachInstance)
       }
       attachInstance(e)
       task.fail(e as Error)
-      // AbortError = deleteInstance triggered our remove handler, or
-      // the user cancelled the task. ErrorDiagnose:118 already drops
-      // this from telemetry — DON'T rewrite the name, or it will
-      // resurface as InstallInstanceFilesError.
       if ((e as any)?.name === 'AbortError') {
         throw e
       }
-      // async-mutex E_CANCELED: instanceLock.cancel() rejected us
-      // while we were queued behind a now-deleted instance. Same
-      // semantic as abort — surface as AbortError so the existing
-      // suppression catches it instead of a noisy
-      // InstallInstanceFilesError telemetry event.
       if ((e as any)?.message === 'request for lock canceled') {
         const cancelled = new Error('Install canceled by instance removal')
         ;(cancelled as any).name = 'AbortError'
@@ -946,8 +910,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
           const count = profiles.reduce((total, { state }) => {
             if (!hasInstallWork(state) && state.supersededPaths?.length) return total
             const committed = new Set(state.committedPath ?? [])
-            // A pending deletion/finalization still requires Continue even if
-            // every target file has already been published.
             return total + Math.max(1, activeInstallFiles(state).filter(file => !committed.has(file.path)).length)
           }, 0)
           if (!disposed && currentRevision === revision) status.pendingFileCountSet(count)
@@ -956,8 +918,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
           if (!disposed && currentRevision === revision) status.pendingFileCountSet(Math.max(1, status.pendingFileCount))
         }
       }
-      // Native watchers can coalesce atomic replacements or lose a removed
-      // staging directory. Our own writes explicitly refresh the shared state.
       this.pendingInstallRefreshers.set(path, refreshPending)
       await refreshPending()
       const watcher = new FSWatcher({
@@ -969,15 +929,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
             entry !== 'unresolved-files.json' && !/^\.install\/[^/]+\.json$/.test(entry)
         },
       })
-        // Chokidar internally calls `fs.stat`/`lstat` on each watched
-        // path; failures (EPERM/EBUSY/EACCES from AV/OneDrive, ENOENT
-        // when the file was deleted between scans) become an 'error'
-        // event. Without a listener they bubble as raw `Error` with
-        // `name === 'Error'`, indistinguishable in telemetry from every
-        // other unwrapped throw (#1457). Tag them so the next pass can
-        // see exactly which subsystem is producing the noise — these
-        // are transient and the watcher recovers on its own, so we
-        // swallow after renaming + logging.
         .on('error', (e: any) => {
           if (e && typeof e === 'object' && e.name === 'Error') {
             e.name = 'InstanceInstallWatcherError'
@@ -1116,8 +1067,6 @@ export class InstanceInstallService extends AbstractService implements IInstance
   async dismissUnresolvedFiles(path: string, files?: string[]): Promise<void> {
     const unresolvedFilesPath = join(path, 'unresolved-files.json')
     if (files && files.length > 0) {
-      // Dismiss only the requested files, keeping the rest so the user can
-      // still resolve them later. Drop the file entirely once it is empty.
       const current: InstanceFile[] = await readJSON(unresolvedFilesPath).catch(() => [])
       const toDismiss = new Set(files)
       const remaining = current.filter((f) => !toDismiss.has(f.path))

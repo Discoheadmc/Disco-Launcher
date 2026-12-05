@@ -185,8 +185,13 @@ export class ServiceFactoryImpl implements ServiceFactory {
   }
 }
 
+let sharedServiceFactory: ServiceFactoryImpl | undefined
+
 export function useServiceFactory() {
-  return new ServiceFactoryImpl()
+  if (!sharedServiceFactory) {
+    sharedServiceFactory = new ServiceFactoryImpl()
+  }
+  return sharedServiceFactory
 }
 
 export const kServiceFactory: InjectionKey<ServiceFactory> = Symbol('SERVICES_KEY')

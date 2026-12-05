@@ -9,3 +9,13 @@ export function getSelectableGameVersionIds(versions: string[], current?: string
   }
   return result
 }
+
+export function getPickerGameVersionIds(versions: { id: string; type: string }[], current?: string, showSnapshots = false) {
+  const result = showSnapshots
+    ? versions.map((v) => v.id)
+    : versions.filter((v) => v.type === 'release').map((v) => v.id)
+  if (current && !result.includes(current)) {
+    result.unshift(current)
+  }
+  return result
+}

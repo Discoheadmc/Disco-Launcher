@@ -1,9 +1,6 @@
 import { type PromiseSignal, createPromiseSignal } from '@xmcl/runtime-api'
 import { AnyError } from '@xmcl/utils'
 
-/**
- * The helper class to hold type to object map
- */
 export class ObjectFactory {
   private signals: Map<Constructor | InjectionKey<any>, PromiseSignal<any> & { handled: boolean }> = new Map()
 
@@ -29,9 +26,6 @@ export class ObjectFactory {
     return Promise.resolve(undefined)
   }
 
-  /**
-   * Get the type or key registered object. This won't trigger the creation of the object.
-   */
   get<T>(Type: Constructor<T> | InjectionKey<T>): Promise<T> {
     if (this.signals.has(Type)) {
       return this.signals.get(Type)!.promise

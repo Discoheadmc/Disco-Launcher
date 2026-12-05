@@ -66,8 +66,6 @@ describe('getVersionPreference - okay predicate for MC < 1.13', () => {
   })
 
   test('Java 7 is not okay (cannot run modern MC)', () => {
-    // BUG #3: current `okay: j => j.majorVersion < 8 || j.majorVersion < 11`
-    // mistakenly accepts Java 7.
     const { versionPref } = getVersionPreference('1.12.2', undefined)
     expect(versionPref.match(rec({ majorVersion: 7 }))).toBe(false)
     expect(versionPref.okay(rec({ majorVersion: 7 }))).toBe(false)
@@ -91,9 +89,6 @@ describe('getVersionPreference - okay predicate for MC < 1.13', () => {
 
 describe('selectJavaByPreference - OpenJ9 deprioritization', () => {
   test('HotSpot is preferred over OpenJ9 when both match (regardless of input order)', () => {
-    // BUG #5: original sort comparator uses `indexOf(...)` as a boolean and is
-    // inverted (returns -1 when not found, which is truthy). Picks depend on
-    // insertion order, not on the JVM family.
     const { versionPref } = getVersionPreference('1.21', undefined)
     const hotspot = rec({ majorVersion: 21, path: '/opt/temurin-21/bin/java' })
     const openj9 = rec({ majorVersion: 21, path: '/opt/openj9-21/bin/java' })
@@ -123,8 +118,6 @@ describe('selectJavaByPreference - global preferred path', () => {
   })
 
   test('preferred path is ignored when it is not compatible (fallback to auto)', () => {
-    // MC 1.7.10 needs Java 8; a preferred Java 21 is not a match, so the
-    // matched Java 8 must be chosen instead.
     const { versionPref } = getVersionPreference('1.7.10', undefined)
     const java8 = rec({ majorVersion: 8, path: '/opt/java8/bin/java' })
     const preferred21 = rec({ majorVersion: 21, path: '/opt/java21/bin/java' })
@@ -141,7 +134,6 @@ describe('selectJavaByPreference - global preferred path', () => {
   })
 
   test('getAutoSelectedJava falls back to auto when preferred is incompatible', () => {
-    // Preferred Java 8 is incompatible with MC 1.21 (needs >=16); auto picks 21.
     const java21 = rec({ majorVersion: 21, path: '/opt/java21/bin/java' })
     const preferred8 = rec({ majorVersion: 8, path: '/opt/java8/bin/java' })
     const result = getAutoSelectedJava([java21, preferred8], '1.21.1', undefined, undefined, preferred8.path)
@@ -151,17 +143,12 @@ describe('selectJavaByPreference - global preferred path', () => {
 
 describe('getAutoOrManuallJava - stale / invalid pinned path', () => {
   test('invalid pinned java surfaces as { valid: false } and never as a fake valid record', async () => {
-    // BUG #1: even when the underlying resolveJava reports an invalid record
-    // (e.g. the JavaService cache entry pointing at a since-deleted path),
-    // the helper used to spread `{ ...record, valid: true }`, silently
-    // erasing the invalidity signal that the launch path relies on.
     const auto = rec({ majorVersion: 21, path: '/auto/java' })
     const criteria = getAutoSelectedJava([auto], '1.21.1', undefined)
 
     const result = await getAutoOrManuallJava(
       criteria,
       async () => ({
-        // Resolver returns a record but flags it invalid (stale cache).
         path: '/pinned/stale/java',
         version: '21',
         majorVersion: 21,
@@ -188,8 +175,6 @@ describe('getAutoOrManuallJava - stale / invalid pinned path', () => {
   })
 
   test('callers using the valid-aware fallback get the working auto java when pin is broken', async () => {
-    // This documents the contract launch.ts must honor: prefer pinned only
-    // when it is actually valid; otherwise fall back to auto.
     const autoJava = rec({ majorVersion: 21, path: '/auto/java' })
     const criteria = getAutoSelectedJava([autoJava], '1.21.1', undefined)
     const result = await getAutoOrManuallJava(
@@ -205,9 +190,6 @@ describe('getAutoOrManuallJava - stale / invalid pinned path', () => {
 })
 
 describe('getVersionPreference - forward compatibility from Java 16', () => {
-  // Historical bug: the forward-compat threshold was Java 21, so a Java 25
-  // install was rejected as "no compatible Java" when a version asked for
-  // Java 17 or 16 — even though those JDKs accept any newer LTS in practice.
   test('Java 25 satisfies a Java 21 requirement', () => {
     const { versionPref } = getVersionPreference('1.20.5', undefined, {
       javaVersion: { component: 'java-runtime-delta', majorVersion: 21 },
@@ -230,8 +212,6 @@ describe('getVersionPreference - forward compatibility from Java 16', () => {
   })
 
   test('Java 8 requirement is still strict (no forward-compat for legacy MC)', () => {
-    // MC 1.8 / 1.12 etc. rely on Java 8 internals removed in 9+; auto-mode
-    // must keep refusing newer JDKs as a perfect match.
     const { versionPref } = getVersionPreference('1.12.2', undefined, {
       javaVersion: { component: 'jre-legacy', majorVersion: 8 },
     } as any)
@@ -241,9 +221,6 @@ describe('getVersionPreference - forward compatibility from Java 16', () => {
   })
 
   test('getAutoSelectedJava picks Java 25 when requirement is Java 17', () => {
-    // End-to-end: confirms the relaxed `match` actually flows through the
-    // auto-selector so the picker UI shows Java 25 instead of "no compatible
-    // Java found / will install".
     const java25 = rec({ majorVersion: 25, path: '/opt/jdk-25/bin/java' })
     const result = getAutoSelectedJava([java25], '1.20.1', undefined, {
       javaVersion: { component: 'java-runtime-gamma', majorVersion: 17 },
@@ -257,10 +234,8 @@ describe('getVersionPreference - version buckets (auto mode, no explicit javaVer
     const { versionPref, javaVersion } = getVersionPreference('1.12.2', undefined)
     expect(versionPref.requirement).toBe('=8')
     expect(javaVersion).toEqual({ component: 'jre-legacy', majorVersion: 8 })
-    // match
     expect(versionPref.match(rec({ majorVersion: 8 }))).toBe(true)
     expect(versionPref.match(rec({ majorVersion: 11 }))).toBe(false)
-    // okay
     expect(versionPref.okay(rec({ majorVersion: 9 }))).toBe(true)
     expect(versionPref.okay(rec({ majorVersion: 11 }))).toBe(true)
     expect(versionPref.okay(rec({ majorVersion: 12 }))).toBe(false)
@@ -274,7 +249,6 @@ describe('getVersionPreference - version buckets (auto mode, no explicit javaVer
     expect(versionPref.match(rec({ majorVersion: 8 }))).toBe(true)
     expect(versionPref.match(rec({ majorVersion: 16 }))).toBe(true)
     expect(versionPref.match(rec({ majorVersion: 17 }))).toBe(false)
-    // okay is permissive here — anything is a usable fallback
     expect(versionPref.okay(rec({ majorVersion: 21 }))).toBe(true)
     expect(versionPref.okay(rec({ majorVersion: 7 }))).toBe(true)
   })
@@ -306,7 +280,6 @@ describe('getVersionPreference - explicit javaVersion overrides the bucket defau
       javaVersion: { component: 'java-runtime-gamma', majorVersion: 17 },
     } as any)
     expect(versionPref.requirement).toBe('>=17')
-    // the explicit javaVersion is passed through untouched
     expect(javaVersion).toEqual({ component: 'java-runtime-gamma', majorVersion: 17 })
     expect(versionPref.match(rec({ majorVersion: 17 }))).toBe(true)
     expect(versionPref.match(rec({ majorVersion: 21 }))).toBe(true)
@@ -327,7 +300,7 @@ describe('getVersionPreference - explicit javaVersion overrides the bucket defau
 describe('selectJavaByPreference - bucket priority and filtering', () => {
   test('a matched java always beats a merely-okay one', () => {
     const { versionPref } = getVersionPreference('1.16.5', undefined)
-    const okayOnly = rec({ majorVersion: 21, path: '/okay' }) // >16 => okay, not match
+    const okayOnly = rec({ majorVersion: 21, path: '/okay' })
     const matched = rec({ majorVersion: 16, path: '/matched' })
     const [picked, quality] = selectJavaByPreference([okayOnly, matched], versionPref)
     expect(picked.path).toBe(matched.path)
@@ -336,7 +309,7 @@ describe('selectJavaByPreference - bucket priority and filtering', () => {
 
   test('falls back to an okay java when nothing matches', () => {
     const { versionPref } = getVersionPreference('1.12.2', undefined)
-    const okayOnly = rec({ majorVersion: 11, path: '/okay' }) // 8..11 => okay
+    const okayOnly = rec({ majorVersion: 11, path: '/okay' })
     const [picked, quality] = selectJavaByPreference([okayOnly], versionPref)
     expect(picked.path).toBe(okayOnly.path)
     expect(quality).toBe(JavaCompatibleState.MayIncompatible)
@@ -344,7 +317,7 @@ describe('selectJavaByPreference - bucket priority and filtering', () => {
 
   test('falls back to a bad java as the last resort', () => {
     const { versionPref } = getVersionPreference('1.12.2', undefined)
-    const bad = rec({ majorVersion: 21, path: '/bad' }) // neither match nor okay
+    const bad = rec({ majorVersion: 21, path: '/bad' })
     const [picked, quality] = selectJavaByPreference([bad], versionPref)
     expect(picked.path).toBe(bad.path)
     expect(quality).toBe(JavaCompatibleState.VeryLikelyIncompatible)
@@ -359,8 +332,6 @@ describe('selectJavaByPreference - bucket priority and filtering', () => {
   })
 
   test('a preferred path that is only "okay" (not a match) is NOT forced', () => {
-    // Preference is only honored from the matched bucket; when no java
-    // matches we take the regular okay fallback regardless of the pin.
     const { versionPref } = getVersionPreference('1.12.2', undefined)
     const okayA = rec({ majorVersion: 9, path: '/a' })
     const okayPreferred = rec({ majorVersion: 11, path: '/preferred' })
@@ -374,7 +345,6 @@ describe('selectJavaByPreference - bucket priority and filtering', () => {
     const a = rec({ majorVersion: 17, path: '/a' })
     const b = rec({ majorVersion: 21, path: '/b' })
     const [picked] = selectJavaByPreference([a, b], versionPref, '/does/not/exist')
-    // first matched wins (no OpenJ9 in either => input order preserved)
     expect(picked.path).toBe(a.path)
   })
 })
@@ -387,8 +357,6 @@ describe('getAutoSelectedJava - auto detection states', () => {
   })
 
   test('returns undefined java (install pending) when installed javas do not match', () => {
-    // MC 1.21 needs >=16; only Java 8 present => no match, so the picker
-    // should offer to download instead of pinning an incompatible java.
     const java8 = rec({ majorVersion: 8, path: '/opt/java8' })
     const result = getAutoSelectedJava([java8], '1.21.1', undefined)
     expect(result.java).toBeUndefined()
@@ -443,7 +411,7 @@ describe('getAutoOrManuallJava - pinned java quality classification', () => {
   test('pinned java that is okay-but-not-match is MayIncompatible', async () => {
     const auto = rec({ majorVersion: 21, path: '/auto' })
     const criteria = criteriaFor('1.21.1', [auto])
-    const pinned = rec({ majorVersion: 8, path: '/pinned' }) // <16 => okay (permissive), not match
+    const pinned = rec({ majorVersion: 8, path: '/pinned' })
     const result = await getAutoOrManuallJava(criteria, async () => pinned, pinned.path)
     expect(result.java?.path).toBe(pinned.path)
     expect(result.quality).toBe(JavaCompatibleState.MayIncompatible)
@@ -452,7 +420,7 @@ describe('getAutoOrManuallJava - pinned java quality classification', () => {
   test('pinned java that is neither match nor okay is VeryLikelyIncompatible', async () => {
     const auto = rec({ majorVersion: 8, path: '/auto' })
     const criteria = criteriaFor('1.12.2', [auto])
-    const pinned = rec({ majorVersion: 21, path: '/pinned' }) // legacy MC rejects 21 entirely
+    const pinned = rec({ majorVersion: 21, path: '/pinned' })
     const result = await getAutoOrManuallJava(criteria, async () => pinned, pinned.path)
     expect(result.java?.path).toBe(pinned.path)
     expect(result.quality).toBe(JavaCompatibleState.VeryLikelyIncompatible)
@@ -460,9 +428,7 @@ describe('getAutoOrManuallJava - pinned java quality classification', () => {
 })
 
 describe('global Java preference - end-to-end selection & fallback', () => {
-  // These document the feature contract: in auto mode the launcher tries the
   // globally preferred java first, and only falls back to auto-detection /
-  // download when that java is not fully compatible with the version.
   const preferredPathFor = (globalJava: string) => globalJava || undefined
 
   test('preferred java is used when it is compatible with the version', () => {
@@ -475,7 +441,6 @@ describe('global Java preference - end-to-end selection & fallback', () => {
   test('preferred java wins even over the HotSpot-vs-OpenJ9 tie-breaker', () => {
     const hotspot = rec({ majorVersion: 21, path: '/opt/temurin-21/bin/java' })
     const openj9 = rec({ majorVersion: 21, path: '/opt/openj9-21/bin/java' })
-    // Without a preference HotSpot would win; the explicit pin overrides that.
     const result = getAutoSelectedJava([hotspot, openj9], '1.21.1', undefined, undefined, preferredPathFor(openj9.path))
     expect(result.java?.path).toBe(openj9.path)
   })
@@ -483,16 +448,12 @@ describe('global Java preference - end-to-end selection & fallback', () => {
   test('incompatible preferred java falls back to a compatible one', () => {
     const java8 = rec({ majorVersion: 8, path: '/opt/java8/bin/java' })
     const java21 = rec({ majorVersion: 21, path: '/opt/java21/bin/java' })
-    // MC 1.21 needs >=16, preferred Java 8 is a bad match => auto picks 21.
     const result = getAutoSelectedJava([java8, java21], '1.21.1', undefined, undefined, preferredPathFor(java8.path))
     expect(result.java?.path).toBe(java21.path)
   })
 
   test('incompatible preferred java with no compatible alternative => install pending', () => {
     const java8 = rec({ majorVersion: 8, path: '/opt/java8/bin/java' })
-    // Only Java 8 present, MC 1.21 needs >=16; the preference cannot rescue
-    // it, so the auto-selector reports "no compatible java" (install pending)
-    // rather than pinning the incompatible Java 8.
     const result = getAutoSelectedJava([java8], '1.21.1', undefined, undefined, preferredPathFor(java8.path))
     expect(result.java).toBeUndefined()
     expect(result.noJava).toBeUndefined()
@@ -507,7 +468,6 @@ describe('global Java preference - end-to-end selection & fallback', () => {
   })
 
   test('a per-instance pin still overrides the global preference', async () => {
-    // instance.java (pin) is resolved by getAutoOrManuallJava AFTER the
     // global-preference auto-detection; launch.ts prefers the valid pin.
     const globalPreferred = rec({ majorVersion: 21, path: '/opt/global-21/bin/java' })
     const instancePinned = rec({ majorVersion: 17, path: '/opt/instance-17/bin/java' })

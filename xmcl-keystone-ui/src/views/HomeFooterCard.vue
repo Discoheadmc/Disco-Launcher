@@ -300,7 +300,6 @@ const loadingUpdates = computed(() => {
   return false
 })
 
-// Convert versions to StoreProjectVersion format
 const dialogVersions = computed(() => {
   if (upstream.value?.type === 'modrinth-modpack') {
     const versions = modrinthVersions.data.value || []
@@ -324,7 +323,6 @@ const dialogVersions = computed(() => {
   return []
 })
 
-// Get version detail for the dialog
 async function getVersionDetail(version: StoreProjectVersion): Promise<StoreProjectVersionDetail> {
   if (upstream.value?.type === 'modrinth-modpack') {
     const target = (modrinthVersions.data.value || []).find(v => v.id === version.id)
@@ -380,7 +378,6 @@ async function getVersionDetail(version: StoreProjectVersion): Promise<StoreProj
         dependencyType: lookup[d.id] || 'optional',
       }))
 
-      // Fetch changelog
       let changelog = ''
       if (curseforgeProjectId.value) {
         try {
@@ -416,8 +413,6 @@ const contentSize = useElementSize(contentRef)
 function noop(v: any) {
 }
 
-/* Underline offsets are computed by summing the widths of the tabs that
-   precede the selected one. */
 function tabAt(idx: number): HTMLElement | undefined {
   if (idx === 0) return contentRef.value
   if (idx === 1) return newsRef.value
@@ -485,7 +480,6 @@ function onDropSave(e: DragEvent) {
   }
 }
 
-// Install version handler
 const { show: showInstallDialog } = useDialog(InstanceInstallDialog)
 const updating = ref(false)
 const { installModapckFromMarket } = useService(ModpackServiceKey)

@@ -1,17 +1,5 @@
 import { isSystemError } from '@xmcl/utils'
 
-/**
- * Assign a more descriptive name to a vanilla `Error` without crashing when
- * the underlying object has a non-writable `name` descriptor — e.g. errors
- * crossing a `Proxy` whose `set` trap rejects `name`, or wrapped third-party
- * errors that define `name` as a getter-only on the prototype.
- *
- * Naively doing ``e.name = newName`` throws ``TypeError: Cannot set property
- * name of <obj> which has only a getter`` and the thrown TypeError then
- * surfaces as its own telemetry exception (problemId
- * "TypeError at decorateError"). Use ``defineProperty`` so it lands as an
- * own data property even when the prototype shape forbids the assignment.
- */
 function setErrorName(e: Error, name: string): void {
   try {
     e.name = name
@@ -19,8 +7,6 @@ function setErrorName(e: Error, name: string): void {
     try {
       Object.defineProperty(e, 'name', { value: name, configurable: true, writable: true, enumerable: false })
     } catch {
-      // Object is frozen / sealed — accept it and move on; the original name
-      // stays. Better than crashing the error pipeline.
     }
   }
 }
@@ -35,7 +21,6 @@ export function decorateError(e: unknown) {
     if (e.name === 'Error') {
       if (isSystemError(e)) {
         if (e.syscall === 'getaddrinfo') {
-          // DNS lookup issue
           setErrorName(e, 'DNSLookupError')
         } else if (e.code === 'ECONNRESET') {
           setErrorName(e, 'ConnectionResetError')

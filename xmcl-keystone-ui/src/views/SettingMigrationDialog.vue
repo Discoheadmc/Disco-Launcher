@@ -30,11 +30,6 @@
           class="mt-4"
           @click="pickupFile"
         />
-        <!-- <p
-          class="text-orange-400"
-          v-html="t('dataMigration.directoryCriteriaHint')"
-        /> -->
-
         <p v-if="migrating">
           {{ t("dataMigration.waitReload") }}
         </p>

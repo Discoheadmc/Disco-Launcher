@@ -24,7 +24,6 @@
           {{ $t('gamepad.steamDeckDesc') }}
         </p>
 
-        <!-- Actions -->
         <div class="flex gap-3 w-full">
           <v-btn
             class="flex-1 gp-btn gp-btn--secondary"
@@ -83,7 +82,6 @@ async function checkSteamDeck() {
       show()
     }
   } catch (err) {
-    // Ignore error
   }
 }
 
@@ -124,7 +122,6 @@ function cancelSteamDeckPrompt() {
 
 onMounted(() => { checkSteamDeck() })
 
-// Route A/B while the dialog is open.
 watch(dialogShown, (shown) => {
   if (shown) {
     gamepad.registerContext('steam-deck', {

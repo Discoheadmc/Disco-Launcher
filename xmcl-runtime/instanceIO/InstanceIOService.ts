@@ -93,10 +93,6 @@ export class InstanceIOService extends AbstractService implements IInstanceIOSer
   }
 
   async parseLauncherData(path: string, type?: InstanceType): Promise<ThirdPartyLauncherManifest> {
-    // Refuse drive-root paths up front. The recursive scanners below would
-    // otherwise descend into kernel-locked Windows entries (pagefile.sys,
-    // System Volume Information, …) and surface noisy EBUSY exceptions
-    // during the first-launch migrate wizard.
     if (isPathDiskRootPath(path)) {
       throw new AnyError('BadInstance', `Refusing to scan drive root: ${path}`, undefined, { path })
     }

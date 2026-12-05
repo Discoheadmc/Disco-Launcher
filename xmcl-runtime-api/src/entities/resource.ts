@@ -10,18 +10,8 @@ export function applyUpdateToResource(resource: Resource, update: UpdateResource
 }
 
 export class ResourceState {
-  /**
-   * The mods under instance folder
-   */
   files = [] as Resource[]
 
-  /**
-   * Files in this directory that could not be parsed (broken zip,
-   * permission, …). See `ResourceState.errors` in
-   * `@xmcl/resource/ResourcesState.ts` for the contract — the runtime
-   * pushes a `ResourceError` per failing file, and the renderer surfaces
-   * them as a user-facing toast.
-   */
   errors = [] as ResourceError[]
 
   filesUpdates(ops: ResourceActionTuple[]) {

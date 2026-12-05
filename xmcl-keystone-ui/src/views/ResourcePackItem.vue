@@ -129,7 +129,6 @@ const getContextMenuItems = () => {
   const all = [] as ContextMenuItem[]
   if (props.pack.installed.length > 0) {
     if (isVirtual.value) {
-      // virtual pack
       return all
     }
     all.push({
@@ -151,41 +150,7 @@ const getContextMenuItems = () => {
     })
   }
 
-  // if (props.pack.curseforgeProjectId || props.pack.curseforge) {
-  //   all.push({
-  //     text: t('resourcepack.showInCurseforge', { name: props.pack.title }),
-  //     onClick: () => {
-  //       goCurseforgeProject(props.pack.curseforgeProjectId || props.pack.curseforge?.id || 0, 'texture-packs')
-  //     },
-  //     icon: 'xmcl:curseforge',
-  //   })
-  // } else {
-  //   all.push({
-  //     text: t('resourcepack.searchOnCurseforge', { name: props.pack.title }),
-  //     onClick: () => {
-  //       searchInCurseforge(props.pack.title, 'texture-packs')
-  //     },
-  //     icon: 'search',
-  //   })
-  // }
 
-  // if (props.pack.modrinthProjectId || props.pack.modrinth) {
-  //   all.push({
-  //     text: t('mod.showInModrinth', { name: props.pack.title }),
-  //     onClick: () => {
-  //       goModrinthProject(props.pack.modrinthProjectId || props.pack.modrinth?.project_id || '')
-  //     },
-  //     icon: 'xmcl:modrinth',
-  //   })
-  // } else {
-  //   all.push({
-  //     text: t('resourcepack.searchOnModrinth', { name: props.pack.title }),
-  //     onClick: () => {
-  //       searchInModrinth(props.pack.title, 'resourcepack')
-  //     },
-  //     icon: 'search',
-  //   })
-  // }
   return all.concat(props.getContextMenuItems?.(props.pack) ?? [])
 }
 

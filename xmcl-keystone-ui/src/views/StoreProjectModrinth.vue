@@ -209,8 +209,6 @@ async function getVersionDetail(version: StoreProjectVersion) {
 
 usePresence(computed(() => t('presence.modrinthProject', { name: project.value?.title || '' })))
 
-// Disco: mods and resource packs install into an existing instance; only
-// modpacks keep the create-instance flow.
 const installTargets = computed(() => {
   const type = proj.value?.project_type
   return type === 'mod' || type === 'resourcepack'

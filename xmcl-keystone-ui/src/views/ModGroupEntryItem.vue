@@ -105,7 +105,6 @@ function getContextMenu() {
     },
   ]
 
-  // Add enable/disable options if not all are in the same state
   if (props.toggleAll && !allEnabled) {
     items.push({
       icon: 'flash_on',
