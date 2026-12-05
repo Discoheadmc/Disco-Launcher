@@ -186,7 +186,7 @@ const capes = computed(() => gameProfile.value?.capes ?? [])
 const capeScroller = ref<HTMLElement | null>(null)
 
 const ELYBY_AUTHORITY = 'https://authserver.ely.by/api/authlib-injector'
-const ELYBY_SKIN_PAGE = 'https://account.ely.by/skins'
+const ELYBY_SKIN_PAGE = 'https://ely.by/skins'
 const isThirdPartyAuthority = computed(() => {
   const authority = userProfile.value?.authority
   return !!authority && authority !== AUTHORITY_MICROSOFT && authority !== AUTHORITY_DEV && authority !== AUTHORITY_MOJANG
