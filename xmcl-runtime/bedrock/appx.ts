@@ -65,19 +65,19 @@ export async function registerPackage(packageFamily: string, gameDir: string): P
     '    }' +
     '  }' +
     `  Add-AppxPackage -Register '${manifest.replace(/'/g, "''")}' -ForceApplicationShutdown;` +
-    '  Write-Output \'DHMC_REGISTER_OK\';' +
+    '  Write-Output \'DISCO_REGISTER_OK\';' +
     '} catch {' +
-    '  Write-Output ("DHMC_REGISTER_ERR:" + $_.Exception.Message);' +
+    '  Write-Output ("DISCO_REGISTER_ERR:" + $_.Exception.Message);' +
     '}'
   const out = (await runPowerShell(script)).trim()
-  if (out.includes('DHMC_REGISTER_OK')) {
+  if (out.includes('DISCO_REGISTER_OK')) {
     return
   }
   const lower = out.toLowerCase()
   if (lower.includes('0x80073cff') || lower.includes('developer')) {
     throw new DeveloperModeRequiredError()
   }
-  throw new Error(out.replace(/^DHMC_REGISTER_ERR:/, '') || 'Failed to register the Bedrock package.')
+  throw new Error(out.replace(/^DISCO_REGISTER_ERR:/, '') || 'Failed to register the Bedrock package.')
 }
 
 export async function unregisterPackage(packageFamily: string, gameDir: string): Promise<void> {

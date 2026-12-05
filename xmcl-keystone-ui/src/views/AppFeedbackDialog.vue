@@ -94,15 +94,6 @@ const { t } = useI18n()
 
 const feedbackChannels = computed(() => [
   {
-    title: t('feedback.discord'),
-    description: t('feedback.discordDescription'),
-    icon: 'disco:reddit',
-    color: 'deep-orange darken-1',
-    link: 'https://www.reddit.com/r/DHMC/',
-    target: 'browser',
-    buttonText: t('feedback.discordJoin')
-  },
-  {
     title: t('feedback.github'),
     description: t('feedback.githubDescription'),
     icon: 'bug_report',
