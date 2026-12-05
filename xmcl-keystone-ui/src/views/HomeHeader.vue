@@ -39,7 +39,11 @@
           </transition>
         </router-view>
       </div>
-      <router-view name="extensions" v-slot="{ Component }">
+      <router-view
+        v-if="!inventoryDetailMode"
+        name="extensions"
+        v-slot="{ Component }"
+      >
         <transition
           name="slide-y-reverse-transition"
           mode="out-in"
@@ -87,12 +91,17 @@ import { kDropHandler } from '@/composables/dropHandler'
 import { kInstance } from '@/composables/instance'
 import { AddInstanceDialogKey } from '@/composables/instanceTemplates'
 import { kCompact } from '@/composables/scrollTop'
+import { kSettingsState, useSettings } from '@/composables/setting'
 import { kTheme } from '@/composables/theme'
 import { injection } from '@/util/inject'
 
 const { name, runtime: version } = injection(kInstance)
 const { blurAppBar } = injection(kTheme)
+const { state } = injection(kSettingsState)
 const { t } = useI18n()
+
+const { inventoryThemeEffective, dashboardHomeEffective } = useSettings()
+const inventoryDetailMode = computed(() => inventoryThemeEffective.value && !dashboardHomeEffective.value)
 
 const transitioning = ref(false)
 provide('transitioning', transitioning)

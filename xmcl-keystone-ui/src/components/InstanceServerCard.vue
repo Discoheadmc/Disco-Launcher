@@ -4,7 +4,6 @@
     class="server-card mt-2 p-2.5 bg-[#252525]/80 rounded-lg border border-[#333]/50 backdrop-blur-sm overflow-hidden"
   >
     <div class="flex items-center gap-2.5">
-      <!-- Server favicon -->
       <img
         v-if="status.favicon"
         :src="status.favicon"
@@ -18,7 +17,6 @@
         class="flex-shrink-0"
       />
 
-      <!-- Server info -->
       <div class="flex-1 min-w-0">
         <div class="text-sm font-medium text-white truncate">
           {{ displayName }}
@@ -48,7 +46,6 @@
         </div>
       </div>
 
-      <!-- Players & Ping -->
       <div class="flex flex-col items-end gap-0.5 flex-shrink-0">
         <div class="flex items-center gap-1 text-xs text-gray-300">
           <v-icon size="12" color="primary" class="flex-shrink-0">group</v-icon>
@@ -61,7 +58,6 @@
       </div>
     </div>
 
-    <!-- MOTD -->
     <div v-if="status.description" class="mt-2 pt-2 border-t border-[#333]/50">
       <text-component
         :source="
@@ -85,9 +81,7 @@ import { computed, onMounted, onUnmounted } from "vue";
 
 const props = defineProps<{
   instance: Instance | undefined;
-  /** Optional pretty name from the servers.dat entry. Falls back to host. */
   serverName?: string;
-  /** Skip the small refresh icon (useful in compact layouts). */
   hideRefresh?: boolean;
 }>();
 

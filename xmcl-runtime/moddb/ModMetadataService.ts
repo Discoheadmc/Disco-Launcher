@@ -63,7 +63,6 @@ export class ModMetadataService extends AbstractService implements IModMetadataS
     @Inject(kTasks) private tasks: Tasks,
   ) {
     super(app, async () => {
-      // await this.#ensureDb()
     })
   }
 
@@ -174,8 +173,6 @@ export class ModMetadataService extends AbstractService implements IModMetadataS
     const dbPath = this.getAppDataPath('db.sqlite')
     if (!existsSync(dbPath)) return undefined
 
-    // Keep this connection independent from the validated service database so
-    // telemetry cannot bypass the normal checksum and update path.
     const database = new DatabaseSync(dbPath, { readOnly: true })
     try {
       const placeholders = sha1s.map(() => '?').join(',')

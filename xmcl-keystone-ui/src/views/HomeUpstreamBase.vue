@@ -133,7 +133,6 @@ const isDowngrade = (current: string, target: string) => {
   return da > db
 }
 
-// virtual scroll
 const listItems = computed(() => {
   if (!props.currentVersion) {
     return []
@@ -176,7 +175,6 @@ function estimateSize(i: number) {
     return 48
   }
   const changelogHtml = item.changelog
-  // estimate the height of the changelog by counting how many div and li inside
   const divCount = (changelogHtml.match(/<div/g) || []).length
   const liCount = (changelogHtml.match(/<li/g) || []).length
   return Math.min(650, 48 + divCount * 24 + liCount * 24)

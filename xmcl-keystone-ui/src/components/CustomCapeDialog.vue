@@ -6,7 +6,6 @@
     @update:model-value="$emit('update:modelValue', $event)"
   >
     <v-card class="rounded-xl border border-[rgba(var(--v-theme-on-surface),0.1)] overflow-hidden">
-      <!-- Header -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-[rgba(var(--v-theme-on-surface),0.08)]">
         <div class="flex items-center gap-2">
           <v-icon size="20" color="primary">upload</v-icon>
@@ -25,14 +24,11 @@
         </v-btn>
       </div>
 
-      <!-- Body -->
       <div class="px-5 py-4 flex flex-col gap-4">
-        <!-- Description: launcher-local scope note -->
         <p class="text-xs opacity-60 leading-relaxed">
           {{ t('userCape.customDescription') }}
         </p>
 
-        <!-- PNG picker / preview -->
         <div v-if="!previewUrl" class="flex flex-col items-center gap-2">
           <v-btn
             variant="outlined"
@@ -68,7 +64,6 @@
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-[rgba(var(--v-theme-on-surface),0.08)]">
         <v-btn
           v-if="customCapeSet"
@@ -128,9 +123,6 @@ const customCape = useAccountCustomCape(accountKey)
 
 const customCapeSet = computed(() => !!customCape.capeUrl.value)
 
-// A locally picked file (not yet applied). The media protocol serves any
-// local path under http://launcher/media?path=..., so the preview renders
-// straight from disk without copying anything.
 const pendingPath = ref('')
 const pendingName = ref('')
 const applying = ref(false)
@@ -148,7 +140,6 @@ function toMediaUrl (path: string) {
   return url.toString()
 }
 
-// Fresh state each time the dialog opens.
 watch(() => props.modelValue, (open) => {
   if (open) {
     pendingPath.value = ''

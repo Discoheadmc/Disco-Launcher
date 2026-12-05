@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="!project"
-    class="flex w-full flex-col gap-4 overflow-auto p-4 lg:flex-row select-none"
+    class="flex w-full flex-col gap-4 overflow-auto p-4 store-project-page lg:flex-row select-none"
   >
     <v-progress-linear
       class="absolute left-0 top-0 z-10 m-0 p-0"
@@ -16,7 +16,7 @@
   </div>
   <div
     v-else
-    class="flex flex-col gap-4 p-4 select-none"
+    class="flex flex-col gap-4 p-4 store-project-page select-none"
   >
     <v-progress-linear
       class="absolute left-0 top-0 z-10 m-0 p-0"
@@ -117,12 +117,6 @@ const props = defineProps<{
   installed?: boolean
   installing?: boolean
 
-  /**
-   * Disco: when the project installs into an existing instance (mods and
-   * resource packs from the store), İndir skips the version picker and emits
-   * `install-targets` instead — the instance picker resolves the version per
-   * instance. Modpacks keep the version-dialog → create-instance flow.
-   */
   installTargets?: boolean
 
   getVersionDetail: (version: StoreProjectVersion) => Promise<StoreProjectVersionDetail>
@@ -151,10 +145,16 @@ const onInstallVersion = (v: StoreProjectVersion) => {
   emit('install', v)
 }
 
-// Gamepad X installs the project (opens the version picker).
 const { t } = useI18n()
 useGamepadAction('X', {
   label: () => t('shared.install'),
   handler: onInstall,
 })
 </script>
+
+<style scoped>
+/* Disco: reserve hotbar space at the bottom of the project page so the last row/scroll area never hides behind the floating hotbar overlay. */
+.store-project-page {
+  padding-bottom: calc(var(--hotbar-h) + 16px);
+}
+</style>

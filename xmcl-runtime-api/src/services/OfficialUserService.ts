@@ -25,9 +25,6 @@ export interface Cape {
   id: string
   state: 'ACTIVE' | 'INACTIVE'
   url: string
-  /**
-   * Capes name
-   */
   alias: string
 }
 

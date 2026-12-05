@@ -5,13 +5,10 @@ export function splitCommandLine(command: string): string[] {
 
   while ((match = regex.exec(command)) !== null) {
     if (match[1]) {
-      // Quoted with double quotes
       args.push(match[1])
     } else if (match[2]) {
-      // Quoted with single quotes
       args.push(match[2])
     } else {
-      // Unquoted word
       args.push(match[0])
     }
   }

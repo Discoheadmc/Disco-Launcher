@@ -42,8 +42,6 @@ const { curseforgeCategory, modrinthCategories, gameVersion, source } = injectio
 const { mods: modFiles } = injection(kInstanceModsContext)
 const { t } = useI18n()
 
-// Focusing the search field deselects the current item so the filter panel
-// (the default "nothing selected" right-pane content) is shown.
 const focused = ref(false)
 provide('focused', focused)
 const selectedId = useQuery('id')

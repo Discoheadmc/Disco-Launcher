@@ -41,12 +41,6 @@ export class ServiceStateManager {
     })
   }
 
-  /**
-   * Register a static state object to the service state manager. The state object will not be disposed until the app is disposed.
-   * @param state The state object
-   * @param key The key of the state object
-   * @returns The mutable state object
-   */
   registerStatic<T>(state: T, key: string | ServiceKey<T>): SharedState<T> {
     const container = new ServiceStateContainer(
       key.toString(),
@@ -59,14 +53,6 @@ export class ServiceStateManager {
     return state as any
   }
 
-  /**
-   * Serialize the state object to the client. The client will receive the state object and its mutations.
-   *
-   * This will add the client to state tracking list. When there is no client connected, the state tracking code will be disposed.
-   *
-   * @param client The client to track the state
-   * @param state
-   */
   serializeAndTrack<T>(client: Client, state: SharedState<T>) {
     const container = ServiceStateContainer.unwrap(state)
     if (!container) throw new TypeError('Unregistered state!')

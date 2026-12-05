@@ -1,9 +1,4 @@
 <template>
-  <!-- Disco: the "Minecraft tuşları" mode for the instance screen. A small
-       closable hint sits in the top corner of the instance page saying that
-       Enter turns the mode on; once on, 1..9 pick an instance the same way a
-       hotbar slot is picked, and Esc turns the mode off again. Every entry is
-       dismissed by the user, so the hint never blocks the page. -->
   <div
     v-if="showHint"
     class="mc-keys"
@@ -23,7 +18,6 @@
     </button>
   </div>
 
-    <!-- Compact readout while the mode is on, so the state is always visible. -->
   <div
     v-else-if="active"
     class="mc-keys mc-keys--active"
@@ -57,9 +51,7 @@ const route = useRoute()
 const { instances } = injection(kInstances)
 const { select } = injection(kInstance)
 
-/** True while the number keys pick instances instead of hotbar slots. */
 const active = ref(false)
-/** The hint stays dismissed once the user closes it (per session). */
 const dismissed = ref(false)
 
 const onInstanceScreen = computed(() => route.path === '/')
@@ -76,17 +68,6 @@ function toggle(next: boolean) {
   }
 }
 
-/**
- * Esc turns THIS mode off - it must not fall through to the pause menu, so the
- * event is consumed here and the pause menu additionally bails out on a
- * defaultPrevented Esc. Number keys are ignored while typing.
- *
- * While the mode is on the numbers pick INSTANCES, Minecraft hotbar style:
- * 1 selects the first instance, 2 the second, and so on - exactly what the
- * on-screen hint promises. A number past the instance count is left alone (no
- * preventDefault), so the hotbar still answers it: with four instances, 5 and
- * 6 keep reaching the menu and create slots.
- */
 function onKeydown(e: KeyboardEvent) {
   if (e.defaultPrevented) return
   const target = e.target as HTMLElement | null
@@ -111,20 +92,15 @@ function onKeydown(e: KeyboardEvent) {
   if (!active.value) return
   const index = Number(e.key)
   if (!Number.isInteger(index) || index < 1) return
-  // Instances first: 1..instanceCount. Anything above that falls through to
-  // the hotbar by simply not consuming the event.
   const list = instances.value
   if (index > list.length) return
   e.preventDefault()
-  // Selecting the instance switches the detail view to it - the launch
-  // decision stays with the Başlat button, so no launch logic is touched.
   select(list[index - 1].path)
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown, true))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, true))
 
-// Leaving the instance screen ends the mode, so it never leaks into another page.
 watch(onInstanceScreen, (onInstance) => {
   if (!onInstance && active.value) toggle(false)
 })

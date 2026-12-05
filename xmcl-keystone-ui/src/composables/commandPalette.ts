@@ -4,11 +4,6 @@ import { kSettingsState } from './setting'
 import { injection } from '@/util/inject'
 import { matchShortcut, parseShortcut } from '@/util/shortcut'
 
-/**
- * Shared reactive visibility of the command palette. Owned by AppCommandPalette
- * (as its `v-model`), but exposed here so other UI (e.g. the gamepad cards that
- * flank the palette) can appear/disappear in sync with it.
- */
 export function useCommandPaletteVisible() {
   const surface = useOmniDialog()
   return computed({
@@ -20,7 +15,6 @@ export function useCommandPaletteVisible() {
   })
 }
 
-/** Bind configured shortcut (default Ctrl/Cmd+Shift+C) to open the command palette. */
 export function useCommandPaletteHotkey() {
   const surface = useOmniDialog()
   const { state: settingsState } = injection(kSettingsState)

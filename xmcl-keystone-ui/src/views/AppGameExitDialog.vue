@@ -132,7 +132,6 @@ on('minecraft-exit', ({ code, signal, launchId, crashReport, crashReportLocation
     data.launchId = launchId
     data.errorLog = `${errorLog || ''}\n${stdLog || ''}`.trim()
     
-    // Check if Ely.by authlib was used
     if (elyByAuthlibReplaced) {
       data.elyByWarning = true
       data.elyByMinecraftVersion = elyByMinecraftVersion || ''

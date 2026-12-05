@@ -23,7 +23,6 @@ export interface XmclSessionSummary {
   expiresAt: string
 }
 
-/** D1/D4 shared-contract v1 read-only policy; M6 owns account-specific accounting. */
 export interface XmclBackupStoragePolicy {
   freeBytes: 1_073_741_824
   policyVersion: 1

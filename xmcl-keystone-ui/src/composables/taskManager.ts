@@ -6,9 +6,6 @@ export type TaskItem = Tasks
 
 export const kTaskManager: InjectionKey<ReturnType<typeof useTaskManager>> = Symbol('TASK_MANAGER')
 
-/**
- * Create a task manager based on vue reactivity
- */
 export function useTaskManager() {
   const tasks: Ref<Tasks[]> = shallowRef([])
 

@@ -1,12 +1,6 @@
 import { ProjectFile } from '@/util/search'
 import { InstanceModpackMetadataSchema } from '@xmcl/runtime-api'
 
-/**
- * Update emittedFiles in modpack-metadata.json after installing/uninstalling files.
- * Replaces old file paths with new ones so the export selection stays in sync.
- *
- * This is fire-and-forget — errors are silently ignored since it's non-critical.
- */
 export function updateEmittedFiles(
   instancePath: string,
   oldFiles: ProjectFile[],
@@ -14,7 +8,6 @@ export function updateEmittedFiles(
   getMetadata: (path: string) => Promise<InstanceModpackMetadataSchema | undefined>,
   setMetadata: (path: string, metadata: InstanceModpackMetadataSchema | undefined) => Promise<void>,
 ) {
-  // Normalize separators for cross-platform path comparison
   const normalize = (p: string) => p.replace(/\\/g, '/')
   const normalizedInstance = normalize(instancePath)
   const prefix = normalizedInstance.endsWith('/') ? normalizedInstance : normalizedInstance + '/'
@@ -43,6 +36,5 @@ export function updateEmittedFiles(
       setMetadata(instancePath, metadata)
     }
   }).catch(() => {
-    // Non-critical
   })
 }

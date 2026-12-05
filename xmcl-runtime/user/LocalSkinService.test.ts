@@ -163,4 +163,30 @@ describe('LocalSkinService', () => {
   test('rejects an unregistered yggdrasil authority', async () => {
     await expect(service.resolveSkin('https://unknown.example/yggdrasil', 'Steve')).rejects.toThrow('Unknown Yggdrasil authority')
   })
+
+  test('resolves a player skin from Ely.by through the documented profile path', async () => {
+    const elyby = 'https://authserver.ely.by/api/authlib-injector'
+    yggdrasilRegistry.getYggdrasilServices.mockReturnValue([{ url: elyby }])
+    const textures = Buffer.from(JSON.stringify({
+      textures: { SKIN: { url: 'https://ely.by/storage/skins/0940.png' } },
+    })).toString('base64')
+    service.app.fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'b6beadbb1f91432088b0a24255a779d9', name: 'eminferman' }])))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        id: 'b6beadbb1f91432088b0a24255a779d9',
+        name: 'eminferman',
+        properties: [{ name: 'textures', value: textures }],
+      })))
+
+    await expect(service.resolveSkin(elyby, 'eminferman')).resolves.toEqual({
+      url: 'https://ely.by/storage/skins/0940.png',
+      slim: false,
+    })
+    expect(service.app.fetch).toHaveBeenNthCalledWith(1, new URL('https://authserver.ely.by/api/profiles/minecraft'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(['eminferman']),
+    })
+    expect(service.app.fetch).toHaveBeenNthCalledWith(2, new URL('https://authserver.ely.by/session/profile/b6beadbb1f91432088b0a24255a779d9?unsigned=true'))
+  })
 })

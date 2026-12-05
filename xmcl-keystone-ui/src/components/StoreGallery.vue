@@ -4,7 +4,6 @@
     elevation="3"
     @click="$emit('enter')"
   >
-    <!-- Main hero image (left) -->
     <div class="store-gallery__hero relative col-span-3 max-h-[360px] cursor-pointer overflow-hidden">
       <transition name="fade-transition" mode="out-in">
         <v-img
@@ -17,7 +16,6 @@
         />
       </transition>
 
-      <!-- Bottom gradient + title overlay -->
       <div class="store-gallery__hero-overlay pointer-events-none absolute inset-x-0 bottom-0 p-5">
         <div class="flex items-center gap-2 mb-2">
           <v-icon size="18" :color="brandColor">
@@ -39,7 +37,6 @@
         </p>
       </div>
 
-      <!-- Thumbnail counter (top-right) -->
       <div
         v-if="gallery.images.length > 1"
         class="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/55 backdrop-blur-md text-[10px] font-semibold text-white flex items-center gap-1"
@@ -49,9 +46,7 @@
       </div>
     </div>
 
-    <!-- Right column: thumbnails + meta -->
     <div class="store-gallery__side col-span-2 flex flex-col gap-3 p-4">
-      <!-- Thumbnail grid -->
       <div class="grid grid-cols-1 gap-2 lg:grid-cols-2">
         <div
           v-for="i in 4"
@@ -74,7 +69,6 @@
 
       <div class="flex-grow" />
 
-      <!-- Category chips -->
       <div
         v-if="gallery.categories.length > 0"
         class="flex flex-wrap items-center gap-1.5"
@@ -101,7 +95,6 @@
         </v-chip>
       </div>
 
-      <!-- Footer: version + CTA -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <v-chip

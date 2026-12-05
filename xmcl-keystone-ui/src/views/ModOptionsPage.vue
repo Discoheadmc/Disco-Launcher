@@ -108,7 +108,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { mods } = injection(kInstanceModsContext)
 
-// Upgrade
 const {
   plans,
   error: upgradeError,
@@ -131,7 +130,6 @@ function onCheckUpgrade() {
   })
 }
 
-// Dependencies check
 const {
   installation: dependenciesToUpdate,
   refresh: checkDependencies,
@@ -141,7 +139,6 @@ const {
   installing: installingDependencies,
 } = injection(kModDependenciesCheck)
 
-// Mod cleaner
 const {
   unusedMods,
   refresh: scanUnusedMods,

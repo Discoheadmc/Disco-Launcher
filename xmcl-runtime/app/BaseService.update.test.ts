@@ -26,9 +26,6 @@ function setup() {
 }
 
 describe('launcher update state', () => {
-  // Note: two former tests ("preserves a ready update...", "marks newly
-  // discovered metadata pending") were removed with the auto-update feature —
-  // checkUpdate() is now a deliberate no-op that only resets the status.
   it('clears a stale update when the selected channel has no new version', async () => {
     const { service, settings, updater, info } = setup()
     settings.updateInfoSet(info)

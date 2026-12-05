@@ -31,9 +31,6 @@ function normalizeUrls(url: string, fileHost?: string | string[]): string[] {
   return result
 }
 
-/**
- * Get manifest for a specific java runtime target from official api
- */
 export async function getOfficialJavaManifest(app: LauncherApp, runtimeTarget: JavaRuntimeTargetType | string) {
   const settings = await app.registry.get(kSettings)
   const gfw = await app.registry.get(kGFW)
@@ -54,11 +51,6 @@ export async function getOfficialJavaManifest(app: LauncherApp, runtimeTarget: J
   const resp = await app.fetch(normalizeUrls(DEFAULT_RUNTIME_ALL_URL, apiHost)[0], {})
   const runtimes = await resp.json() as JavaRuntimes
   const current = resolveTargetPlatform(runtimes)
-  // Mojang no longer publishes every current component for windows-x86
-  // (notably delta/epsilon). Only a WOW64 process can safely use the native
-  // 64-bit host runtime; a true 32-bit Windows install keeps the x86 result
-  // (or its existing user-facing failure) rather than receiving an unusable
-  // x64/arm64 Java executable.
   const nativeWindowsArch = getWindowsNativeArchForIa32()
   const result = current?.[runtimeTarget]?.[0]
     ?? (nativeWindowsArch

@@ -6,9 +6,7 @@
     @update:model-value="$emit('update:modelValue', $event)"
   >
     <v-card class="skin-library-dialog rounded-2xl flex flex-row h-[680px] overflow-hidden border border-[rgba(var(--v-theme-on-surface),0.1)]">
-      <!-- Left Panel: 3D Preview & Actions -->
       <div class="w-[330px] flex-shrink-0 flex flex-col items-center justify-between p-6 border-r border-[rgba(var(--v-theme-on-surface),0.08)] bg-black/25">
-        <!-- Top Info Header -->
         <div class="w-full flex items-center justify-between">
           <div class="text-xs font-bold uppercase tracking-wider opacity-60">
             {{ t('userSkin.preview') }}
@@ -23,15 +21,14 @@
           </v-chip>
         </div>
 
-        <!-- 3D Skin Viewer -->
         <div class="w-full flex-1 flex items-center justify-center my-2 relative">
           <SkinView
             v-if="modelValue && previewUrl"
             :paused="false"
             :height="330"
-            :skin="previewUrl"
+            :skin="previewDataUrl"
             :slim="previewSlim"
-            :cape="currentCape"
+            :cape="previewCapeDataUrl"
             :name="''"
             animation="idle"
             @model="onModelDetected"
@@ -43,7 +40,6 @@
           </div>
         </div>
 
-        <!-- Selected Skin Title & Controls -->
         <div class="w-full flex flex-col gap-3">
           <div class="text-center">
             <div class="text-base font-bold truncate px-2" :title="previewName">
@@ -51,7 +47,6 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
           <div class="flex flex-col gap-2.5">
             <v-btn
               :color="isCurrentlyEquipped ? 'success' : 'primary'"
@@ -97,7 +92,6 @@
         </div>
       </div>
 
-      <!-- Right Panel -->
       <div class="flex-1 flex flex-col p-6 overflow-hidden bg-surface">
         <template v-if="isEditorOpen">
           <div class="flex items-center justify-between gap-3 mb-5">
@@ -277,7 +271,6 @@
         </template>
 
         <template v-else>
-        <!-- Top Toolbar -->
         <div class="flex items-center justify-between gap-3 mb-5">
           <div>
             <h2 class="text-xl font-bold flex items-center gap-2">
@@ -323,7 +316,6 @@
           </v-alert>
         </div>
 
-        <!-- Filter and Search Row -->
         <div class="flex items-center justify-between gap-3 mb-4">
           <v-text-field
             v-model="searchQuery"
@@ -341,7 +333,6 @@
           </div>
         </div>
 
-        <!-- Skins Grid (Scrollable) -->
         <div class="flex-1 overflow-y-auto pr-1">
           <div
             v-if="filteredSkins.length > 0"
@@ -360,7 +351,6 @@
             />
           </div>
 
-          <!-- Empty State -->
           <div
             v-else
             class="w-full h-full flex flex-col items-center justify-center text-center opacity-50 py-16"
@@ -379,6 +369,7 @@
 <script lang="ts" setup>
 import SkinView from '@/components/SkinView.vue'
 import UserSkinCard from '@/components/UserSkinCard.vue'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { getDropFilePaths } from '@/composables/dropHandler'
 import { useLocaleError } from '@/composables/error'
 import { useNotifier } from '@/composables/notifier'
@@ -386,6 +377,8 @@ import { useService } from '@/composables/service'
 import { SkinLibraryItem, useUserSkinLibrary } from '@/composables/userSkinLibrary'
 import { UserSkinModel } from '@/composables/userSkin'
 import { AUTHORITY_MICROSOFT, AuthorityMetadata, GameProfileAndTexture, UserProfile, UserServiceKey } from '@xmcl/runtime-api'
+
+const isThirdPartyAccount = (authority: string | undefined) => !!authority && authority !== AUTHORITY_MICROSOFT && authority !== 'x://dev' && authority !== 'https://authserver.mojang.com/authenticate'
 
 const props = defineProps<{
   modelValue: boolean
@@ -425,10 +418,9 @@ const savingCurrentSkinCount = ref(0)
 const currentSkinSaves = new Map<string, Promise<SkinLibraryItem>>()
 let selectionRequest = 0
 
-// Closet preview must match the panel preview: when no library skin is
-// selected, show the account's active profile skin and keep the shared
-// skin model's cape (which carries the launcher-local custom cape override).
-const activeProfileCapeUrl = computed(() => (props.profile?.capes ? props.profile.capes.find(c => c.state === 'ACTIVE')?.url : undefined) || props.profile?.textures?.CAPE?.url)
+const activeProfileCapeUrl = computed(() => isThirdPartyAccount(props.user?.authority)
+  ? props.profile?.textures?.CAPE?.url
+  : ((props.profile?.capes ? props.profile.capes.find(c => c.state === 'ACTIVE')?.url : undefined) || props.profile?.textures?.CAPE?.url))
 const previewCape = computed(() => {
   if (isEditorOpen.value) return undefined
   if (!selectedSkin.value && activeProfileSkinUrl.value) return skinModel?.cape.value || activeProfileCapeUrl.value
@@ -453,7 +445,10 @@ const previewUrl = computed(() => isEditorOpen.value ? draftUrl.value : selected
 const previewSlim = computed(() => isEditorOpen.value ? draftSlim.value : selectedSkin.value?.slim || false)
 const previewName = computed(() => isEditorOpen.value ? draftName.value : selectedSkin.value?.name || '')
 const canSaveDraft = computed(() => !!draftUrl.value && !!draftName.value.trim())
-const activeProfileSkinUrl = computed(() => (props.profile?.skins ? props.profile.skins.find(s => s.state === 'ACTIVE')?.url : undefined) || props.profile?.textures?.SKIN?.url || '')
+const activeProfileSkinUrl = computed(() => {
+  if (isThirdPartyAccount(props.user?.authority)) return props.profile?.textures?.SKIN?.url || ''
+  return (props.profile?.skins ? props.profile.skins.find(s => s.state === 'ACTIVE')?.url : undefined) || props.profile?.textures?.SKIN?.url || ''
+})
 const currentSkinDefaultName = computed(() => `${props.profile.name}@${getAuthorityName(props.user.authority)}`)
 const currentSkinLegacyName = computed(() => `${props.profile.name}@${props.user.authority}`)
 const isSavingCurrentSkin = computed(() => savingCurrentSkinCount.value > 0)
@@ -463,6 +458,19 @@ const activeProfileSlim = computed(() => {
   if (active) return active.variant === 'SLIM'
   return props.profile?.textures?.SKIN?.metadata?.model === 'slim'
 })
+
+const { dataUrl: previewDataUrl } = useSkinTextureUrl(
+  previewUrl,
+  computed(() => props.user.authority),
+  computed(() => props.profile.id),
+  'skin',
+)
+const { dataUrl: previewCapeDataUrl } = useSkinTextureUrl(
+  currentCape,
+  computed(() => props.user.authority),
+  computed(() => props.profile.id),
+  'cape',
+)
 
 const filteredSkins = computed(() => {
   if (!searchQuery.value) return allSkins.value

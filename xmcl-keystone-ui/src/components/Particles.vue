@@ -148,7 +148,6 @@ function initParticleJS() {
         value: props.color,
       },
       shape: {
-        // circle, edge, triangle, polygon, star, image
         type: props.shapeType,
         stroke: {
           width: 0,
@@ -253,11 +252,6 @@ onMounted(() => {
   })
 })
 
-// Disco (memory): particlesJS registers the instance in `window.pJSDom` and
-// runs its own requestAnimationFrame loop. Without an explicit destroy the
-// loop keeps rendering into a canvas that no longer belongs to this
-// component after the background type changes, so the animation frame, the
-// particle array and the canvas stay alive for the rest of the session.
 onBeforeUnmount(() => {
   const cur = (window as any).pJSDom?.[0]
   if (cur?.fn?.vendors?.destroypJS) {

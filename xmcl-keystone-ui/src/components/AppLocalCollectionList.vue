@@ -65,7 +65,6 @@
         </template>
       </v-list-item>
 
-      <!-- Inline create -->
       <v-list-item v-if="creating" data-testid="local-collection-create-row">
         <v-text-field
           ref="createField"
@@ -112,10 +111,6 @@ import { CollectionContentType, CollectionProvider } from '@xmcl/runtime-api'
 
 const props = withDefaults(defineProps<{
   select?: string
-  /**
-   * `select` (default): clicking a collection selects it for browsing.
-   * `add`: clicking a collection toggles membership of the given project.
-   */
   mode?: 'select' | 'add'
   provider?: CollectionProvider
   projectId?: string
@@ -180,7 +175,6 @@ async function onCreate() {
   newName.value = ''
   creating.value = false
   if (props.mode === 'add' && props.provider && props.projectId && props.contentType) {
-    // Creating from the add menu also adds the current project.
     await addEntry({
       collectionId: created.id,
       contentType: props.contentType,

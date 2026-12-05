@@ -2,15 +2,9 @@ import { open, readAllEntries } from '@xmcl/unzip'
 import { stat } from 'fs-extra'
 import { ZipFile, Entry } from '@xmcl/yauzl'
 
-/**
- * The managed zip.
- */
 export interface ManagedZipFile {
   file: ZipFile
   entries: Record<string, Entry>
-  /**
-   * Dispose the zip file.
-   */
   dispose(): void
 }
 
@@ -24,11 +18,6 @@ export class ZipManager {
     }
   }
 
-  /**
-   * Open or get a managed zip file.
-   * @param filePath The file path.
-   * @returns The managed zip file.
-   */
   async open(filePath: string): Promise<ManagedZipFile> {
     const pathKey = `path:${filePath}`
     const cachedByPath = this.#files.get(pathKey)
@@ -39,10 +28,6 @@ export class ZipManager {
 
     const cachedByInode = this.#files.get(inodeKey)
     if (cachedByInode) {
-      // The same archive can be reached via a renamed path, hard link, or
-      // modpack cache alias. Reuse the inode cache rather than returning the
-      // (unset) path key, which left callers with `undefined` and caused
-      // openModpack to throw when reading `zip.entries`.
       return cachedByInode
     }
 

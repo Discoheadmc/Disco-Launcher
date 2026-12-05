@@ -9,7 +9,6 @@
       class="store-install-targets"
       @keydown.enter="onEnter"
     >
-      <!-- Header: one line - content icon, name, type -->
       <div class="targets-header">
         <img
           v-if="payload?.icon"
@@ -41,12 +40,10 @@
       <v-divider />
 
       <template v-if="step === 'targets'">
-        <!-- Loading rows -->
         <div v-if="loadingRows" class="d-flex justify-center py-8">
           <v-progress-circular indeterminate size="28" />
         </div>
 
-        <!-- Empty state -->
         <div v-else-if="instances.length === 0" class="targets-empty">
           <v-icon size="36" class="mb-2">sports_esports</v-icon>
           <div class="text-body-2 mb-4">
@@ -65,7 +62,6 @@
         </div>
 
         <template v-else>
-          <!-- Instance filter (only when the list gets long) -->
           <v-text-field
             v-if="instances.length > 6"
             v-model="filterKeyword"
@@ -169,7 +165,6 @@
         </template>
       </template>
 
-      <!-- Step 2: required dependencies -->
       <template v-else-if="step === 'deps'">
         <div class="deps-body custom-scrollbar">
           <div class="text-subtitle-2 mb-1">
@@ -254,7 +249,6 @@ interface TargetRow {
   running: boolean
 }
 
-/** A dependency installable into a specific instance. */
 interface ResolvedDepFile {
   versionId?: string
   fileId?: number
@@ -287,10 +281,8 @@ const filterKeyword = ref('')
 const rows = shallowRef<TargetRow[]>([])
 const selectedPaths = shallowRef(new Set<string>())
 const requiredDeps = shallowRef<RequiredDep[]>([])
-/** Required deps per selected instance path, resolved for the deps step. */
 const depsByPath = shallowRef(new Map<string, ResolvedDepFile[]>())
 
-/** Per-instance watch states held while the dialog is open, released on close. */
 const watchedStates = new Map<string, SharedState<ResourceState>>()
 
 const contentTypeLabel = computed(() => payload.value?.contentType === 'mod' ? t('storeInstall.typeMod') : t('storeInstall.typeResourcepack'))
@@ -314,11 +306,6 @@ function domainService(contentType: 'mod' | 'resourcepack') {
   return contentType === 'mod' ? modsService : resourcePacksService
 }
 
-/**
- * The instance state arrives over IPC and is `undefined` right after a window
- * reload. Wait (bounded) for the state itself — not for a non-empty list, so
- * a user with zero instances still gets the empty state immediately.
- */
 async function waitForInstances(timeout = 15000): Promise<Instance[]> {
   const deadline = Date.now() + timeout
   while (!instancesReady.value && Date.now() < deadline) {
@@ -327,7 +314,6 @@ async function waitForInstances(timeout = 15000): Promise<Instance[]> {
   return instances.value
 }
 
-/** Per-load sequence so late timers from a previous open cannot patch new rows. */
 let loadSeq = 0
 
 async function load() {
@@ -338,14 +324,8 @@ async function load() {
   rows.value = []
   selectedPaths.value = new Set()
   try {
-    // The shared instance state arrives over IPC; right after a window
-    // reload it can still be empty. Without this wait the dialog would show
-    // an empty list forever, because rows only resolve on open.
     const insts = await waitForInstances()
 
-    // One metadata fetch for the whole dialog:
-    // - Modrinth: every version of the project, filtered locally per instance.
-    // - CurseForge: files per unique Minecraft version, loader filtered locally.
     let modrinthVersions: ProjectVersion[] = []
     const curseforgeFilesByMc = new Map<string, File[]>()
     if (p.market === 'modrinth') {
@@ -413,16 +393,11 @@ async function load() {
 
     rows.value = result
 
-    // Exactly one compatible target: preselect it, but still ask.
     const compatible = result.filter(r => r.compatible)
     if (compatible.length === 1) {
       selectedPaths.value = new Set([compatible[0].path])
     }
 
-    // Market metadata for files installed seconds ago resolves in the
-    // background; the "installed" flags above can lag behind. Re-read the
-    // watched states once, shortly after the dialog opens, so the badge
-    // shows up without the user having to reopen the dialog.
     setTimeout(() => {
       if (seq !== loadSeq || !isShown.value || loadingRows.value) return
       if (!rows.value.some(r => r.compatible && !r.installed)) return
@@ -433,7 +408,6 @@ async function load() {
   }
 }
 
-/** Hold every instance's resource watch state so installed checks are local. */
 async function loadWatchedStates(p: NonNullable<typeof payload.value>, insts: Instance[]) {
   const service = domainService(p.contentType)
   await Promise.all(insts.map(async (inst) => {
@@ -441,17 +415,14 @@ async function loadWatchedStates(p: NonNullable<typeof payload.value>, insts: In
       const state = await service.watch(inst.path)
       watchedStates.set(inst.path, state)
     } catch {
-      // Unwatchable instance: treat as nothing installed.
     }
   }))
 }
 
-/** Whether THIS project is already installed on the instance. */
 function isProjectInstalled(p: NonNullable<typeof payload.value>, instancePath: string) {
   return isProjectIdInstalled(p.market, p.projectId, instancePath)
 }
 
-/** Whether a project id (same market) is installed on the instance. */
 function isProjectIdInstalled(market: 'modrinth' | 'curseforge', projectId: string, instancePath: string) {
   const state = watchedStates.get(instancePath)
   if (!state) return false
@@ -480,24 +451,24 @@ async function onConfirmTargets() {
   loadingDeps.value = true
   try {
     await resolveDependencies()
-    // Required dependencies exist for at least one target: confirm them first.
     if (requiredDeps.value.length > 0) {
       step.value = 'deps'
     } else {
       await performInstall()
     }
   } catch (e) {
-    notify({ level: 'error', title: t('storeInstall.depsFailed'), body: (e as Error).message })
+    const p = payload.value
+    notify({
+      level: 'error',
+      title: t('storeInstall.depsFailed'),
+      body: (e as Error).message,
+      key: p ? `store-install:${p.projectId}:${[...selectedPaths.value].sort().join(',')}` : undefined,
+    })
   } finally {
     loadingDeps.value = false
   }
 }
 
-/**
- * Resolve the required dependencies of the selected targets, per instance,
- * through the same dependency models the market detail pages use. A
- * dependency already installed on an instance is skipped for that instance.
- */
 async function resolveDependencies() {
   const p = payload.value
   if (!p) return
@@ -507,8 +478,6 @@ async function resolveDependencies() {
   await Promise.all(selectedRows.value.map(async (row) => {
     const list: ResolvedDepFile[] = []
     if (p.market === 'modrinth' && row.version) {
-      // The config must be passed explicitly: the model's default parameter
-      // calls injection() when it evaluates, which is illegal outside setup.
       const deps = await getSWRV(getModrinthDependenciesModel(ref(row.version), loaderNameOf(row), swrvConfig), swrvConfig)
       for (const dep of deps) {
         if (dep.type !== 'required') continue
@@ -565,19 +534,14 @@ async function performInstall() {
   installing.value = true
   const service = domainService(p.contentType)
   const targets = selectedRows.value
-  // Snapshot the resolved dependencies: the dialog may be closed while the
-  // installs run (the user is free to leave now), and the close handler resets
-  // depsByPath. Reading the map lazily would then silently skip them.
   const deps = new Map(depsByPath.value)
 
   const results = await Promise.allSettled(targets.map(async (row) => {
-    // The project itself.
     if (p.market === 'modrinth' && row.version) {
       await service.installFromMarket({ market: MarketType.Modrinth, version: { versionId: row.version.id, icon: p.icon }, instancePath: row.path })
     } else if (p.market === 'curseforge' && row.file) {
       await service.installFromMarket({ market: MarketType.CurseForge, file: { fileId: row.file.id, icon: p.icon }, instancePath: row.path })
     }
-    // Its required dependencies for this instance.
     for (const dep of deps.get(row.path) || []) {
       if (p.market === 'modrinth' && dep.versionId) {
         await service.installFromMarket({ market: MarketType.Modrinth, version: { versionId: dep.versionId, icon: dep.icon }, instancePath: row.path })
@@ -596,28 +560,52 @@ async function performInstall() {
   installing.value = false
   isShown.value = false
 
-  if (succeeded.length > 0) {
+  const targetsKey = targets.map(r => r.path).sort().join(',')
+  const installKey = `store-install:${p.projectId}:${targetsKey}`
+  const depCount = [...deps.values()].reduce((sum, list) => sum + list.length, 0)
+
+  if (succeeded.length > 0 && failed.length === 0) {
+    const title = succeeded.length === 1
+      ? t('storeInstall.installedOne', { project: p.title, instance: succeeded[0] })
+      : t('storeInstall.installedMany', { project: p.title, count: succeeded.length })
+    const body = depCount > 0
+      ? `${succeeded.join(', ')} · ${t('storeInstall.depsIncluded', { count: depCount })}`
+      : succeeded.join(', ')
     notify({
       level: 'success',
       icon: p.contentType === 'mod' ? 'extension' : 'texture',
-      title: t('storeInstall.done', { project: p.title }),
-      body: succeeded.join(', '),
+      title,
+      body,
+      key: installKey,
     })
+    return
   }
-  for (const f of failed) {
+
+  if (succeeded.length > 0 && failed.length > 0) {
     notify({
-      level: 'error',
-      title: t('storeInstall.failed', { instance: f.name }),
-      body: f.error.message,
+      level: 'warning',
+      icon: p.contentType === 'mod' ? 'extension' : 'texture',
+      title: t('storeInstall.partial', { succeeded: succeeded.length, total: targets.length }),
+      body: [
+        `${t('storeInstall.installedList')}: ${succeeded.join(', ')}`,
+        `${t('storeInstall.failedList')}: ${failed.map(f => `${f.name} (${f.error.message})`).join('; ')}`,
+        ...(depCount > 0 ? [t('storeInstall.depsIncluded', { count: depCount })] : []),
+      ].join('\n'),
+      key: installKey,
     })
+    return
   }
+
+  notify({
+    level: 'error',
+    icon: 'error',
+    title: t('storeInstall.failedSummary', { count: failed.length }),
+    body: failed.map(f => `${f.name}: ${f.error.message}`).join('\n'),
+    key: installKey,
+  })
 }
 
 function onCancel() {
-  // Closing during an install is allowed: the downloads already started are
-  // fire-and-forget and keep running, and their results are reported through
-  // the notifier. Only the picker goes away, so the user is never trapped on
-  // this screen while a big modpack/mod download is in flight.
   isShown.value = false
 }
 
@@ -639,11 +627,6 @@ function onEnter() {
   }
 }
 
-// Registered last on purpose: the immediate callback runs synchronously
-// during setup, and when the dialog mounts already open it calls load(),
-// which needs every declaration above (loadSeq especially) to be
-// initialized. Registering the watcher before those declarations leaves
-// loadSeq in its temporal dead zone and load() throws a ReferenceError.
 watch(isShown, (shown) => {
   if (shown) {
     load()

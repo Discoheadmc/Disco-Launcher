@@ -19,19 +19,8 @@ export function useServerStatusCache() {
   return useLocalStorage<Record<string, ServerStatus>>('serverStatusCache', {}, { deep: false, writeDefaults: false })
 }
 
-/**
- * Default freshness window for a cached server status. A ping younger than
- * this is reused instead of re-querying the server.
- */
 export const SERVER_STATUS_TTL = 5 * 60 * 1000
 
-/**
- * Per-`host:port` timestamp (ms epoch) of the last successful ping, shared
- * across every `useServerStatus` consumer so the same server is not pinged
- * twice within {@link SERVER_STATUS_TTL}. Persisted to `localStorage` so the
- * dedup also survives a window reload. Kept separate from the status cache to
- * avoid changing the serialized `ServerStatus` shape.
- */
 const pingedAt = (() => {
   let map: Record<string, number> | undefined
   const KEY = 'serverStatusCacheTime'
@@ -94,9 +83,6 @@ export function useInstancesServerStatus() {
   const pinging = ref(false)
   async function refreshOne(server: { host: string; port?: number }) {
     const id = `${server.host}:${server.port ?? 25565}`
-    // Stale-while-revalidate: keep the cached status (and favicon) on screen
-    // while the ping is in flight, and preserve the old favicon if the new
-    // ping comes back without one.
     const result = await pingServer({
       host: server.host,
       port: server.port })
@@ -106,7 +92,6 @@ export function useInstancesServerStatus() {
     }
     cache.value[id] = result
     pingedAt.set(id, Date.now())
-    // Workaround to force save as reactivity is broken
     localStorage.setItem('serverStatusCache', JSON.stringify(cache.value))
   }
   function refresh() {
@@ -137,14 +122,6 @@ export function useServerStatus(serverRef: Ref<{ host: string; port?: number }>,
       localStorage.setItem('serverStatusCache', JSON.stringify(cache.value))
     } })
   const pinging = ref(false)
-  /**
-   * Refresh the server status using a stale-while-revalidate strategy: the
-   * currently cached status (favicon, MOTD, players) stays on screen while the
-   * ping is in flight, so the row never blanks out to a placeholder. When the
-   * new ping comes back without a favicon (server temporarily unreachable) the
-   * previously cached favicon is preserved — only the live fields (players,
-   * ping, and the failure description) are replaced.
-   */
   async function refresh() {
     const server = serverRef.value
     if (!server.host) return
@@ -167,11 +144,6 @@ export function useServerStatus(serverRef: Ref<{ host: string; port?: number }>,
     }
   }
 
-  /**
-   * Refresh only when the cached status is older than `maxAge`. Lets multiple
-   * components mounting the same server share a single ping instead of each
-   * firing its own on mount. Pass `maxAge = 0` to always refresh.
-   */
   async function refreshIfStale(maxAge = SERVER_STATUS_TTL) {
     const server = serverRef.value
     if (!server.host) return

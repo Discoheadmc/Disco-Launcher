@@ -17,10 +17,6 @@ function replaceLibs(version: ResolvedVersion, replacement: Record<string, Versi
   version.libraries = replaced
 }
 
-/**
- * Reference:
- * https://github.com/HMCL-dev/HMCL/blob/main/HMCL/src/main/java/org/jackhuang/hmcl/util/NativePatcher.java
- */
 export const pluginNativeReplacer: LauncherAppPlugin = async (app) => {
   const settings = await app.registry.get(kSettings)
   const logger = app.getLogger('nativeReplacer')
@@ -52,7 +48,6 @@ export const pluginNativeReplacer: LauncherAppPlugin = async (app) => {
           break
         }
         case 'linux': {
-          // does not support linux arm64 anyway
           if (process.arch === 'arm64') {
             const natives = (await import('./natives.json')).default['linux-arm64']
             replaceLibs(version, natives, app)

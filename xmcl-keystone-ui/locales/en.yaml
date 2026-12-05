@@ -45,8 +45,8 @@ HomeLaunchMultiInstanceDialog:
 SettingMigrationDialog:
   selectRootDirectory: Select Root Directory
 agent:
-  discoheadTagline: The built-in DHMC assistant that helps you manage, diagnose and optimize your game.
-  accessRequiredHint: Subscribe to DHMC to use the built-in Agent, or configure your own AI provider in Settings.
+  discoheadTagline: The built-in Disco Launcher assistant that helps you manage, diagnose and optimize your game.
+  accessRequiredHint: Subscribe to Disco Launcher to use the built-in Agent, or configure your own AI provider in Settings.
   callingTool: calling {name}…
   disabledPlaceholder: Agent disabled
   emptyHint: >-
@@ -518,7 +518,7 @@ instance:
   gridUngrouped: Ungrouped
   current: Current Instance
   delete: Delete Game
-  mcSettings: MC Settings
+  mcSettings: Minecraft Settings
   deleteFailed: Fail to delete instance
   deleteFailedPermission: Other program occupied the file
   deleteFile: Delete Instance Files
@@ -656,7 +656,7 @@ instances:
   addVanilla: Create from vanilla-like Minecraft
   addVanillaDescription: >-
     Import from common .minecraft folder. This will duplciate the original game
-    profile to DHMC.
+    profile to Disco Launcher.
   edition: Edition
   editionJava: Java Edition
   editionBedrock: Bedrock Edition
@@ -738,9 +738,9 @@ launchBlocked:
       java file or raise the permission of launcher.
     title: No permission to launch
   launchLinuxDisplayUnavailable:
-    environmentMissing: DHMC could not recover the X11 display information from your desktop session. Restart DHMC from a terminal in the current desktop session, or sign out and sign in again.
-    noGraphicalSession: DHMC is not running in a graphical desktop session. Start DHMC from your desktop session before launching Minecraft.
-    sandboxDenied: The application sandbox cannot access X11. Grant DHMC access to the X11 socket in your Flatpak permissions, then restart DHMC.
+    environmentMissing: Disco Launcher could not recover the X11 display information from your desktop session. Restart Disco Launcher from a terminal in the current desktop session, or sign out and sign in again.
+    noGraphicalSession: Disco Launcher is not running in a graphical desktop session. Start Disco Launcher from your desktop session before launching Minecraft.
+    sandboxDenied: The application sandbox cannot access X11. Grant Disco Launcher access to the X11 socket in your Flatpak permissions, then restart Disco Launcher.
     title: X11 display unavailable
     xwaylandMissing: Minecraft needs XWayland in this Wayland session. Install the XWayland package provided by your Linux distribution, then sign out and sign in again.
     xwaylandNotRunning: XWayland is installed but no X11 display is running. Enable XWayland in your compositor configuration, then sign out and sign in again.
@@ -814,6 +814,8 @@ logView:
   searchPlaceholder: Search logs...
 login:
   dropHint: Drop the link with authcode here to manually login
+  method: Sign-in method
+  signInMicrosoft: Sign in with Microsoft
   createAccount: Create Account
   forgetPassword: Forget Password?
   login: Login
@@ -933,6 +935,7 @@ minecraftVersion:
   release: Release
   showAlpha: Show Snapshot
   snapshot: Snapshot
+  old: Old Version
 mod:
   acceptVersion: Accept {version}
   applyGroupRules: Apply saved grouping rules
@@ -1295,9 +1298,9 @@ modrinthCard:
   currentVersion: Current Version
 multiplayer:
   addFunds: Add funds
-  autoShareAmbiguous: Multiple games are running. Select the instance hosting the LAN world so DHMC can share it.
+  autoShareAmbiguous: Multiple games are running. Select the instance hosting the LAN world so Disco Launcher can share it.
   availableBalance: Available balance
-  balanceHint: Available for DHMC Together services
+  balanceHint: Available for Disco Launcher Together services
   billing: Billing
   billingDescription: Manage relay access, your Together Home plan, and payments.
   billingError: Together billing could not be loaded. Try again in a moment.
@@ -1311,7 +1314,7 @@ multiplayer:
     Unable to establish connection. Check if both peers have compatible NAT
     types.
   connectionTogetherWarning: >-
-    A room member has been unable to connect to you for a while. Try DHMC
+    A room member has been unable to connect to you for a while. Try Disco Launcher
     Together to improve connectivity for everyone in the room. Only the room
     master needs Together.
   connections: Connections
@@ -1364,7 +1367,7 @@ multiplayer:
   joinManual: Join
   joinOrCreateGroup: Join/Create Group
   joinOrCreateGroupHint: Get group id from your friends or create a group
-  loginRequiredDescription: P2P multiplayer uses DHMC online services. Sign in to an DHMC Account to continue.
+  loginRequiredDescription: P2P multiplayer uses Disco Launcher online services. Sign in to an Disco Launcher Account to continue.
   loginRequiredTitle: Sign in for P2P multiplayer
   kernel: P2P Kernel
   kernelDescription: >-
@@ -1376,7 +1379,7 @@ multiplayer:
   name: Multiplayer on LAN
   natTogetherWarning: >-
     Your router may have trouble connecting to the room master. If connections
-    fail, try DHMC Together to improve connectivity between you and your friends.
+    fail, try Disco Launcher Together to improve connectivity between you and your friends.
   openConsumerPortal: Open Consumer Portal
   refundHint: Need a refund? Visit the Waffo Consumer Portal to manage your orders and subscriptions.
     Only the room master needs to purchase Together for the room.
@@ -1418,7 +1421,7 @@ multiplayer:
   month: month
   orderStatus: 'Waffo order: {status}'
   planDescription: 20 GB of managed relay traffic each month, plus AI troubleshooting for your modpack.
-  waffoHint: Payments are completed securely on Waffo Pancake. DHMC never receives your card number.
+  waffoHint: Payments are completed securely on Waffo Pancake. Disco Launcher never receives your card number.
 myStuff: My Stuff
 natType:
   blocked: Blocked
@@ -1831,7 +1834,7 @@ setting:
   aboutBmclDescription: BMCL API provides convenient downloads for users in Chinese Mainland
   aboutContributors: 🧑‍💻 Contributors 🧑‍💻
   aboutDenoDescription: >-
-    DHMC leverages Deno Deploy's hassle-free platform for serverless JavaScript
+    Disco Launcher leverages Deno Deploy's hassle-free platform for serverless JavaScript
     applications
   aboutLicense: MIT LICENSE
   aboutLicenseInfo: >-
@@ -1853,6 +1856,15 @@ setting:
   backdropBlur: Backdrop Blur
   backgroundColorAbove: Show background color as overlay
   backgroundColorAboveDescription: This will make background color display above the background image or video.
+  backgroundPages: Background pages
+  backgroundPagesDescription: Pick the sections that show the image or video background. No section is selected by default.
+  backgroundPageHome: Home
+  backgroundPageInstance: Instance pages
+  backgroundPageStore: Store
+  backgroundPageSettings: Settings
+  backgroundPageAccount: Accounts
+  backgroundDimmer: Background dimmer
+  backgroundDimmerDescription: How dark the background becomes on the selected sections so text stays readable. 0% keeps the image unchanged.
   backgroundImage: Background image
   backgroundImageClear: clear
   backgroundImageDescription: Select an image as background or clear
@@ -1868,8 +1880,26 @@ setting:
   backgroundTypes:
     image: Image
     none: None
+    video: Video
+  backgroundVideo: Background video
+  backgroundVideoDescription: >-
+    Uses a lot of RAM. A short, 720p video is recommended.
+    mp4 / webm · up to 150 MB
+  backgroundVideoVolume: Video sound
+  backgroundVideoVolumeDescription: Muted by default. Applied right away.
+  backgroundVideoMute: Mute the video sound
+  backgroundVideoUnmute: Unmute the video sound
+  backgroundVideoFailed: The background video could not be loaded or played. Falling back to a flat color.
+  backgroundVideoCleanupTitle: Delete the copied video?
+  backgroundVideoCleanup: The video background was turned off. Do you want to delete the video file copied into the launcher's data folder?
+  backgroundVideoKeep: Keep the file
+  backgroundVideoCleanupAction: Delete
   browseRoot: Browse
   checkUpdate: Check Update
+  autoDownloadUpdate: Download updates automatically
+  autoDownloadUpdateHint: Off by default. A new version is only downloaded when you press the button in the update card.
+  autoInstallOnAppQuit: Install the update when the launcher quits
+  autoInstallOnAppQuitHint: On by default. A downloaded update is applied the next time the launcher restarts.
   colorTheme:
     appBarColor: App Bar
     backgroundColor: Background Color
@@ -1894,6 +1924,15 @@ setting:
     save: Save
     reset: Reset to default
     lowContrast: Text may be hard to read
+    hexLabel: Hex value
+    hexInvalid: Invalid color code
+    eyeDropper: Pick a color from the screen
+    presets: Preset colors
+    recents: Recently used
+    preview: Preview
+    resetRow: Restore default
+    resetConfirmTitle: Reset all surface colors?
+    resetConfirm: All four surface colors will return to their default values. Continue?
   customCss:
     advancedDescription: Override the launcher's current styling with your own CSS.
     assistantHint: Describe the look you want and I'll write the CSS for you.
@@ -1913,8 +1952,19 @@ setting:
   devModeLabel: DEV
   developerMode: Developer Mode
   developerModeDescription: Developer Mode is for testing your own mods
+  betaMode: Beta Mode
+  betaModeDescription: Turns on the experimental layout features (Inventory Theme and New Home Screen). Turning it off returns you to the classic layout.
+  showMinecraftSnapshots: Show Minecraft snapshots
+  showMinecraftSnapshotsDescription: >-
+    Adds snapshot versions to the version pickers when creating or editing an
+    instance and to the store version filter. Snapshots are unstable: back up
+    a world before opening it in one.
+  betaBadge: BETA
+  betaModeOffConfirmTitle: Turn off Beta Mode?
+  betaModeOffConfirm: The beta layouts will be turned off and the classic layout will be restored. Your choices are kept, so they come back when you enable Beta Mode again.
+  betaModeOffConfirmAction: Turn off and return to classic
   disableTelemetry: Disable Telemetry
-  disableTelemetryDescription: DHMC will collect the game launch and user login events.
+  disableTelemetryDescription: Disco Launcher will collect the game launch and user login events.
   enableDedicatedGPUOptimization: Assign Dedicated GPU
   enableDedicatedGPUOptimizationDescription: This option will assign dedicated GPU to Minecraft process.
   enableDiscord: Discord Rich Presence
@@ -1987,6 +2037,10 @@ setting:
   newsPosition: Move News Section
   officialWebsite: Official Website
   quickLaunchSettings: Quick Launch
+  freeMemoryWhileGameRunning: Free memory while the game is running
+  freeMemoryWhileGameRunningHint: When a game starts the launcher window closes completely and reopens when the game ends. Downloads, installs and Discord status keep running in the background.
+  disableHardwareAcceleration: Disable hardware acceleration
+  disableHardwareAccelerationHint: Uses less RAM (~90 MB measured) but roughly 3x the idle CPU. Restart the launcher for this to take effect.
   replaceNative: Replace Native Libraries
   replaceNativeDescription: Replace native libraries according to your computer's arch.
   replaceNatives:
@@ -2017,6 +2071,22 @@ setting:
   sidebarPosition: Sidebar Position
   sidebarShowOnlyPinned: Show Only Pinned Instances
   sidebarShowOnlyPinnedHint: Only display pinned instances in the sidebar
+  aboutPage:
+    tagline: A fast and simple Minecraft launcher
+    version: Version
+    platform: Platform
+    account: Account
+    accountMicrosoft: Microsoft
+    accountOffline: Offline
+    copyInfo: Copy info
+    copied: Copied
+    copyFailed: Copy failed
+    github: GitHub
+    releases: Releases
+    community: Community
+    thanks: Special thanks
+    thanksList: XMCL, Voxelum and ci010
+    copyright: Disco Launcher is built on X Minecraft Launcher (XMCL) and distributed under the MIT license.
   uiLayout:
     name: Layout
     inventoryTheme: Inventory Theme
@@ -2071,18 +2141,19 @@ settingLabel:
   localHint: This setting is modified by current instance
 setup:
   account:
-    description: Login your game account. If you don't have one, you can skip it for now.
+    description: Add your game account. You can skip this and add one later.
+    later: You can add an account later.
     name: Add Game Account
     skip: Skip for now
   appearance:
+    description: Choose your preferred appearance. You can change it any time.
     name: '@:setting.appearance'
   dataRoot:
-    description: >-
-      The data root is not a common .minecraft directory. Since DHMC data
-      directory structure is different from vanilla, we do not recommend to use
-      the common .minecraft directory as a data root.
+    description: Games, mods and assets are stored here. Its layout differs from vanilla, so avoid the standard .minecraft folder.
     drives: Recommend Locations
+    freeOf: '{free} free of {total}'
     name: Set Data Directory
+    noDrives: No drives available.
   defaultLayoutDescription: >-
     The default layout is trying to enhance the game "instance" concept. It
     looks like apps like Discord. It's also inspired by other game launcher apps
@@ -2096,23 +2167,27 @@ setup:
     invalidChar: >-
       Path contains invalid characters! It could cause Minecraft fail to start!
       Plaese only use English characters and symbol!
+    longPath: This path is very long. Windows may not handle it correctly.
+    lowSpace: Less than 5 GB free space on this drive.
+    minecraftFolder: This is a standard .minecraft folder. Its layout differs from Disco Launcher, so it is not recommended.
     noPermission: >-
       Launcher does not have permission to access selected directory! Please try
       another one.
     nonDictionary: Selected path is a file! Please select a directory!
+    programFiles: Program Files is not recommended for game data.
   focusLayoutDescription: >-
     The focus layout is the legacy layout of the Minecraft Launcher. It is
     designed to be used with a single instance or few instances.
   game:
     name: Import Existing Game
   locale:
-    description: >-
-      Select your preferred language if we have it! If you don't see your native
-      language and you want to help, you can visit our Github to submit pull
-      requests to translate!
+    description: Select your preferred language.
     language: Language
     name: Set Language
+    noResult: No language found.
+    search: Search language
   path: Current Path
+  steps: Setup steps
 shaderPack:
   disabled: Disabled Shader Packs
   dropHint: Import Shader Pack
@@ -2138,6 +2213,8 @@ shaderPack:
   selectSearchHint: Search and select Shader Pack
   showDirectory: Show shader pack directory
   showFile: Show this shader pack in folder
+  showPassword: Show password
+  hidePassword: Hide password
 shared:
   pressKeyCombination: Press key combination...
   add: Add
@@ -2225,6 +2302,15 @@ storeInstall:
   depsFailed: Failed to resolve dependencies
   done: '{project} installed'
   failed: 'Failed to install to {instance}'
+  # Single-report messages: one notification per install operation, even when
+  # several instances and dependencies are involved.
+  installedOne: '{project} · {instance} installed'
+  installedMany: '{project} · {count} instances installed'
+  depsIncluded: '+{count} dependencies'
+  partial: '{succeeded}/{total} instances installed'
+  failedSummary: '{count} instances failed'
+  installedList: Installed
+  failedList: Failed
   searchResult: Search Result
   trending: Trending
 tag:
@@ -2461,8 +2547,28 @@ userService:
   title: Third-party User Services
   version: Version
 userServices:
+  yggdrasil:
+    account: Username or E-mail
+    password: Password
+    manageOnSite: Manage on the auth service
+    manageOnSiteHint: Skins and capes for this account are managed on the auth service website.
+  elyby:
+    createAccount: Create an Ely.by account
+    description: Ely.by skin and auth service
+    forgetPassword: Reset your Ely.by password
+    manageOnSite: Manage skins on Ely.by
+    manageOnSiteHint: Skins and capes for this account are managed on the Ely.by website.
+    hint: >-
+      Sign in with your Ely.by username or email. Accounts with two-factor
+      authentication need the code appended to the password as
+      "password:code".
+    name: Ely.by
+    twoFactorRequired: >-
+      This account has two-factor authentication. Enter the current code after
+      your password as "password:code" and try again.
   microsoft:
     account: Microsoft Account
+    description: Sign in with the Microsoft account that owns Minecraft Java Edition.
     deviceCode: Device Code
     deviceCodeHint: Device code will be generated after you click login
     name: Microsoft
@@ -2474,6 +2580,7 @@ userServices:
     password: Password
   offline:
     account: Username
+    description: No account, singleplayer only
     hint: Offline accounts work in singleplayer, LAN and offline-mode (online-mode=false) servers; they cannot join official servers or Realms.
     name: Offline
     password: No Password
@@ -2579,13 +2686,32 @@ gamepad:
   steamAddedNotify: Launcher added to Steam Library successfully! Please restart Steam to see it.
   steamAlreadyAddedNotify: Launcher is already in your Steam Library.
   steamDeckTitle: Steam Deck Detected
-  steamDeckDesc: We detected that you are running on Steam Deck. Would you like to add DHMC to your Steam Library as a non-Steam game for full Steam overlay and controller integration in Gaming Mode?
+  steamDeckDesc: We detected that you are running on Steam Deck. Would you like to add Disco Launcher to your Steam Library as a non-Steam game for full Steam overlay and controller integration in Gaming Mode?
   steamDeckAddBtn: Add to Steam ({btn})
   steamDeckCancelBtn: Cancel ({btn})
 mcSettings:
   runningWarning: Settings cannot be changed while the game is running. Close the game first.
   empty: No editable settings were found in options.txt.
   skipped: Unsupported settings
+  search: Search settings
+  noResults: No matching settings
+  openFolder: Open folder
+  revert: Revert to the value at open time
+  langDefault: Default (en_us)
+  langCustom: Custom
+  unit:
+    chunks: chunks
+    unlimited: Unlimited
+  hint:
+    mipmapLevels: Texture sharpness level. 0 is the sharpest, 4 the softest.
+    entityShadows: Shadows entities and blocks cast on the ground.
+    gamma: Brightness. 0 is the darkest, 1 the brightest.
+    guiScale: Interface scale. 0 is automatic.
+    ao: 'Ambient occlusion: soft shading on corners.'
+    renderClouds: How clouds are drawn.
+    forceUnicodeFont: Render all text with the Unicode font.
+    particles: How many air and block particles are drawn.
+    enableVsync: Match the display refresh rate (reduces tearing).
   saveAsFavorite: Make Favorite
   removeFavorite: Remove Favorite
   applyFavorite: Apply My Favorite Settings

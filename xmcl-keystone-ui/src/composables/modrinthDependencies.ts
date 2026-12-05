@@ -12,13 +12,7 @@ type ResolvedDependency = {
   project: Project
   versions: ProjectVersion[]
   recommendedVersion: ProjectVersion
-  /**
-   * The type of the dependency relative to the root mod
-   */
   type: 'required' | 'optional' | 'incompatible' | 'embedded'
-  /**
-   * The type of the dependency relative to the parent mod
-   */
   relativeType: 'required' | 'optional' | 'incompatible' | 'embedded'
 
   parent: Project
@@ -46,13 +40,6 @@ const visit = async (current: ResolvedDependency, visited: Set<string>, config: 
         config.cache!, config.dedupingInterval!)
       const recommendedVersion = child.version_id ? versions.find(v => v.id === child.version_id) ?? versions[0] : versions[0]
       if (!recommendedVersion) {
-        // Issue #1444: Modrinth allows `version_id: null` on a dependency
-        // ("any compatible version"); if our compatibility filter
-        // (loader + game version) returns nothing, we have no concrete
-        // version to install. For non-required deps this is benign --
-        // skip silently. For required deps, log a single warn so the UI
-        // can still surface the parent project; don't throw, otherwise
-        // one missing edge fails the entire dependency tree fetch.
         if (child.dependency_type !== 'required') {
           return []
         }

@@ -56,7 +56,7 @@ export function useInstanceFileNodesFromLocal(local: Ref<InstanceFile[]>) {
 export function provideFileNodes<T>(files: Ref<InstanceFileNode<T>[]>) {
   function buildEdges(cwd: InstanceFileNode<T>[], filePaths: string[], parent: string, file: InstanceFileNode<T>) {
     const remained = filePaths.slice(1)
-    if (remained.length > 0) { // edge
+    if (remained.length > 0) {
       const name = filePaths[0]
       let edgeNode = cwd.find(n => n.name === name)
       const current = parent ? (parent + '/' + name) : name
@@ -70,7 +70,7 @@ export function provideFileNodes<T>(files: Ref<InstanceFileNode<T>[]>) {
         cwd.push(edgeNode)
       }
       buildEdges(edgeNode.children!, remained, current, file)
-    } else { // leaf
+    } else {
       cwd.push(markRaw(file))
     }
   }

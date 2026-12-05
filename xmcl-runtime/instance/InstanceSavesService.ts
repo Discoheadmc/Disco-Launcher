@@ -43,9 +43,6 @@ import { isNonnull, requireObject, requireString } from '../util/object'
 import { includeAs, writeZipFile } from '../util/zip'
 import { readlinkSafe, isLinkTo } from './utils/readLinkSafe'
 
-/**
- * Provide the ability to preview saves data of an instance
- */
 @ExposeServiceKey(InstanceSavesServiceKey)
 export class InstanceSavesService extends AbstractService implements IInstanceSavesService {
   constructor(@Inject(LauncherAppKey) app: LauncherApp,
@@ -60,14 +57,12 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
         const valid = await Promise.all(snapshopts.map(v => resourceManager.validateSnapshotFile(v)))
         for (const file of valid) {
           if (!file) continue
-          // unlink if the file last access time is 3 days ago
           if (file.atime < Date.now() - 1000 * 60 * 60 * 24 * 3) {
             await unlink(file.path)
           }
         }
         await ensureDir(this.getPath('saves'))
         if (existsSync(this.getPath('shared-saves'))) {
-          // move all shared saves to saves
           const sharedSaves = await readdir(this.getPath('shared-saves'))
           for (const save of sharedSaves) {
             await rename(this.getPath('shared-saves', save), this.getPath('saves', save))
@@ -85,7 +80,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     if (await missing(serverWorldPath)) {
       return undefined
     }
-    // check if is a link, if so, then read the link and return the link path
     const linked = await readlinkSafe(serverWorldPath).catch(() => '')
     if (linked) {
       return linked
@@ -115,7 +109,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
         return
       }
       if (linkedTarget === serverWorldPath) {
-        // Try to rename the world folder to world-backup
         let backupPath = join(instancePath, 'world-backup')
         while (await missing(backupPath)) {
           try {
@@ -130,7 +123,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
           }
         }
       } else if (linkedTarget) {
-        // remove the linked world
         this.log(`Remove the linked world in instance ${instancePath}.`)
         await rm(serverWorldPath)
       }
@@ -154,10 +146,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     return metadatas
   }
 
-  /**
-   * Mount and load instances saves
-   * @param path
-   */
   async watch(path: string) {
     requireString(path)
     const lock = this.mutex.of(LockKey.instance(path))
@@ -242,7 +230,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
         .add(savesDir)
 
       const revalidate = async () => {
-        // TODO: getWatched and revalidate
       }
 
       const dispose = () => {
@@ -254,11 +241,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     })
   }
 
-  /**
-   * Clone a save under an instance to one or multiple instances.
-   *
-   * @param options
-   */
   async cloneSave(options: CloneSaveOptions) {
     const { srcInstancePath, destInstancePath, saveName, newSaveName } = options
 
@@ -289,11 +271,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     }
   }
 
-  /**
-   * Delete a save in a specific instance.
-   *
-   * @param options
-   */
   async deleteSave(options: DeleteSaveOptions) {
     const { saveName, instancePath } = options
 
@@ -327,7 +304,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     if (await missing(destSharedSavePath)) {
       await rename(savePath, destSharedSavePath)
     } else {
-      // move the save to shared save with a new name
       destSharedSavePath = this.getPath('saves', `${saveName}-${Date.now()}`)
       await rename(savePath, destSharedSavePath)
     }
@@ -363,7 +339,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
       throw new Error(`Cannot find managed instance ${instancePath}`)
     }
 
-    // normalize the save name
     saveName = filenamify(saveName ?? basename(path))
     let dest = join(instancePath, 'saves', basename(saveName, extname(saveName)))
     let i = 1
@@ -379,14 +354,12 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
       }
 
       const sharedSavesDir = this.getPath('saves')
-      // if path is direct child of saves, we need to link it else we copy it
       if (path.startsWith(sharedSavesDir)) {
         await linkDirectory(path, dest, this)
       } else {
         await copyPassively(path, dest)
       }
     } else {
-      // validate the source
       const zipFile = await open(path).catch((e) => {
         throw new ImportSaveException({ type: 'instanceImportIllegalSave', path }, e.message, { cause: e })
       })
@@ -430,13 +403,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     return dest
   }
 
-  /**
-   * Export a save from a managed instance to an external location.
-   *
-   * You can choose export the save to zip or a folder.
-   *
-   * @param options
-   */
   async exportSave(options: ExportSaveOptions) {
     requireObject(options)
 
@@ -458,11 +424,9 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     this.log(`Export save from ${instancePath}:${saveName} to ${destination}.`)
 
     if (!zip) {
-      // copy to folder
       await ensureDir(destination)
       await copyPassively(source, destination)
     } else {
-      // compress to zip
       await ensureFile(destination)
       const zipFile = new ZipFile()
       await includeAs(zipFile, source, '')
@@ -490,12 +454,9 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
       return
     }
 
-    // existed folder we need to merge to shared
-    // move all saves to shared
     const saves = await readdir(instanceSaves)
     for (const saveName of saves) {
       const savePath = join(instanceSaves, saveName)
-      // check if shared folder has the same save
       const sharedSavePath = join(sharedSave, saveName)
       const isLinked = await readlinkSafe(savePath).catch(() => '')
 
@@ -507,7 +468,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
       if (await missing(sharedSavePath)) {
         await rename(savePath, sharedSavePath)
       } else {
-        // move to shared with a new name
         const newName = `${saveName}-${Date.now()}`
         await rename(savePath, join(sharedSave, newName))
       }
@@ -623,7 +583,6 @@ export class InstanceSavesService extends AbstractService implements IInstanceSa
     } catch {
       return undefined
     }
-    // Only zip files and directories are valid datapacks
     if (!fstat.isDirectory() && extname(fileName).toLowerCase() !== '.zip') {
       return undefined
     }

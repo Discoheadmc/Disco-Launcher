@@ -33,18 +33,6 @@ export function getInstanceIcon(instance: InstanceData, status: ServerStatus | u
   return instance.icon
 }
 
-/**
- * Convert an instance icon URL to a PNG data URL.
- *
- * `LaunchService.createLaunchShortcut` pipes the fetched bytes straight into
- * `png2icons.createICO`, which returns `null` for anything that is not a PNG.
- * When that happens the raw source bytes (the builtin icons are `.webp`) get
- * written to the instance `icon.ico`, permanently corrupting it. Callers must
- * therefore normalize to PNG before handing the icon to the main process.
- *
- * Returns the input unchanged when it is not webp or when the image cannot be
- * decoded, so a broken favicon degrades to a plain icon instead of hanging.
- */
 export async function toPngIconUrl(icon: string): Promise<string> {
   if (!icon.endsWith('.webp')) {
     return icon

@@ -12,7 +12,6 @@ export type BulkInstallStatus = 'installed' | 'already-installed' | 'skipped' | 
 export interface BulkInstallEntryResult {
   entry: CollectionEntry
   status: BulkInstallStatus
-  /** A user-readable reason for skipped/failed entries. */
   reason?: string
 }
 
@@ -21,7 +20,6 @@ export interface BulkInstallResult {
   alreadyInstalled: BulkInstallEntryResult[]
   skipped: BulkInstallEntryResult[]
   failed: BulkInstallEntryResult[]
-  /** True if the run was cancelled before processing every entry. */
   cancelled: boolean
 }
 
@@ -32,11 +30,8 @@ export interface BulkInstallProgress {
 }
 
 export interface BulkInstallDeps {
-  /** Resolve a collection entry to a compatible install candidate. */
   resolve: (entry: CollectionEntry, signal?: AbortSignal) => Promise<ResolveResult>
-  /** Whether the entry is already installed in the target instance. */
   isInstalled: (entry: CollectionEntry) => boolean
-  /** Install a single resolved candidate. */
   install: (candidate: ResolvedCandidate, entry: CollectionEntry, signal?: AbortSignal) => Promise<void>
   signal?: AbortSignal
   onProgress?: (progress: BulkInstallProgress) => void
@@ -61,10 +56,6 @@ const CONTENT_FOLDER: Record<CollectionContentType, string> = {
   shaderpacks: 'shaderpacks',
 }
 
-/**
- * Build an {@link InstanceFile} for a resolved candidate, placing it in the
- * folder matching its content type (`mods` / `resourcepacks` / `shaderpacks`).
- */
 export function candidateToInstanceFile(candidate: ResolvedCandidate, contentType: CollectionContentType): InstanceFile {
   const file = candidate.provider === 'modrinth'
     ? getInstanceFileFromModrinthVersion(candidate.version)
@@ -76,19 +67,10 @@ export function candidateToInstanceFile(candidate: ResolvedCandidate, contentTyp
 }
 
 export interface ResolvedCollectionFiles {
-  /** Compatible files ready to feed into the instance-install dialog. */
   files: InstanceFile[]
-  /** Entries with no compatible version / provider result, with reasons. */
   skipped: BulkInstallEntryResult[]
 }
 
-/**
- * Resolve a set of collection entries to installable {@link InstanceFile}s for
- * a given content type. Entries are deduplicated; incompatible/missing entries
- * are collected in `skipped` with a user-readable reason instead of being
- * silently dropped. This is the entry point for the instance-install dialog
- * (manifest preview → confirm) flow.
- */
 export async function resolveCollectionFiles(
   entries: CollectionEntry[],
   contentType: CollectionContentType,
@@ -110,16 +92,6 @@ export async function resolveCollectionFiles(
   return { files, skipped }
 }
 
-/**
- * Provider-neutral bulk-install coordinator. It:
- * - deduplicates entries by provider + projectId;
- * - resolves the best compatible file/version per entry;
- * - skips already-installed and incompatible/missing entries;
- * - continues after an individual failure;
- * - reports progress and a final result with installed/skipped/failed/
- *   already-installed counts;
- * - supports cancellation, leaving completed installs intact.
- */
 export async function runBulkInstall(
   entries: CollectionEntry[],
   deps: BulkInstallDeps,
@@ -162,7 +134,6 @@ export async function runBulkInstall(
       await deps.install(resolved.candidate, entry, deps.signal)
       result.installed.push({ entry, status: 'installed' })
     } catch (e) {
-      // Continue with the other entries after a single failure.
       result.failed.push({
         entry,
         status: 'failed',
@@ -177,9 +148,6 @@ export async function runBulkInstall(
   return result
 }
 
-/**
- * Build the `installFromMarket` payload for a resolved candidate.
- */
 export function candidateToMarketOption(
   candidate: ResolvedCandidate,
   instancePath: string,
@@ -198,20 +166,10 @@ export function candidateToMarketOption(
   }
 }
 
-/**
- * Return only the entries that were not successfully installed, so the caller
- * can offer a retry of failed + skipped items.
- */
 export function getRetryableEntries(result: BulkInstallResult): CollectionEntry[] {
   return [...result.failed, ...result.skipped].map((r) => r.entry)
 }
 
-/**
- * Convert the market project entries currently displayed for a collection
- * (local, Modrinth collection, or Modrinth follows) into provider-qualified
- * collection entries for bulk installation. Each displayed item is
- * single-provider, so we take whichever provider id is present.
- */
 export function marketItemsToEntries(items: Array<Pick<ProjectEntry, 'modrinth' | 'modrinthProjectId' | 'curseforge' | 'curseforgeProjectId'>>): CollectionEntry[] {
   const entries: CollectionEntry[] = []
   for (const item of items) {

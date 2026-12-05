@@ -22,5 +22,4 @@
 defineProps<{
   state?: number | undefined
 }>()
-// const state = ref(1)
 </script>

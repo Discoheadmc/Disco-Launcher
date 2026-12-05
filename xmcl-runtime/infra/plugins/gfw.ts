@@ -23,10 +23,6 @@ export const pluginGFW: LauncherAppPlugin = (app) => {
     const taobao = new Client('https://registry.npmmirror.com')
     try {
       const [googleOk, taobaoOk] = await Promise.all([probe(google), probe(taobao)])
-      // Inside the GFW, google.com is blocked while npmmirror stays reachable.
-      // The old race (`Promise.any`) decided by whichever HEAD answered first,
-      // and npmmirror's global CDN often wins outside China — wrongly forcing
-      // bmcl mirrors for everyone. google reachable ⇒ definitively outside.
       const networkEnv = googleOk ? 'global' : (taobaoOk ? 'cn' : 'global')
       logger.log(
         networkEnv === 'cn'

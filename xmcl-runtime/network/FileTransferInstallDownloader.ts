@@ -9,9 +9,6 @@ export function createFileTransferInstallDownloader(
   options: DownloadBaseOptions,
   adaptiveController?: DownloadController,
 ): InstallFileDownloader {
-  // B3: Module-level in-flight dedup map — prevents the same file being
-  // downloaded twice concurrently (e.g. dependency collision in modpacks).
-  // Once the promise settles it self-evicts via the finally() in getOrCreate.
   const inFlightDownloads = new Map<string, Promise<void>>()
 
   return {
@@ -34,7 +31,7 @@ export function createFileTransferInstallDownloader(
             url: file.urls,
             destination: file.path,
             expectedTotal: file.size,
-            controller: adaptiveController, // 🟢 B3+D1: her host'ta adaptive controller
+            controller: adaptiveController,
           }
         }),
         ...options,
@@ -42,7 +39,6 @@ export function createFileTransferInstallDownloader(
         tracker: context.tracker,
       })
 
-      // Register in-flight keys before awaiting so concurrent callers dedup
       for (const file of uniqueFiles) {
         const key = file.path
         const wrappedPromise = downloadTask.then(() => undefined, () => undefined) as Promise<void>

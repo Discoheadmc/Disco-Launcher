@@ -24,11 +24,6 @@ export class LocalSkinService extends AbstractService implements ILocalSkinServi
 
   constructor(
     @Inject(LauncherAppKey) app: LauncherApp,
-    // The yggdrasil registry is registered by pluginYggdrasilApi, which is
-    // not loaded in this build (third-party accounts removed). It must stay
-    // optional: a hard DI dependency on an unregistered symbol key would
-    // hang getOrCreate forever (symbols never fail fast) and block every
-    // closet call from the renderer.
     private readonly yggdrasilRegistry?: YggdrasilSeriveRegistry,
   ) {
     super(app, async () => {
@@ -144,7 +139,11 @@ export class LocalSkinService extends AbstractService implements ILocalSkinServi
         throw new Error(`Unknown Yggdrasil authority ${authority}`)
       }
       const api = new URL(authority)
-      const profilesUrl = new URL(`${api.pathname.replace(/\/$/, '')}/api/profiles/minecraft`, api.origin)
+      const isElyby = api.host.toLowerCase() === 'authserver.ely.by'
+      const profilesPath = isElyby
+        ? '/api/profiles/minecraft'
+        : `${api.pathname.replace(/\/$/, '')}/api/profiles/minecraft`
+      const profilesUrl = new URL(profilesPath, api.origin)
       const profileResponse = await this.app.fetch(profilesUrl, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -169,9 +168,13 @@ export class LocalSkinService extends AbstractService implements ILocalSkinServi
 
   private async fetchProfile(authority: string, id: string): Promise<PlayerProfile> {
     const api = authority === AUTHORITY_MICROSOFT ? new URL('https://sessionserver.mojang.com') : new URL(authority)
-    const profileUrl = authority === AUTHORITY_MICROSOFT
-      ? new URL(`/session/minecraft/profile/${encodeURIComponent(id)}`, api.origin)
-      : new URL(`${api.pathname.replace(/\/$/, '')}/sessionserver/session/minecraft/profile/${encodeURIComponent(id)}`, api.origin)
+    const isElyby = api.host.toLowerCase() === 'authserver.ely.by'
+    const profilePath = authority === AUTHORITY_MICROSOFT
+      ? `/session/minecraft/profile/${encodeURIComponent(id)}`
+      : isElyby
+        ? `/session/profile/${encodeURIComponent(id)}`
+        : `${api.pathname.replace(/\/$/, '')}/sessionserver/session/minecraft/profile/${encodeURIComponent(id)}`
+    const profileUrl = new URL(profilePath, api.origin)
     profileUrl.searchParams.set('unsigned', 'true')
     const response = await this.app.fetch(profileUrl)
     if (!response.ok) throw new Error(`Cannot load Minecraft profile ${id} from ${api.host}`)

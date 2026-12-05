@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { defineCommand } from '../registry'
 import { UserServiceKey } from '../../services/UserService'
 
-/** List all known users (logged-in accounts). */
 export const listUsersCommand = defineCommand({
   id: 'user.list',
   title: 'List Users',

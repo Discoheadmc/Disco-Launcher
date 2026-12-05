@@ -9,19 +9,15 @@ export function useTextFieldBehavior(
     document,
     'keydown',
     (e: KeyboardEvent) => {
-      // ctrl+f
       if (e.ctrlKey && e.code === 'KeyF') {
         e.preventDefault()
-        // e.stopPropagation()
         searchTextField.value?.focus()
       }
-      // ctrl+a
       if (searchTextFieldFocused.value && e.ctrlKey && e.code === 'KeyA') {
         e.preventDefault()
         e.stopPropagation()
         searchTextField.value?.$el.querySelector('input')?.select()
       }
-      // esc
       if (searchTextFieldFocused.value && e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()

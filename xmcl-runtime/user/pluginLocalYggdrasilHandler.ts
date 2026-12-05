@@ -6,14 +6,6 @@ import { LauncherAppPlugin } from '~/app'
 import type { Context, Handler } from '~/app/LauncherProtocolHandler'
 import { UserService } from '~/user'
 
-/**
- * Minimal yggdrasil-compatible endpoint for offline accounts. When the game
- * launches with an offline profile the authlib-injector agent points at
- * `http://localhost:<port>/yggdrasil`; this handler answers the session
- * server requests (hasJoined / profile textures) so the game can resolve the
- * offline player's locally selected skin and cape. Everything is served from
- * the launcher's local state — no Mojang request is involved.
- */
 export const pluginLocalYggdrasilHandler: LauncherAppPlugin = (app) => {
   const logger = app.getLogger('LocalYggdrasilServer')
 
@@ -34,9 +26,6 @@ export const pluginLocalYggdrasilHandler: LauncherAppPlugin = (app) => {
     const addr = `http://localhost:${await app.serverPort}/yggdrasil`
     const transformTexture = (text?: YggdrasilTexture) => {
       if (!text || !text.url) return undefined
-      // Local closet images are served over http://launcher/media; leave them
-      // untouched since the game can reach the local server directly. Remote
-      // textures are proxied through /textures so offline mode still resolves.
       if (text.url.startsWith('http://launcher/media')) return text
       return { ...text, url: `${addr}/textures?href=${encodeURIComponent(text.url)}` }
     }
@@ -64,10 +53,6 @@ export const pluginLocalYggdrasilHandler: LauncherAppPlugin = (app) => {
     })
   }
 
-  // The launcher's local Node server maps every HTTP request to
-  // `xmcl://launcher/<path>` (see LauncherApp.createServer), so authlib's
-  // in-game `http://localhost:<port>/yggdrasil` call arrives here under the
-  // 'xmcl' scheme — not 'http'. Register both to be safe.
   const serve: Handler = async ({ request, response, handle }: Context) => {
     if (!request.url.pathname.startsWith('/yggdrasil')) return
     if (response.status) return
@@ -91,7 +76,6 @@ export const pluginLocalYggdrasilHandler: LauncherAppPlugin = (app) => {
         request.body.resume()
         await finished(request.body)
       }
-      // Vanilla authlib treats 204 (no content) as a successful join.
       response.status = 204
     } else if (pathname.startsWith('/sessionserver/session/minecraft/hasJoined') && request.method === 'GET') {
       const username = request.url.searchParams.get('username') || ''
@@ -126,8 +110,6 @@ export const pluginLocalYggdrasilHandler: LauncherAppPlugin = (app) => {
       if (!target) {
         response.status = 400
       } else {
-        // Delegate the texture fetch to the remaining protocol handlers
-        // (launcher media handler for closet images, common proxy for remote).
         await handle({
           request: {
             headers: request.headers,

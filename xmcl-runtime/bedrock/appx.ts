@@ -8,10 +8,6 @@ import { open, openEntryReadStream, readAllEntries } from '@xmcl/unzip'
 
 const execFileAsync = promisify(execFile)
 
-/**
- * Error thrown when registering a loose package fails because Windows
- * Developer Mode is not enabled.
- */
 export class DeveloperModeRequiredError extends Error {
   constructor() {
     super('Windows Developer Mode is required to register the package.')
@@ -26,11 +22,6 @@ async function runPowerShell(script: string): Promise<string> {
   return stdout.toString()
 }
 
-/**
- * Extract an `.appx` package (a zip archive) into `destination`, then delete
- * the code-signing file so Windows will accept it as a loose/registered
- * package. Mirrors the reference launcher's `ExtractAppx`.
- */
 export async function extractAppx(appxPath: string, destination: string, onProgress?: (done: number, total: number) => void): Promise<void> {
   const zip = await open(appxPath)
   const entries = await readAllEntries(zip)
@@ -38,7 +29,6 @@ export async function extractAppx(appxPath: string, destination: string, onProgr
   let done = 0
   for (const entry of entries) {
     const fileName = entry.fileName
-    // Skip directory entries.
     if (fileName.endsWith('/')) {
       done++
       continue
@@ -50,14 +40,9 @@ export async function extractAppx(appxPath: string, destination: string, onProgr
     done++
     onProgress?.(done, total)
   }
-  // The signature file must be removed for a loose (unsigned) registration.
   await remove(join(destination, 'AppxSignature.p7x')).catch(() => undefined)
 }
 
-/**
- * The install location of the package currently registered under the given
- * family, or `undefined` when none is registered.
- */
 export async function getRegisteredInstallLocation(packageFamily: string): Promise<string | undefined> {
   const name = packageFamily.split('_')[0]
   const script = '$ErrorActionPreference=\'SilentlyContinue\';' +
@@ -67,21 +52,9 @@ export async function getRegisteredInstallLocation(packageFamily: string): Promi
   return out || undefined
 }
 
-/**
- * Register a previously extracted package directory with Windows so it becomes
- * the active (launchable) package for its family. Any other package of the
- * same family (registered from a different location) is removed first, because
- * Windows only allows one registration per family per user.
- *
- * @throws {@link DeveloperModeRequiredError} when registration is blocked by
- * the absence of Developer Mode.
- */
 export async function registerPackage(packageFamily: string, gameDir: string): Promise<void> {
   const name = packageFamily.split('_')[0]
   const manifest = join(gameDir, 'AppxManifest.xml')
-  // Remove any existing registration that does not already point at gameDir,
-  // then register the target directory. Emit a sentinel token on success so we
-  // can distinguish a clean run from a swallowed error.
   const script =
     '$ErrorActionPreference=\'Stop\';' +
     'try {' +
@@ -92,26 +65,21 @@ export async function registerPackage(packageFamily: string, gameDir: string): P
     '    }' +
     '  }' +
     `  Add-AppxPackage -Register '${manifest.replace(/'/g, "''")}' -ForceApplicationShutdown;` +
-    '  Write-Output \'DHMC_REGISTER_OK\';' +
+    '  Write-Output \'DISCO_REGISTER_OK\';' +
     '} catch {' +
-    '  Write-Output ("DHMC_REGISTER_ERR:" + $_.Exception.Message);' +
+    '  Write-Output ("DISCO_REGISTER_ERR:" + $_.Exception.Message);' +
     '}'
   const out = (await runPowerShell(script)).trim()
-  if (out.includes('DHMC_REGISTER_OK')) {
+  if (out.includes('DISCO_REGISTER_OK')) {
     return
   }
   const lower = out.toLowerCase()
-  // 0x80073CFF: a valid developer license / developer mode is required.
   if (lower.includes('0x80073cff') || lower.includes('developer')) {
     throw new DeveloperModeRequiredError()
   }
-  throw new Error(out.replace(/^DHMC_REGISTER_ERR:/, '') || 'Failed to register the Bedrock package.')
+  throw new Error(out.replace(/^DISCO_REGISTER_ERR:/, '') || 'Failed to register the Bedrock package.')
 }
 
-/**
- * Unregister (remove) the package currently registered from `gameDir`, if any.
- * The extracted files are left on disk.
- */
 export async function unregisterPackage(packageFamily: string, gameDir: string): Promise<void> {
   const name = packageFamily.split('_')[0]
   const script =
@@ -127,10 +95,6 @@ export async function unregisterPackage(packageFamily: string, gameDir: string):
 
 const DEV_MODE_KEY = 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock'
 
-/**
- * Whether Windows Developer Mode (required to register loose packages) is
- * currently enabled.
- */
 export async function isDeveloperModeEnabled(): Promise<boolean> {
   const script = '$ErrorActionPreference=\'SilentlyContinue\';' +
     `$v = (Get-ItemProperty -Path '${DEV_MODE_KEY}' -Name AllowDevelopmentWithoutDevLicense).AllowDevelopmentWithoutDevLicense;` +
@@ -139,17 +103,10 @@ export async function isDeveloperModeEnabled(): Promise<boolean> {
   return out === '1'
 }
 
-/**
- * Attempt to enable Windows Developer Mode by writing the required `HKLM`
- * registry value from an elevated PowerShell process (triggers a UAC prompt).
- * Rejects if the user declines elevation or the elevated process fails.
- */
 export async function enableDeveloperMode(): Promise<void> {
-  // The inner command runs elevated and sets the registry value.
   const inner =
     `New-Item -Path '${DEV_MODE_KEY}' -Force | Out-Null; ` +
     `Set-ItemProperty -Path '${DEV_MODE_KEY}' -Name AllowDevelopmentWithoutDevLicense -Value 1 -Type DWord`
-  // Base64-encode the inner command so quoting survives the round-trip.
   const encoded = Buffer.from(inner, 'utf16le').toString('base64')
   await new Promise<void>((resolve, reject) => {
     const child = spawn('powershell.exe', [
@@ -166,9 +123,6 @@ export async function enableDeveloperMode(): Promise<void> {
   })
 }
 
-/**
- * Read the version string declared in an extracted package's `AppxManifest.xml`.
- */
 export async function readPackageVersion(gameDir: string): Promise<string | undefined> {
   try {
     const { readFile } = await import('fs-extra')

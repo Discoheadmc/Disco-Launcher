@@ -1,8 +1,3 @@
-// Disco (memory): routes are lazy by design. Only the lobby (the screen the
-// app boots into) and the Store shell stay eager - everything else is fetched
-// on first navigation, so an idle launcher never pays for the code of screens
-// the user never opens. Eager imports would keep ~20 view modules in the
-// initial bundle and in the renderer heap for the whole session.
 import HomeLayout from '@/views/HomeLayout.vue'
 import Home from '@/views/Home.vue'
 import HomeActions from '@/views/HomeActions.vue'

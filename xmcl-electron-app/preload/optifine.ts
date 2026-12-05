@@ -57,17 +57,8 @@ function cleanMinecraftVersion(s: string) {
   return s.replace('Minecraft ', '')
 }
 type OptifineVersion = {
-  /**
-   * The minecraft version
-   */
   mcversion: string
-  /**
-   * The type of the optifine like HD_U
-   */
   type: string
-  /**
-   * The patch of the optifine
-   */
   patch: string
 
   forge?: string

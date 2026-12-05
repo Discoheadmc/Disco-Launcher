@@ -20,12 +20,6 @@ export type VersionMetadataExceptions = VersionMetadataFetchFailedException
 
 export class VersionMetadataException extends Exception<VersionMetadataExceptions> { }
 
-/**
- * Events fired when a background stale-while-revalidate cycle for a
- * provider produces fresh data. Subscribe from the renderer to update
- * displayed lists without a manual refresh. A successful `force` refresh
- * also emits the event.
- */
 export interface VersionMetadataServiceEventMap {
   'minecraftVersions': MinecraftVersions
   'forgeVersions': { minecraft: string; versions: ForgeVersion[] }

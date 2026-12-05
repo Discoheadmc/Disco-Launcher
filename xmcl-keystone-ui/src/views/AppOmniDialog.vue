@@ -44,8 +44,6 @@ import AppCommandPalette from '@/views/AppCommandPalette.vue'
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-// Disco Launcher: the agent chat mode was removed with the agent backend.
-// This surface now hosts only the command palette.
 const { t } = useI18n()
 const { shown, commandInput, close } = useOmniDialog()
 const commandPanel = ref<InstanceType<typeof AppCommandPalette> | null>(null)

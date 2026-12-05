@@ -176,8 +176,6 @@ watch(isShown, (s) => {
   if (s) {
     data.tab = 0;
     loadLogs();
-    // Eagerly load the server logs so the Server Logs tab only appears when
-    // the instance has actually produced any (and its badge count is right).
     loadServerLogs();
   } else {
     data.logs = [];

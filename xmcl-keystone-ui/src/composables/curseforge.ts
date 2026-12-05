@@ -130,10 +130,6 @@ export function useCurseforgeSearchFunc(
   return search
 }
 
-/**
- * Hook to view the curseforge project downloadable files.
- * @param projectId The project id
- */
 export function useCurseforgeProjectFiles(projectId: Ref<number>, gameVersion: Ref<string | undefined>, modLoaderType: Ref<FileModLoaderType | undefined>) {
   const files = shallowRef([] as File[])
   const data = shallowReactive({

@@ -21,10 +21,6 @@ export function useMarketCollectionSearch<T extends ProjectEntry<any>>(projectTy
   selectedCollection,
 }: SearchModel, collections: Ref<Collection[] | undefined>, follows: Ref<Project[] | undefined>) {
   const config = injection(kSWRVConfig)
-  // NOTE: this composable is created inside the market Context's own setup(),
-  // where inject() resolves against the PARENT provides and cannot see the
-  // kLocalCollections that Context itself provides. Fall back to creating the
-  // composable directly — it shares the same synced SharedState.
   const localCollectionsCtx = inject(kLocalCollections, undefined) ?? useLocalCollections()
   const contentType = PROJECT_TYPE_TO_CONTENT[projectType]
 
@@ -74,11 +70,6 @@ export function useMarketCollectionSearch<T extends ProjectEntry<any>>(projectTy
 
   const isValidating = ref(false)
 
-  /**
-   * Load the projects of a launcher-owned local collection for this content
-   * type. Modrinth and CurseForge entries are fetched from their respective
-   * clients; this works fully offline from the account point of view.
-   */
   async function getLocalProjects(localId: string): Promise<T[]> {
     if (!contentType || !localCollectionsCtx) return []
     const collection = localCollectionsCtx.getCollection(localId)
@@ -129,7 +120,6 @@ export function useMarketCollectionSearch<T extends ProjectEntry<any>>(projectTy
         if (coll.projects.length === 0) {
           return []
         }
-        // Include sorted project IDs in cache key to invalidate cache when collection content changes
         const projectsKey = [...coll.projects].sort().join(',')
         const result = await getSWRV({
           key: `/collections/${coll.id}?projects=${projectsKey}`,

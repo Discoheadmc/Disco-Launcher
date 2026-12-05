@@ -5,10 +5,6 @@
       :description="t('setting.darkThemeDescription')"
       :items="themes"
     />
-    <!-- Disco (task 5, restored): free-form per-surface color customization
-         is back. Blur sliders stay removed (minimal theme decision from G5).
-         All colors are stored in the theme object, so they flow through the
-         existing export/import/persist theme pipeline untouched. -->
     <div class="color-theme-row">
       <div class="color-theme-row__reset">
         <v-tooltip color="warning" location="end">
@@ -56,16 +52,12 @@
           :text="t('setting.colorTheme.warningColor')"
         />
         <SettingAppearanceColor v-model="errorColor" :text="t('setting.colorTheme.errorColor')" />
-        <!-- Disco: dedicated color for the instance "launch" button, independent
-             from the accent/primary color. Empty = built-in green style. -->
         <SettingAppearanceColor
           v-model="launchButtonColor"
           :text="t('setting.colorTheme.launchButtonColor')"
         />
       </div>
     </div>
-    <!-- Disco: gray surface colors (background/card/input/border) editor.
-         Kept separate from the Tema Renkleri row above on purpose. -->
     <SettingItem
       :title="t('setting.surfaceColors.name')"
       :description="t('setting.surfaceColors.description')"
@@ -93,14 +85,110 @@
       :items="backgroundTypes"
     />
     <v-divider v-if="!props.dense" class="my-3" />
+    <template v-if="!props.instancePath">
+      <SettingItem
+        :title="t('setting.backgroundPages')"
+        :description="t('setting.backgroundPagesDescription')"
+        long-action
+      >
+        <template #action>
+          <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+            <v-checkbox
+              v-model="backgroundHomePage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-home"
+              :aria-label="t('setting.backgroundPageHome')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageHome') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundInstancePages"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-instance"
+              :aria-label="t('setting.backgroundPageInstance')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageInstance') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundStorePage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-store"
+              :aria-label="t('setting.backgroundPageStore')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageStore') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundSettingsPage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-settings"
+              :aria-label="t('setting.backgroundPageSettings')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageSettings') }}</span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-model="backgroundAccountPage"
+              hide-details
+              density="compact"
+              color="primary"
+              data-testid="background-page-account"
+              :aria-label="t('setting.backgroundPageAccount')"
+            >
+              <template #label>
+                <span class="text-caption">{{ t('setting.backgroundPageAccount') }}</span>
+              </template>
+            </v-checkbox>
+          </div>
+        </template>
+      </SettingItem>
+      <SettingItem
+        :title="t('setting.backgroundDimmer')"
+        :description="t('setting.backgroundDimmerDescription')"
+        long-action
+      >
+        <template #action>
+          <v-slider
+            v-model="backgroundDimmer"
+            class="appearance-slider"
+            :min="0"
+            :max="100"
+            :step="1"
+            density="compact"
+            color="primary"
+            hide-details
+            data-testid="background-dimmer"
+          >
+            <template #append>
+              <span class="appearance-slider__value" data-testid="background-dimmer-value">
+                {{ backgroundDimmer }}%
+              </span>
+            </template>
+          </v-slider>
+        </template>
+      </SettingItem>
+      <v-divider v-if="!props.dense" class="my-3" />
+    </template>
     <SettingItemCheckbox
+      v-if="backgroundType === 'image' || backgroundType === 'video'"
       v-model="backgroundColorOverlay"
       :title="t('setting.backgroundColorAbove')"
       :description="t('setting.backgroundColorAboveDescription')"
     />
-    <!-- Disco (task 5): particle/halo/video backgrounds and background
-         music were removed (minimal theme, low resource usage). Only
-         None and Image remain. -->
     <SettingItem
       v-if="backgroundType === 'image'"
       :title="t('setting.backgroundImage')"
@@ -149,11 +237,79 @@
         </v-menu>
       </template>
     </SettingItem>
-    <!-- Disco (task 5): background music was removed together with the
-         particle/halo/video backgrounds. -->
-    <v-divider v-if="!props.dense && backgroundType === 'image'" class="my-3" />
-    <!-- Disco (task 5): the font size controls were removed — typography is
-         fixed in the minimal theme. Font family selection remains. -->
+    <template v-if="backgroundType === BackgroundType.VIDEO">
+      <v-alert
+        v-if="backgroundVideoError"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mx-4 mb-2"
+        data-testid="background-video-error"
+      >
+        {{ t('setting.backgroundVideoFailed') }}
+      </v-alert>
+      <SettingItem
+        :title="t('setting.backgroundVideo')"
+        :description="t('setting.backgroundVideoDescription')"
+        long-action
+      >
+        <template #action>
+          <v-select
+            v-model="backgroundImageFit"
+            class="mr-4 w-40"
+            variant="outlined"
+            density="compact"
+            hide-details
+            item-title="text"
+            item-value="value"
+            :label="t('setting.backgroundImageFit.name')"
+            :items="backgroundImageFits"
+          />
+          <v-btn variant="outlined" class="mr-2" :disabled="!backgroundImage" @click="clearVideo">
+            {{ t('setting.backgroundImageClear') }}
+          </v-btn>
+          <v-btn variant="outlined" @click="selectVideo">
+            {{ t('setting.select') }}
+          </v-btn>
+        </template>
+      </SettingItem>
+      <SettingItem
+        :title="t('setting.backgroundVideoVolume')"
+        :description="t('setting.backgroundVideoVolumeDescription')"
+        long-action
+      >
+        <template #action>
+          <v-btn
+            icon
+            variant="outlined"
+            class="appearance-audio-mute mr-3"
+            :aria-label="volumePercent > 0 ? t('setting.backgroundVideoMute') : t('setting.backgroundVideoUnmute')"
+            data-testid="background-video-mute"
+            @click="toggleVideoMute"
+          >
+            <v-icon>{{ volumePercent > 0 ? 'volume_up' : 'volume_off' }}</v-icon>
+          </v-btn>
+          <v-slider
+            v-model="volumePercent"
+            class="appearance-slider"
+            :min="0"
+            :max="100"
+            :step="1"
+            density="compact"
+            color="primary"
+            hide-details
+            data-testid="background-video-volume"
+          >
+            <template #append>
+              <span class="appearance-slider__value" data-testid="background-video-volume-value">
+                {{ volumePercent }}
+              </span>
+            </template>
+          </v-slider>
+        </template>
+      </SettingItem>
+    </template>
+    <v-divider v-if="!props.dense && (backgroundType === 'image' || backgroundType === BackgroundType.VIDEO)" class="my-3" />
     <v-divider v-if="!props.dense" class="my-3" />
     <SettingItem
       :title="t('setting.themeFont')"
@@ -215,7 +371,6 @@
       </template>
     </SettingItem>
 
-    <!-- Image URL Dialog -->
     <v-dialog v-model="showImageUrlDialog" max-width="500">
       <v-card :title="t('setting.backgroundImageUrl')">
         <v-card-text>
@@ -244,10 +399,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Disco (task 5): the video/music URL dialogs were removed with the
-         video background and background music settings. -->
-
-    <!-- Font URL Dialog -->
     <v-dialog v-model="showFontUrlDialog" max-width="500">
       <v-card :title="t('setting.themeFontUrl')">
         <v-card-text>
@@ -270,6 +421,20 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <v-dialog v-model="videoCleanupShown" max-width="420" :persistent="true">
+      <v-card data-testid="background-video-cleanup">
+        <v-card-title class="text-body-1">{{ t('setting.backgroundVideoCleanupTitle') }}</v-card-title>
+        <v-card-text>{{ t('setting.backgroundVideoCleanup') }}</v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="skipVideoCleanup">{{ t('setting.backgroundVideoKeep') }}</v-btn>
+          <v-btn color="primary" data-testid="background-video-cleanup-yes" @click="doVideoCleanup">
+            {{ t('setting.backgroundVideoCleanupAction') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 </template>
 <script lang="ts" setup>
 import CustomCssEditor from '@/components/CustomCssEditor.vue'
@@ -283,24 +448,23 @@ import { kEnvironment } from '@/composables/environment'
 import { kInstanceTheme } from '@/composables/instanceTheme'
 import { kSettingsState } from '@/composables/setting'
 import { BackgroundType, UIThemeDataV1, useThemeWritter } from '@/composables/theme'
+import { backgroundVideoError } from '@/composables/backgroundVideo'
+import { useSettings } from '@/composables/setting'
 import { injection } from '@/util/inject'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
+import { useNotifier } from '@/composables/notifier'
 
 const props = defineProps<{
   theme: UIThemeDataV1
-  /**
-   * If provided, media files will be stored under the instance's theme folder.
-   * This keeps instance theme media separate from global theme media.
-   */
   instancePath?: string
 
   dense?: boolean
 }>()
 const { showOpenDialog, showSaveDialog } = windowController
 const { t } = useI18n()
+const { notify } = useNotifier()
 const env = injection(kEnvironment)
 
-// Default folder to open in the font picker: the OS system font directory.
 const defaultFontFolder = computed(() => {
   switch (env.value?.os) {
     case 'windows':
@@ -332,6 +496,7 @@ const {
   backgroundColorOverlay,
   backgroundType,
   backgroundImageFit,
+  volume,
   appBarColor,
   sideBarColor,
   primaryColor,
@@ -347,22 +512,22 @@ const {
   { instancePath: props.instancePath },
 )
 
-// When switching to an image background, enable the color overlay and
-// cap the background color's alpha at 75% so the media stays visible underneath.
+const {
+  backgroundHomePage,
+  backgroundInstancePages,
+  backgroundStorePage,
+  backgroundSettingsPage,
+  backgroundAccountPage,
+  backgroundDimmer,
+} = useSettings()
+
 watch(backgroundType, (type) => {
   if (type !== BackgroundType.IMAGE) return
-  if (!backgroundColorOverlay.value) {
-    backgroundColorOverlay.value = true
-  }
-  // When the user first switches to an image background and nothing has been
-  // set before, default to the current OS desktop wallpaper.
-  if (type === BackgroundType.IMAGE && !backgroundImage.value) {
+  if (!backgroundImage.value) {
     applyDesktopBackground()
   }
 })
 
-// ── Custom CSS ─────────────────────────────────────────────────
-// Scoped to the instance when `instancePath` is set, otherwise the global theme.
 const globalCustomCss = injection(kCustomCss)
 const instanceThemeCtx = injection(kInstanceTheme)
 const { state: settingsState } = injection(kSettingsState)
@@ -382,18 +547,14 @@ function onToggleCss(value: boolean | null) {
   emit('save')
 }
 
-// URL input refs
 const imageUrlInput = ref('')
 const fontUrlInput = ref('')
 
-// Disco: surface colors (Yüzey Renkleri) editor dialog.
 const showSurfaceColors = ref(false)
 
-// Dialog show states
 const showImageUrlDialog = ref(false)
 const showFontUrlDialog = ref(false)
 
-// URL apply functions
 function isValidHttpUrl(url: string): boolean {
   return url.startsWith('http://') || url.startsWith('https://')
 }
@@ -449,6 +610,7 @@ const backgroundImageFits = computed(() => [
 const backgroundTypes = computed(() => [
   { value: BackgroundType.NONE, text: t('setting.backgroundTypes.none') },
   { value: BackgroundType.IMAGE, text: t('setting.backgroundTypes.image') },
+  { value: BackgroundType.VIDEO, text: t('setting.backgroundTypes.video') },
 ])
 function selectImage() {
   showOpenDialog({
@@ -479,6 +641,60 @@ async function applyDesktopBackground() {
 }
 function clearImage() {
   clearBackgroundImage()
+}
+
+function selectVideo() {
+  showOpenDialog({
+    title: t('theme.selectVideo'),
+    properties: ['openFile'],
+    filters: [
+      {
+        name: 'video',
+        extensions: ['mp4', 'webm'],
+      },
+    ],
+  }).then((v) => {
+    const videoPath = v.filePaths[0]
+    if (!videoPath) return
+    setBackgroundImage(videoPath).catch((e) => {
+      notify({
+        level: 'error',
+        title: t('setting.backgroundVideoFailed'),
+        body: String((e as any)?.message ?? e),
+      })
+    })
+  })
+}
+function clearVideo() {
+  clearBackgroundImage()
+}
+
+const volumePercent = computed<number>({
+  get: () => Math.round((volume.value ?? 0) * 100),
+  set: (v: number) => {
+    volume.value = Math.max(0, Math.min(100, Math.round(v))) / 100
+  },
+})
+function toggleVideoMute() {
+  if (volumePercent.value > 0) {
+    volume.value = 0
+    return
+  }
+  volume.value = 30 / 100
+}
+
+const videoCleanupShown = ref(false)
+watch(backgroundType, (type, previous) => {
+  if (type === BackgroundType.VIDEO || previous !== BackgroundType.VIDEO) return
+  if (!backgroundImage.value) return
+  videoCleanupShown.value = true
+})
+async function doVideoCleanup() {
+  videoCleanupShown.value = false
+  await clearBackgroundImage()
+}
+function skipVideoCleanup() {
+  videoCleanupShown.value = false
 }
 
 function onExportTheme() {
@@ -579,5 +795,43 @@ function onRevertFont() {
   gap: 16px;
   flex-shrink: 0;
   margin-left: 16px;
+}
+
+/* Disco: video sound slider + mute button. Same square, thin-track look as the
+   Minecraft settings sliders, so both places read as one control family. */
+.appearance-slider {
+  flex: 1 1 auto;
+  min-width: 120px;
+  max-width: 260px;
+}
+
+.appearance-slider__value {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.appearance-slider :deep(.v-slider-thumb) {
+  border-radius: 2px;
+  height: 14px;
+  width: 8px;
+}
+
+.appearance-slider :deep(.v-slider-track__fill),
+.appearance-slider :deep(.v-slider-track__background) {
+  height: 3px;
+}
+
+.appearance-slider :deep(.v-slider-thumb__label) {
+  border-radius: 3px;
+}
+
+.appearance-audio-mute {
+  border-radius: 0;
+  min-width: 40px;
+  width: 40px;
+  height: 40px;
 }
 </style>

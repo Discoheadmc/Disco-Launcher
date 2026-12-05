@@ -59,10 +59,6 @@ export function useMarkdown() {
     },
   })
 
-  // A "badge paragraph" is a <p> whose only meaningful content is one or more
-  // link-wrapped images (`<a><img/></a>`) — i.e. shields.io / download.fo /
-  // similar shield-style buttons. Plain screenshots (bare <img>) and inline
-  // images mixed with text are intentionally left alone.
   function isBadgeParagraph(p: Element): boolean {
     let hasBadge = false
     for (const node of Array.from(p.childNodes)) {
@@ -72,7 +68,6 @@ export function useMarkdown() {
       }
       if (node.nodeType !== Node.ELEMENT_NODE) return false
       const el = node as Element
-      // <br> separators between badges are tolerable
       if (el.tagName === 'BR') continue
       if (el.tagName !== 'A') return false
       if (el.children.length !== 1) return false
@@ -82,7 +77,6 @@ export function useMarkdown() {
     return hasBadge
   }
 
-  // Group consecutive badge paragraphs into a single horizontal flex row.
   function groupBadgeParagraphs(html: string): string {
     if (typeof DOMParser === 'undefined') return html
 

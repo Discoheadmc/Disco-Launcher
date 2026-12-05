@@ -33,9 +33,6 @@ export function useCurseforgeSearch<T extends ProjectEntry<any>>(
   }: SearchModel
 ) {
   const { pageSize } = useMarketPageSize()
-  // CurseForge's API caps pageSize at 50; clamp so a "100 per page" selection
-  // doesn't trigger a 400. The same value feeds the offset math in
-  // useSearchPattern to keep pagination aligned.
   const curseforgePageSize = computed(() => Math.min(pageSize.value, 50))
   const search = useCurseforgeSearchFunc(
     classId,

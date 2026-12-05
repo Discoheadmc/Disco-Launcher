@@ -10,13 +10,7 @@ import { kSWRVConfig } from './swrvConfig'
 import { useTaskFromList } from './task'
 
 type ProjectDependency = {
-  /**
-   * The type of the dependency relative to the root mod
-   */
   type: FileRelationType
-  /**
-   * The type of the dependency relative to the parent mod
-   */
   relativeType: FileRelationType
   file: File
   files: File[]

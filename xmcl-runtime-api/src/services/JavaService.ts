@@ -39,13 +39,7 @@ export class JavaState {
 
 export interface JavaService {
   getJavaState(): Promise<SharedState<JavaState>>
-  /**
-   * Resolve java info. If the java is not known by launcher. It will cache it into the launcher java list.
-   */
   resolveJava(javaPath: string): Promise<undefined | Java>
-  /**
-   * scan local java locations and cache
-   */
   refreshLocalJava(force?: boolean): Promise<void>
 
   removeJava(javaPath: string): Promise<void>
