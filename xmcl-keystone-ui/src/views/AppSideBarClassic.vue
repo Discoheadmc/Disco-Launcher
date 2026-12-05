@@ -45,6 +45,17 @@
           store
         </v-icon>
       </AppSideBarItem>
+
+      <AppSideBarItem
+        data-testid="nav-home"
+        v-shared-tooltip.right="() => t('home')"
+        to="/"
+        :aria-label="homeAriaLabel"
+      >
+        <v-icon class="sidebar-item__icon" :size="28">
+          home
+        </v-icon>
+      </AppSideBarItem>
     </div>
 
     <div class="sidebar__divider" />
@@ -174,6 +185,7 @@ const navigationAriaLabel = 'Sidebar navigation'
 const backAriaLabel = computed(() => t('shared.back'))
 const myStuffAriaLabel = computed(() => t('myStuff'))
 const storeAriaLabel = computed(() => t('store.name', 2))
+const homeAriaLabel = computed(() => t('home'))
 const settingsAriaLabel = computed(() => t('setting.name', 2))
 
 function goBack() {

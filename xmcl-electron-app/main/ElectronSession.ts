@@ -14,9 +14,38 @@ export class ElectronSession {
   #resolve(url: string): Session {
     const parsed = new URL(url)
     if (parsed.hostname === HOST) {
+      this.#installContentSecurityPolicy(session.defaultSession)
       return session.defaultSession
     }
     return session.fromPartition(`persist:${parsed.hostname}`)
+  }
+
+  #contentSecurityPolicyInstalled = false
+
+  #installContentSecurityPolicy(sess: Session) {
+    if (this.#contentSecurityPolicyInstalled) return
+    this.#contentSecurityPolicyInstalled = true
+    const policy = [
+      "default-src 'self'",
+      "base-uri 'none'",
+      "object-src 'none'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https: http:",
+      "media-src 'self' data: blob: https: http:",
+      "font-src 'self' data:",
+      "connect-src 'self' https: http: ws: wss:",
+      "frame-src https:",
+      "child-src 'self'",
+    ].join('; ')
+    const localOrigins = [`http://${HOST}/`, 'http://localhost']
+    sess.webRequest.onHeadersReceived((details, callback) => {
+      const headers = { ...details.responseHeaders }
+      if (localOrigins.some(origin => details.url.startsWith(origin))) {
+        headers['Content-Security-Policy'] = [policy]
+      }
+      callback({ responseHeaders: headers })
+    })
   }
 
   setProxy(proxy: string) {

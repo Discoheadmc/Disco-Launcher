@@ -148,7 +148,7 @@ export class UserService extends StatefulService<UserState> implements IUserServ
   }
 
   async getSupportedAuthorityMetadata(): Promise<AuthorityMetadata[]> {
-    const systems = [...Object.values(this.accountSystems)]
+    const systems = Object.values(this.accountSystems)
     if (this.app.registry.has(kYggdrasilAccountSystem)) {
       systems.push(await this.getYggdrasilAccountSystem())
     }
