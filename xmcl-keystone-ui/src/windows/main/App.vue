@@ -6,7 +6,7 @@
       class="w-full h-full absolute left-0 header-overlay"
       :style="{
         height: headerHeight + 70 + 'px',
-        'background-image': `linear-gradient(${appBarColor} 0%, color-mix(in srgb, ${appBarColor}, transparent) 65%, transparent 100%)`
+        'background-image': 'linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
       }"
     >
     </div>
@@ -204,7 +204,7 @@ provide(kCompact, compact)
 const headerHeight = ref(0)
 provide('headerHeight', headerHeight)
 
-const { appBarColor, dark } = injection(kTheme)
+const { dark } = injection(kTheme)
 
 watch(dark, (newVal) => {
   state.value?.themeSet(newVal === 'system' ? newVal : newVal ? 'dark' : 'light')
