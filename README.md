@@ -6,9 +6,9 @@
 
 A fast and simple Minecraft launcher, built on X Minecraft Launcher (XMCL).
 
-Version 0.1.0 Beta
+Version 0.1.0
 
-[![Version](https://img.shields.io/badge/version-0.1.0%20Beta-71717a?style=flat-square)](https://github.com/Discoheadmc/Disco-Launcher/releases)
+[![Version](https://img.shields.io/badge/version-0.1.0-71717a?style=flat-square)](https://github.com/Discoheadmc/Disco-Launcher/releases)
 [![License](https://img.shields.io/badge/license-MIT-71717a?style=flat-square)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-71717a?style=flat-square)](https://discord.gg/xU9rNDxNQf)
 

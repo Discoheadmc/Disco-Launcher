@@ -6,9 +6,9 @@
 
 X Minecraft Launcher (XMCL) üzerine kurulmuş hızlı ve sade bir Minecraft başlatıcısı.
 
-Sürüm 0.1.0 Beta
+Sürüm 0.1.0
 
-[![Sürüm](https://img.shields.io/badge/version-0.1.0%20Beta-71717a?style=flat-square)](https://github.com/Discoheadmc/Disco-Launcher/releases)
+[![Sürüm](https://img.shields.io/badge/version-0.1.0-71717a?style=flat-square)](https://github.com/Discoheadmc/Disco-Launcher/releases)
 [![Lisans](https://img.shields.io/badge/license-MIT-71717a?style=flat-square)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-katıl-71717a?style=flat-square)](https://discord.gg/xU9rNDxNQf)
 
