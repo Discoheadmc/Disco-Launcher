@@ -5,6 +5,20 @@ import { Readable } from 'stream'
 import ElectronLauncherApp from './ElectronLauncherApp'
 import { HAS_DEV_SERVER, HOST } from './constant'
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'none'",
+  "object-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https: http:",
+  "media-src 'self' data: blob: https: http:",
+  "font-src 'self' data:",
+  "connect-src 'self' https: http: ws: wss:",
+  "frame-src https:",
+  "child-src 'self'",
+].join('; ')
+
 export class ElectronSession {
   private cached: Record<string, Session> = {}
   private proxy: string = ''
@@ -25,19 +39,7 @@ export class ElectronSession {
   #installContentSecurityPolicy(sess: Session) {
     if (this.#contentSecurityPolicyInstalled) return
     this.#contentSecurityPolicyInstalled = true
-    const policy = [
-      "default-src 'self'",
-      "base-uri 'none'",
-      "object-src 'none'",
-      "script-src 'self'",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https: http:",
-      "media-src 'self' data: blob: https: http:",
-      "font-src 'self' data:",
-      "connect-src 'self' https: http: ws: wss:",
-      "frame-src https:",
-      "child-src 'self'",
-    ].join('; ')
+    const policy = CONTENT_SECURITY_POLICY
     const localOrigins = [`http://${HOST}/`, 'http://localhost']
     sess.webRequest.onHeadersReceived((details, callback) => {
       const headers = { ...details.responseHeaders }
@@ -102,6 +104,7 @@ export class ElectronSession {
         return new Response(Readable.toWeb(createReadStream(realPath)) as any, {
           headers: {
             'Content-Type': mimeType,
+            'Content-Security-Policy': CONTENT_SECURITY_POLICY,
           },
         })
       }
