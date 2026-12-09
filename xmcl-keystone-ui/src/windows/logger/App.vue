@@ -76,7 +76,6 @@ const { hide } = windowController
 const logsRecord: Record<number, Log[]> = reactive({})
 const tab = ref(0)
 
-// window.location.search.
 const { isDark, currentTheme } = injection(kTheme)
 
 const iconSets = {
@@ -91,7 +90,6 @@ function accept(pid: number, log: string) {
   } else {
     logs = logsRecord[pid] = []
   }
-  // console.log(log)
   if (log.startsWith('[')) {
     logs.push({
       ...parseLog(log),

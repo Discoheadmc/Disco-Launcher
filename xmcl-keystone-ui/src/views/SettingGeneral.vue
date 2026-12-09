@@ -1,6 +1,5 @@
 <template>
   <SettingCard>
-    <!-- Group: Language & Data Location -->
     <div class="setting-group" data-testid="setting-group-app">
       <div class="setting-group__header">
         <v-icon size="16">language</v-icon>
@@ -40,7 +39,6 @@
       </div>
     </div>
 
-    <!-- Group: Privacy, Presence & Advanced Behavior -->
     <div class="setting-group" data-testid="setting-group-privacy">
       <div class="setting-group__header">
         <v-icon size="16">privacy_tip</v-icon>
@@ -79,6 +77,50 @@
         >
           <v-chip v-if="developerMode" size="x-small" color="warning" class="ml-2">{{ t('setting.devModeLabel') }}</v-chip>
         </SettingItemSwitcher>
+
+        <SettingItemSwitcher
+          v-model="showMinecraftSnapshots"
+          data-testid="show-minecraft-snapshots"
+          :title="t('setting.showMinecraftSnapshots')"
+          :description="t('setting.showMinecraftSnapshotsDescription')"
+          icon="new_releases"
+        />
+
+        <SettingItem
+          data-testid="beta-mode"
+          :description="t('setting.betaModeDescription')"
+        >
+          <template #title>
+            <v-icon start size="small" color="primary">science</v-icon>
+            {{ t('setting.betaMode') }}
+          </template>
+          <template #action="{ titleId, descriptionId }">
+            <v-switch
+              :model-value="betaMode && !showBetaModeOffConfirm"
+              color="primary"
+              hide-details
+              dense
+              :aria-labelledby="titleId"
+              :aria-describedby="descriptionId"
+              @update:model-value="onBetaModeToggle"
+            />
+          </template>
+        </SettingItem>
+
+        <v-dialog v-model="showBetaModeOffConfirm" max-width="420">
+          <v-card :title="t('setting.betaModeOffConfirmTitle')">
+            <v-card-text>
+              {{ t('setting.betaModeOffConfirm') }}
+            </v-card-text>
+            <v-card-actions>
+              <v-spacer />
+              <v-btn variant="text" @click="showBetaModeOffConfirm = false">{{ t('shared.cancel') }}</v-btn>
+              <v-btn color="primary" variant="text" @click="onConfirmBetaModeOff">
+                {{ t('setting.betaModeOffConfirmAction') }}
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
 
         <SettingItemSwitcher
           v-model="streamerMode"
@@ -128,6 +170,7 @@ const env = injection(kEnvironment)
 const {
   streamerMode,
   developerMode,
+  betaMode,
   selectedLocale,
   replaceNative,
   disableTelemetry,
@@ -135,6 +178,7 @@ const {
   quickActionShortcut,
   locales: rawLocales,
   enableDedicatedGPUOptimization,
+  showMinecraftSnapshots,
 } = useSettings()
 const { t } = useI18n()
 const quickActionShortcutHint = computed(() => t('commandPalette.openHint', { shortcut: formatShortcutDisplay(quickActionShortcut.value || '') }))
@@ -160,6 +204,19 @@ async function browseRootDir() {
 }
 
 const { show: onMigrateFromOther } = useDialog('migrate-wizard')
+
+const showBetaModeOffConfirm = ref(false)
+function onBetaModeToggle(next: boolean | null) {
+  if (next) {
+    betaMode.value = true
+    return
+  }
+  showBetaModeOffConfirm.value = true
+}
+function onConfirmBetaModeOff() {
+  showBetaModeOffConfirm.value = false
+  betaMode.value = false
+}
 
 </script>
 

@@ -9,7 +9,6 @@ describe('parseShaderOptions', () => {
   })
 
   test('should decode unicode escapes in shaderPack name', () => {
-    // "补全光影" encoded as unicode escapes
     const text = 'shaderPack=\\u8865\\u5168\\u5149\\u5f71.zip\n'
     const result = parseShaderOptions(text)
     expect(result.shaderPack).toEqual('补全光影.zip')
@@ -56,7 +55,6 @@ describe('parseShaderOptions', () => {
   })
 
   test('should decode Japanese shader pack name', () => {
-    // シェーダー = "shader" in Japanese
     const text = 'shaderPack=\\u30b7\\u30a7\\u30fc\\u30c0\\u30fc.zip\n'
     const result = parseShaderOptions(text)
     expect(result.shaderPack).toEqual('シェーダー.zip')
@@ -124,10 +122,8 @@ describe('shaderOptions unicode roundtrip', () => {
       oldLighting: 'default',
     }
     const text = stringifyShaderOptions(original)
-    // Verify encoded text doesn't contain raw Chinese
     expect(text).not.toContain('高清光影')
     expect(text).toContain('\\u')
-    // Verify roundtrip
     const parsed = parseShaderOptions(text)
     expect(parsed).toEqual(original)
   })

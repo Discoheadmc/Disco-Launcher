@@ -1,29 +1,31 @@
 <script lang="ts" setup>
 import VersionInput, { VersionItem } from './VersionInput.vue'
 import { useMinecraftVersions } from '@/composables/version'
+import { useSettings } from '@/composables/setting'
+import { getPickerGameVersionIds } from '@/util/gameVersion'
 import { BuiltinImages } from '../constant'
 
 const props = defineProps<{
   value: string
 }>()
 const { versions: vers, isValidating, release, mutate, error } = useMinecraftVersions()
+const { showMinecraftSnapshots } = useSettings()
 const { t } = useI18n()
-const showAlpha = ref(false)
 const items = computed(() => {
-  const result = vers.value
-    .filter(v => showAlpha.value || v.type === 'release')
-    .map(v => markRaw({
-      tag: v.type === 'snapshot' ? t('minecraftVersion.snapshot') : v.type === 'release' ? t('minecraftVersion.release') : '',
-      tagColor: v.type === 'release' ? 'primary' : '',
-      name: v.id,
-    } as VersionItem))
-  return result
+  const typeOf = new Map(vers.value.map(v => [v.id, v.type]))
+  const ids = getPickerGameVersionIds(vers.value, props.value, showMinecraftSnapshots.value)
+  return ids.map(id => {
+    const type = typeOf.get(id) ?? 'release'
+    const tag = type === 'release' ? t('minecraftVersion.release') : type === 'snapshot' ? t('minecraftVersion.snapshot') : t('minecraftVersion.old')
+    return markRaw({ tag, tagColor: type === 'release' ? 'primary' : '', name: id } as VersionItem)
+  })
 })
 
 const emit = defineEmits<{
   (event: 'input', value: string): void
 }>()
 </script>
+
 <template>
   <VersionInput
     :icon="BuiltinImages.minecraft"
@@ -33,9 +35,7 @@ const emit = defineEmits<{
     :items="items"
     :error="error"
     :refreshing="isValidating"
-    :has-snapshot="true"
-    v-model:snapshot="showAlpha"
-    :snapshot-tooltip="t('fabricVersion.showSnapshot')"
+    :has-snapshot="false"
     :placeholder="''"
     :value="value"
     @refresh="mutate()"

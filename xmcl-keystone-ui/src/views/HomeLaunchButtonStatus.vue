@@ -1,5 +1,4 @@
 <template>
-  <!-- Install Status when task is running -->
   <div
     v-if="status === 0"
     class="w-43 cursor-pointer select-none text-gray-400 hover:text-unset transition-color"
@@ -18,7 +17,6 @@
       {{ getExpectedSize(Math.abs(progress)) + ' / ' + getExpectedSize(Math.abs(total)) }}
     </span>
   </div>
-  <!-- Launch Button Status Menu -->
   <v-menu
     v-else
     v-model="showMenu"
@@ -73,14 +71,12 @@ import { } from '@xmcl/runtime-api'
 
 defineProps<{ active?: boolean }>()
 
-// Install status
 const { progress, total, status, task } = injection(kLaunchTask)
 const localizeTask = useLocalizedTaskFunc()
 const taskName = computed(() => task.value ? localizeTask(task.value).title : '')
 const { show: showTask } = useDialog('task')
 const percentage = computed(() => progress.value / total.value * 100)
 
-// Launch button status menu
 const inFoucsMode = useInFocusMode()
 const { loading, menuItems } = injection(kLaunchButton)
 

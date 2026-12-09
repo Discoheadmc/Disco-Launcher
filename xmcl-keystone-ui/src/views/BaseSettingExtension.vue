@@ -116,9 +116,6 @@ const isBedrock = computed(() => isBedrockInstance(instance.value))
 const { t } = useI18n()
 const compact = injection(kCompact)
 
-// Below this width the expanded active-tab label would push the whole toolbar
-// (tabs + action button) past the container and overflow. Collapse every tab
-// to icon-only there; the shared tooltips keep them discoverable.
 const isNarrow = useMediaQuery('(max-width: 900px)')
 
 const versionItems = useExtensionItemsVersion(instance, versionHeader)
@@ -150,7 +147,6 @@ function navigate(target: BaseSettingTab) {
   }
 }
 
-// Gamepad triggers (L2/R2) cycle through the base-setting tabs.
 const { modpackMetadata } = inject('modpackMetadata', useInstanceModpackMetadata, true)
 const latestBoundProject = useLatestBoundModrinthProject()
 const contextItems = computed<AvatarItemProps[]>(() => {

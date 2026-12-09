@@ -21,8 +21,6 @@ describe('resolvePinChoice', () => {
   })
 
   test('auto mode → re-picking the auto-resolved JDK stays on auto', () => {
-    // The footgun: user thinks they're confirming auto but actually creates
-    // a pin to that exact path.
     expect(resolvePinChoice(rec('/opt/jdk21'), true, '/opt/jdk21')).toBeUndefined()
   })
 

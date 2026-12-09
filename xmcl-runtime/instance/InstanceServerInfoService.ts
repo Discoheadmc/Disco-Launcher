@@ -102,13 +102,6 @@ export class InstanceServerInfoService extends AbstractService implements IInsta
     await writeFile(serversPath, buf)
   }
 
-  /**
-   * Explicitly push a new `serverInfos` snapshot to any watching renderer.
-   * Chokidar fires on file changes but the renderer should not have to wait
-   * for the OS-level event to round-trip after we just wrote the file
-   * ourselves. The watcher remains the source of truth for external edits
-   * (e.g. Minecraft itself updating `servers.dat`).
-   */
   private async pushState(instancePath: string, infos: ServerInfo[]): Promise<void> {
     const stateManager = await this.app.registry.get(ServiceStateManager)
     const state = stateManager.get<SharedState<ServerInfoState>>(getServerInfoKey(instancePath))
@@ -137,9 +130,6 @@ export class InstanceServerInfoService extends AbstractService implements IInsta
         }
       })
 
-      // Watch the instance directory so we still catch the first-time
-      // creation of `servers.dat` (chokidar's `add('file')` against a path
-      // that doesn't yet exist is not reliable across platforms).
       const watcher = new FSWatcher({
         cwd: path,
         ignorePermissionErrors: true,

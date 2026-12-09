@@ -4,24 +4,13 @@ import type { RendererActionScope } from '@/rendererAction'
 export const kInstanceServerLaunch: InjectionKey<ReturnType<typeof useInstanceServerLaunch>> =
   Symbol('InstanceServerLaunch')
 
-/**
- * Shared state + action bridge for launching the dedicated local server.
- *
- * The heavy configuration UI lives in `BaseSettingServerRun.vue`, which
- * registers its launch/kill handlers and mirrors its readiness state here so
- * the header (`BaseSettingExtension.vue`) can show the primary action button.
- */
 export function useInstanceServerLaunch() {
   const loading = ref(false)
-  /** Whether the server can be launched (EULA accepted). */
   const canLaunch = ref(false)
-  /** Whether a dedicated server process is currently running. */
   const running = ref(false)
-  /** Whether the run-server view is mounted (so the header should show its action). */
   const active = ref(false)
   const port = ref(25565)
   const maxPlayers = ref(20)
-  /** Current management target shown by the server tab. */
   const target = ref<'local' | 'remote'>('local')
 
   let onLaunch: (() => Promise<void> | void) | undefined

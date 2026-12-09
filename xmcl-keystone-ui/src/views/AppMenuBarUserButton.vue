@@ -8,7 +8,7 @@
   >
     <PlayerAvatar
       class="overflow-hidden rounded-md"
-      :src="gameProfile?.textures?.SKIN?.url"
+      :src="skinUrl"
       :dimension="24"
     />
   </button>
@@ -17,11 +17,19 @@
 <script lang="ts" setup>
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import { kUserContext } from '@/composables/user'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { injection } from '@/util/inject'
+import { computed } from 'vue'
 
-const { gameProfile } = injection(kUserContext)
+const { gameProfile, userProfile } = injection(kUserContext)
 const { t } = useI18n()
 const router = useRouter()
+
+const { dataUrl: skinUrl } = useSkinTextureUrl(
+  computed(() => gameProfile.value?.textures?.SKIN?.url),
+  computed(() => userProfile.value?.authority),
+  computed(() => gameProfile.value?.id),
+)
 
 function goMe() {
   router.push('/me')

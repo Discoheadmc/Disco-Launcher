@@ -25,12 +25,6 @@ import { InjectionKey } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { withRendererAction, type RendererActionScope } from '@/rendererAction'
 
-/**
- * Renderer-side command host. Wires {@link CommandContext} to the
- * existing service proxies and reactive state, so commands defined in
- * `@xmcl/runtime-api` can be dispatched from the palette without
- * duplicating service plumbing.
- */
 export interface RendererCommandHost {
   registry: CommandRegistry
   list(): Array<{
@@ -55,14 +49,9 @@ const hiddenRendererCommands = new Set([
   'save.install',
 ])
 
-/**
- * Creates the command host backed by injected stores. Must be called
- * within a Vue setup that has `kInstances` and `kUserContext` provided.
- */
 export function useRendererCommandHost(
   registry: CommandRegistry = defaultCommands,
 ): RendererCommandHost {
-  // Ensure built-ins are registered. Idempotent — safe to call multiple times.
   registerBuiltinCommands()
 
   const { notify } = useNotifier()
@@ -135,8 +124,6 @@ export function useRendererCommandHost(
       throw new UserNotFoundError('(no user)')
     },
     async prompt(spec: PromptSpec): Promise<string> {
-      // Minimal browser prompt — palette will eventually generate
-      // proper Vuetify forms from the command's Zod schema.
       const value = window.prompt(spec.message, spec.default ?? '')
       if (value === null) throw new Error(`Cancelled prompt for '${spec.field}'`)
       return value
@@ -145,8 +132,6 @@ export function useRendererCommandHost(
       return window.confirm(message)
     },
     async select<T>(options: SelectOptions<T>): Promise<T> {
-      // Palette currently doesn't render generic selects; fall back to
-      // the first item so at least built-in flows progress.
       if (options.items.length === 0) throw new Error(`No items for '${options.field}'`)
       return options.items[0].value
     },
@@ -169,8 +154,6 @@ export function useRendererCommandHost(
   return {
     registry,
     list() {
-      // Explicitly read `locale` so that callers wrapping `list()` in a
-      // `computed` will re-evaluate when the active language changes.
       void locale.value
       return registry
         .list({ mode: 'renderer' })

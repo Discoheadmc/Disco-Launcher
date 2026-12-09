@@ -23,22 +23,6 @@ export function useModItemContextMenuItems(entry: Ref<ProjectEntry<ModFile>>, on
         },
         icon: 'folder',
       })
-      /* , {
-        text: t('tag.create'),
-        onClick: () => {
-          onCreateTag()
-        },
-        icon: 'add',
-      } */
-      // if (item.selected) {
-      //   items.push({
-      //     text: t('tag.createSelected'),
-      //     onClick: () => {
-      //       onCreateTag(true)
-      //     },
-      //     icon: 'add',
-      //   })
-      // }
       items.push({
         text: t('delete.name', { name: file.fileName }),
         onClick: onDelete,

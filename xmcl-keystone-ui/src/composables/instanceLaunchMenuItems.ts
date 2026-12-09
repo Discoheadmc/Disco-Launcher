@@ -42,8 +42,6 @@ export function useInstanceLaunchMenuItems() {
   const currentInstruction = computed(() => getCurrentInstanceState(instruction.value, path.value))
   const currentInstallStatus = computed(() => {
     const status = getCurrentInstanceState(instanceInstallStatus.value, path.value)
-    // Shared state mutates in place. Returning it directly would let computed
-    // stability hide count changes from the launch button after a resume.
     return status && {
       instance: status.instance,
       pendingFileCount: status.pendingFileCount,

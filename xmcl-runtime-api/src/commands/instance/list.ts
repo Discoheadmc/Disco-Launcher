@@ -2,9 +2,6 @@ import { z } from 'zod'
 import { defineCommand } from '../registry'
 import { InstanceServiceKey } from '../../services/InstanceService'
 
-/**
- * Snapshot the launcher's known instances.
- */
 export const listInstancesCommand = defineCommand({
   id: 'instance.list',
   title: 'List Instances',

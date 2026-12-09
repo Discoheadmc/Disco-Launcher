@@ -36,11 +36,6 @@ export type AtomicFileWriter = (path: string, data: string) => Promise<void>
 
 const writeAtomically: AtomicFileWriter = (path, data) => writeFile(path, data)
 
-/**
- * Durable persistence for user.json. It deliberately keeps recovery decisions
- * in memory: a corrupt primary is never silently replaced while the launcher
- * is running.
- */
 export class UserPersistence {
   readonly backupPath: string
   readonly metadataPath: string
@@ -83,10 +78,6 @@ export class UserPersistence {
     return { users: { users: {} }, source: 'empty', recoveredFromBackup: false }
   }
 
-  /**
-   * Reports whether recovery data exists without returning profiles or
-   * modifying any files. This is safe to call from diagnostics.
-   */
   async diagnoseRecovery(): Promise<UserRecoveryDiagnostic> {
     const [primary, backup, metadata] = await Promise.all([
       this.readCandidate(this.primaryPath),
@@ -120,8 +111,6 @@ export class UserPersistence {
       }
 
       await this.backupPrimaryIfNonEmpty(primary)
-      // Persist the intent before the empty primary. A crash after this point
-      // must not resurrect a deliberately removed account from the backup.
       const contentHash = this.contentHash(this.serialize(persistedUsers))
       await this.writeMetadata({
         version: USER_PERSISTENCE_VERSION,
@@ -197,7 +186,6 @@ export class UserPersistence {
         return raw as UserPersistenceMetadata
       }
     } catch {
-      // A missing or malformed marker is deliberately treated as unknown.
     }
     return undefined
   }

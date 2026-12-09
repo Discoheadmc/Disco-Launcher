@@ -3,10 +3,6 @@ import { defineCommand } from '../registry'
 import { InstanceServiceKey } from '../../services/InstanceService'
 import { MissingInputError } from '../registry'
 
-/**
- * Delete a managed instance. Asks for confirmation unless `--yes` was
- * supplied at the global level (and forwarded via the input).
- */
 export const deleteInstanceCommand = defineCommand({
   id: 'instance.delete',
   title: 'Delete Instance',

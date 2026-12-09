@@ -24,11 +24,9 @@ export interface InstallServerServiceOptions {
   target: ServerServiceTarget
   name: string
   startCommand?: string
-  /** Required for local services so the launcher can resolve the exact JVM command. */
   launchOptions?: LaunchOptions
 }
 
-/** Target-independent lifecycle management for a dedicated server OS service. */
 export interface ServerService {
   getStatus(instancePath: string, target: ServerServiceTarget): Promise<ServerServiceStatus>
   install(options: InstallServerServiceOptions): Promise<ServerServiceActionResult>

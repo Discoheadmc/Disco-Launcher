@@ -11,13 +11,7 @@ export interface XBoxResponse {
   DisplayClaims: {
     xui: [
       {
-        /**
-         * gamer tag
-         */
         gtg: string
-        /**
-         * user id
-         */
         xid: string
         uhs: string
       },
@@ -154,7 +148,6 @@ export function transformGameProfileTexture(profile: GameProfile): GameProfileAn
     const skin = textures?.textures.SKIN
     const uploadable = profile.properties.uploadableTextures
 
-    // Always return the profile with textures, using default if no skin
     return {
       ...profile,
       textures: {
@@ -166,7 +159,6 @@ export function transformGameProfileTexture(profile: GameProfile): GameProfileAn
       uploadable: uploadable ? uploadable.split(',') as any : undefined,
     }
   } catch (e) {
-    // If parsing fails, return with default textures
     return {
       ...profile,
       textures: {

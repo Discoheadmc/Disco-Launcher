@@ -142,9 +142,6 @@ export function getDownloadProgress(task: Tasks): ProgressTracker | undefined {
   return undefined
 }
 export interface InstallOptifineOptions extends OptifineVersion {
-  /**
-   * Install over forge
-   */
   forgeVersion?: string
   inheritFrom?: string
 
@@ -156,9 +153,6 @@ export interface InstallOptifineAsModOptions extends OptifineVersion {
 }
 
 export interface InstallQuiltOptions {
-  /**
-   * Quilt version
-   */
   version: string
 
   minecraftVersion: string
@@ -180,30 +174,13 @@ export interface Asset {
 }
 
 export interface InstallForgeOptions {
-  /**
-   * The installer info.
-   *
-   * If this is not presented, it will generate from mc version and forge version.
-   */
   installer?: {
     sha1?: string
-    /**
-     * The url path to concat with forge maven
-     */
     path: string
   }
-  /**
-   * The minecraft version
-   */
   mcversion: string
-  /**
-   * The forge version (without minecraft version)
-   */
   version: string
 
-  /**
-   * The java path
-   */
   java?: string
 
   side?: 'client' | 'server'
@@ -224,17 +201,8 @@ export interface InstallProfileOptions {
 }
 
 export interface InstallNeoForgedOptions {
-  /**
-   * The minecraft version
-   */
   minecraft: string
-  /**
-   * The forge version (without minecraft version)
-   */
   version: string
-  /**
-   * The java path
-   */
   java?: string
 
   side?: 'client' | 'server'
@@ -243,17 +211,8 @@ export interface InstallNeoForgedOptions {
 }
 
 export interface InstallFabricOptions {
-  /**
-   * Forcing fabric yarn version
-   */
   yarn?: string
-  /**
-   * The fabric loader version to install
-   */
   loader: string
-  /**
-   * The minecraft version to install
-   */
   minecraft: string
 
   side?: 'client' | 'server'
@@ -298,10 +257,6 @@ export interface InstallAssetsOptions {
 export interface InstallMinecraftOptions {
   meta: MinecraftVersion
   side?: 'client' | 'server'
-  /**
-   * Whether to install the Minecraft jar after resolving the version JSON.
-   * @default true
-   */
   installJar?: boolean
 }
 
@@ -317,7 +272,6 @@ export interface InstallLibrariesOptions {
 }
 
 export interface DiagnoseOptions {
-  /** Version id to inspect. The returned issue is advisory UI state only. */
   version: string
   side: 'client' | 'server'
 }
@@ -327,9 +281,6 @@ export interface MarkVersionInstallationOptions {
   timestamp: number
 }
 
-/**
- * Version install service provide some functions to install Minecraft/Forge/Liteloader, etc. version
- */
 export type VersionInstallRequest =
   | {
       type: 'instance'
@@ -344,17 +295,11 @@ export type VersionInstallRequest =
   | { type: 'optifine-mod'; options: InstallOptifineAsModOptions }
 
 export interface VersionInstallService {
-  /**
-   * Resolve metadata, diagnose current files, compile staged plans, and execute
-   * them in one main-process operation. Diagnosis results are never accepted as
-   * input because they may be stale by the time installation starts.
-   */
   install(request: Extract<VersionInstallRequest, { type: 'instance' }>): Promise<InstanceVersionInstallResult>
   installInstance(request: Extract<VersionInstallRequest, { type: 'instance' }>): Promise<InstanceVersionInstallResult>
   install(request: Extract<VersionInstallRequest, { type: 'server' }>): Promise<string>
   install(request: Extract<VersionInstallRequest, { type: 'java' }>): Promise<Java>
   install(request: Extract<VersionInstallRequest, { type: 'repair' | 'reinstall' | 'optifine-mod' }>): Promise<void>
-  /** Inspect current state for display. `install` always diagnoses again. */
   diagnose(options: DiagnoseOptions): Promise<InstallIssue | undefined>
 }
 

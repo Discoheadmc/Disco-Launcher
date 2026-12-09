@@ -62,15 +62,26 @@
               class="hover:scale-110 transition-transform"
               @click="save(a)"
             />
-            <v-btn
-              v-else
-              icon="delete"
-              variant="tonal"
-              density="comfortable"
-              color="error"
-              class="hover:scale-110 transition-transform"
-              @click="remove(a)"
-            />
+            <template v-else>
+              <v-btn
+                variant="tonal"
+                density="comfortable"
+                color="primary"
+                class="hover:scale-105 transition-transform"
+                data-testid="yggdrasil-signin"
+                @click="signIn(a)"
+              >
+                {{ t('login.login') }}
+              </v-btn>
+              <v-btn
+                icon="delete"
+                variant="tonal"
+                density="comfortable"
+                color="error"
+                class="hover:scale-110 transition-transform"
+                @click="remove(a)"
+              />
+            </template>
           </div>
         </div>
 
@@ -232,13 +243,14 @@
 </template>
 <script setup lang="ts">
 import { useService } from '@/composables'
+import { useAccountSystemHistory } from '@/composables/login'
 import { kSupportedAuthorityMetadata } from '@/composables/yggrasil'
 import { vSharedTooltip } from '@/directives/sharedTooltip'
 import { injection } from '@/util/inject'
 import { UserServiceKey } from '@xmcl/runtime-api'
 import { Ref, ref, watch } from 'vue'
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'back'): void
 }>()
 
@@ -268,7 +280,6 @@ watch(
         favicon: api.favicon,
         flow: api.flow,
       }))
-    // When entering the view for editing (e.g. from add button), automatically add a new editable item
     if (items.value.every((v) => !v.new)) {
       items.value.unshift({ url: '', new: true })
     }
@@ -335,6 +346,13 @@ const remove = async (api: AuthorityItem) => {
   const url = normalizeInputToUrl(api.url) || api.url
   await removeYggdrasilService(url)
   mutate()
+}
+
+const { authority: loginAuthority } = useAccountSystemHistory()
+const signIn = (api: AuthorityItem) => {
+  const url = normalizeInputToUrl(api.url) || api.url
+  if (url) { loginAuthority.value = url }
+  emit('back')
 }
 
 const resolvePreview = (v: string) => normalizeInputToUrl(v) || ''

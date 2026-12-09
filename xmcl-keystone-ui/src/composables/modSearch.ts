@@ -120,7 +120,6 @@ function useLocalModsSearch(path: Ref<string>, runtime: Ref<InstanceData['runtim
     }
 
     if (!indices.OptiFine) {
-      // If no OptiFine in cache or instance, and the keyword contains 'optifine', add it to the list
       const ef = getDiceCoefficient(keyword.value, 'optifine')
       const hasKeyword = ef > 0.5
       if (hasKeyword) {
@@ -136,7 +135,6 @@ function useLocalModsSearch(path: Ref<string>, runtime: Ref<InstanceData['runtim
     _installed.forEach(markRaw)
     _installedAll.forEach(markRaw)
 
-    // all cached, installed filtered by keywords, installedAll is all installed mods
     return ([_all, _installed, _installedAll] as const)
   })
 
@@ -155,7 +153,6 @@ function useLocalModsSearch(path: Ref<string>, runtime: Ref<InstanceData['runtim
     const useQuilt = modLoader.value === ModLoaderFilter.quilt
     const useNeoforge = modLoader.value === ModLoaderFilter.neoforge
     const isValidResource = (r: Resource) => {
-      // should not include this instance mods
       if (r.path.startsWith(path.value)) {
         return false
       }
@@ -180,7 +177,6 @@ function useLocalModsSearch(path: Ref<string>, runtime: Ref<InstanceData['runtim
   }
 
   function effect() {
-    // useResourceEffect(onSearch, ResourceDomain.Mods)
     watch([keyword, instanceModFiles], onSearch)
     watch(modLoader, onSearch, { deep: true })
   }

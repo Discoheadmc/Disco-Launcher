@@ -10,7 +10,6 @@
     @keydown.enter.prevent="$emit('click')"
     @keydown.space.prevent="$emit('click')"
   >
-    <!-- Image Area -->
     <div class="explore-card__media aspect-[16/9] relative overflow-hidden">
       <transition name="fade-transition" mode="out-in">
         <img
@@ -21,10 +20,8 @@
         />
       </transition>
 
-      <!-- Gradient overlay -->
       <div class="explore-card__gradient absolute inset-0 pointer-events-none" />
 
-      <!-- Source badge (top-left) -->
       <div class="absolute top-3 left-3 flex items-center gap-1.5">
         <div
           class="explore-card__source flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-md"
@@ -39,7 +36,6 @@
         </div>
       </div>
 
-      <!-- Version pill (top-right) -->
       <div v-if="value.version" class="absolute top-3 right-3">
         <div
           class="explore-card__version flex items-center gap-1 px-2 py-1 rounded-full bg-black/55 backdrop-blur-md"
@@ -51,8 +47,6 @@
         </div>
       </div>
 
-      <!-- Disco: quick install into an existing instance (mods / resource
-           packs only). The click must not open the detail page. -->
       <button
         v-if="installable"
         type="button"
@@ -67,9 +61,7 @@
       </button>
     </div>
 
-    <!-- Content Area -->
     <div class="explore-card__content p-4 flex flex-col flex-1 gap-2.5">
-      <!-- Header row: floating avatar + title/author inline -->
       <div class="flex items-center gap-3">
         <img
           :src="value.iconUrl"
@@ -99,7 +91,6 @@
         {{ value.localizedDescription || value.description }}
       </p>
 
-      <!-- Stats row -->
       <div
         class="explore-card__stats mt-auto pt-2.5 flex items-center justify-between gap-2 text-[11px] text-gray-600 dark:text-gray-400"
       >
@@ -125,7 +116,6 @@ import { useElementHover, useInterval } from '@vueuse/core'
 
 const props = defineProps<{
   value: ExploreProjectModern
-  /** Disco: show the quick "install to instance" button on the card. */
   installable?: boolean
 }>()
 
@@ -133,8 +123,6 @@ defineEmits(['click', 'install'])
 
 const { t } = useI18n()
 
-// C2: Lazy 3D skin preview — yalnızca hover'da mount (canvas spawn önlenir).
-// IntersectionObserver ile kart görünür olmadan skinview3d/three yükleme yapılmaz.
 const el = ref<HTMLElement | null>(null)
 const hover = useElementHover(el)
 const { pause, reset, resume, counter } = useInterval(2000, { controls: true, immediate: false })

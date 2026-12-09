@@ -1,7 +1,5 @@
-<!-- src/components/SettingGlobal.vue -->
 <template>
   <div class="flex flex-col gap-4">
-    <!-- Quick Launch Settings Card -->
     <SettingCard :title="t('setting.quickLaunchSettings')" icon="flash_on">
       <div class="setting-group">
         <div class="setting-group__header">
@@ -12,6 +10,12 @@
           <SettingItemCheckbox v-model="fastLaunch" :title="t('instanceSetting.fastLaunch')"
             :description="t('instanceSetting.fastLaunchHint')" />
           <SettingItemCheckbox v-model="hideLauncher" :title="t('instanceSetting.hideLauncher')" />
+          <SettingItemCheckbox v-model="freeMemoryWhileGameRunning"
+            :title="t('setting.freeMemoryWhileGameRunning')"
+            :description="t('setting.freeMemoryWhileGameRunningHint')" />
+          <SettingItemCheckbox v-model="disableHardwareAcceleration"
+            :title="t('setting.disableHardwareAcceleration')"
+            :description="t('setting.disableHardwareAccelerationHint')" />
           <SettingItemCheckbox v-model="showLog" :title="t('instanceSetting.showLog')"
             :description="t('instanceSetting.showLogHint')" />
         </div>
@@ -33,7 +37,6 @@
       </div>
     </SettingCard>
 
-    <!-- Java Preference Card -->
     <SettingCard :title="t('java.name')" icon="coffee">
       <div class="flex items-center gap-3">
         <v-avatar
@@ -87,7 +90,6 @@
       </div>
     </SettingCard>
 
-    <!-- Java Memory Settings Card -->
     <SettingCard :title="t('java.memory')" icon="memory">
       <div class="d-flex align-center mb-3">
         <span class="font-weight-medium mr-3">{{ t('setting.memoryAssignment') }}</span>
@@ -97,7 +99,6 @@
       <SettingJavaMemory :assign-memory="assignMemory" v-model:min="minMem" v-model:max="maxMem" />
     </SettingCard>
 
-    <!-- Advanced Java Options Card -->
     <SettingCard :title="t('setting.advancedJavaOptions')" icon="code">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
@@ -119,7 +120,6 @@
       </div>
     </SettingCard>
 
-    <!-- Environment Variables Card -->
     <SettingCard :title="t('instance.vmVar')" icon="eco">
       <div class="flex justify-between items-center mb-3">
         <div class="text-subtitle-2">
@@ -134,7 +134,6 @@
       <EnvVarAddItem v-if="adding" @clear="onEnvVarCleared" @add="onEnvVarAdded" />
     </SettingCard>
 
-    <!-- Minecraft Options Card -->
     <SettingCard :title="t('setting.minecraftOptions')" icon="videogame_asset">
       <div class="setting-group">
         <div class="setting-group__header">
@@ -164,7 +163,6 @@
       </div>
     </SettingCard>
 
-    <!-- Game Window Resolution Card -->
     <SettingCard :title="t('instance.resolution')" icon="aspect_ratio">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
         <v-text-field v-model="resolutionWidth" :label="t('instance.width')" type="number" variant="outlined" density="compact"
@@ -211,6 +209,8 @@ const {
   globalMcOptions,
   globalFastLaunch,
   globalHideLauncher,
+  globalFreeMemoryWhileGameRunning,
+  globalDisableHardwareAcceleration,
   globalShowLog,
   globalDisableAuthlibInjector,
   globalDisableElyByAuthlib,
@@ -221,7 +221,6 @@ const {
   setGlobalSettings,
 } = useGlobalSettings()
 
-// Java preference selection
 const { all: javas, remove: removeJava } = injection(kJavaContext)
 const javaPickerOpen = ref(false)
 const emptyJava: JavaRecord = { path: '', version: '', majorVersion: 0, valid: false }
@@ -241,7 +240,6 @@ function onRemoveJava(value: JavaRecord) {
   removeJava(value)
 }
 
-// --- Reactive State (Form Data) ---
 const assignMemory = ref(globalAssignMemory.value)
 const minMem = ref(globalMinMemory.value)
 const maxMem = ref(globalMaxMemory.value)
@@ -251,13 +249,14 @@ const preExecuteCommand = ref(globalPreExecuteCommand.value)
 const mcOptions = ref(globalMcOptions.value.join(' '))
 const fastLaunch = ref(globalFastLaunch.value)
 const hideLauncher = ref(globalHideLauncher.value)
+const freeMemoryWhileGameRunning = ref(globalFreeMemoryWhileGameRunning.value)
+const disableHardwareAcceleration = ref(globalDisableHardwareAcceleration.value)
 const showLog = ref(globalShowLog.value)
 const disableAuthlibInjector = ref(globalDisableAuthlibInjector.value)
 const disableElyByAuthlib = ref(globalDisableElyByAuthlib.value)
 const env = ref({ ...globalEnv.value })
-const adding = ref(false) // For adding environment variables
+const adding = ref(false)
 
-// Resolution Settings
 const resolutionFullscreen = ref(globalResolution.value?.fullscreen)
 const resolutionWidth = ref(globalResolution.value?.width)
 const resolutionHeight = ref(globalResolution.value?.height)
@@ -265,7 +264,6 @@ const resolutionMonitor = ref(globalResolution.value?.monitor ?? '')
 const resolutionPresets = useResolutionPresets()
 const monitorItems = useMonitorItems()
 
-// --- Computed Properties ---
 const selectedResolutionPreset = computed({
   get: () => {
     const width = resolutionWidth.value
@@ -279,7 +277,6 @@ const selectedResolutionPreset = computed({
   }
 })
 
-// --- Lifecycle Hooks ---
 onMounted(() => {
   assignMemory.value = globalAssignMemory.value
   minMem.value = globalMinMemory.value
@@ -289,6 +286,8 @@ onMounted(() => {
   mcOptions.value = globalMcOptions.value.join(' ')
   fastLaunch.value = globalFastLaunch.value
   hideLauncher.value = globalHideLauncher.value
+  freeMemoryWhileGameRunning.value = globalFreeMemoryWhileGameRunning.value
+  disableHardwareAcceleration.value = globalDisableHardwareAcceleration.value
   showLog.value = globalShowLog.value
   disableAuthlibInjector.value = globalDisableAuthlibInjector.value
   disableElyByAuthlib.value = globalDisableElyByAuthlib.value
@@ -302,7 +301,6 @@ onMounted(() => {
   }
 })
 
-// --- Methods ---
 function save() {
   setGlobalSettings({
     globalAssignMemory: assignMemory.value,
@@ -313,13 +311,13 @@ function save() {
     globalMcOptions: mcOptions.value.split(' ').filter(s => !!s),
     globalFastLaunch: fastLaunch.value,
     globalHideLauncher: hideLauncher.value,
+    globalFreeMemoryWhileGameRunning: freeMemoryWhileGameRunning.value,
+    globalDisableHardwareAcceleration: disableHardwareAcceleration.value,
     globalShowLog: showLog.value,
     globalDisableAuthlibInjector: disableAuthlibInjector.value,
     globalDisableElyByAuthlib: disableElyByAuthlib.value,
     globalPrependCommand: prependCommand.value,
     globalPreExecuteCommand: preExecuteCommand.value,
-    // Deep-clone reactive proxies before sending over IPC so structured clone
-    // doesn't fail with "An object could not be cloned".
     globalEnv: { ...env.value },
     globalResolution: {
       width: resolutionWidth.value,
@@ -330,7 +328,6 @@ function save() {
   })
 }
 
-// --- Environment Variable Management ---
 function onAddEnvVar() {
   adding.value = true
 }
@@ -347,7 +344,6 @@ function onEnvVarDeleted(key: string) {
   env.value = rest
 }
 
-// Save settings when the component is unmounted or the user leaves the page
 onUnmounted(save)
 useEventListener('beforeunload', save)
 

@@ -8,11 +8,9 @@
       <v-divider class="ml-3" />
     </div>
 
-    <!-- C1: Icon'lar yalnızca görünürken yüklenir — lazy="lazy" kaldırır,
-         IntersectionObserver ile ilk render'da font yüklemesini önler. -->
     <div v-if="!collapsed" ref="cardsRef" class="instance-grid__cards">
       <button
-        v-for="inst in instances"
+        v-for="inst in displayInstances"
         :key="inst.path"
         type="button"
         class="instance-card"
@@ -44,7 +42,7 @@ import { kInstances } from '@/composables/instances'
 import { kInstance } from '@/composables/instance'
 
 const { t } = useI18n()
-const { instances, selectedInstance } = injection(kInstances)
+const { displayInstances, instances, selectedInstance } = injection(kInstances)
 const { select } = injection(kInstance)
 
 const collapsed = ref(false)
@@ -56,7 +54,6 @@ const emit = defineEmits<{
   (e: 'contextmenu', event: MouseEvent, inst: Instance): void
 }>()
 
-// C3: Icon cache — her render'da getInstanceIcon tekrar çağrılmasın diye.
 const instanceIconMap = computed(() => {
   const map = new Map<string, string>()
   for (const inst of instances.value) {

@@ -57,9 +57,6 @@ let frame = 0
 let resizeObserver: ResizeObserver | undefined
 let disposed = false
 
-// Minecraft-like first-person fly camera. WASD moves on the horizontal plane
-// relative to where you look, Space/Shift go up/down, and dragging the mouse
-// rotates the view (yaw/pitch) without locking the pointer.
 const pressedKeys = new Set<string>()
 const MOVE_KEYS = new Set(['w', 'a', 's', 'd', ' ', 'shift'])
 let moveSpeed = 0.5
@@ -112,13 +109,11 @@ function onPointerUp(e: PointerEvent) {
 function onWheel(e: WheelEvent) {
   if (!camera) return
   e.preventDefault()
-  // Dolly along the look direction, like creeping forward/back.
   const step = moveSpeed * 4 * (e.deltaY > 0 ? -1 : 1)
   camera.position.add(camera.getWorldDirection(tmpMove).multiplyScalar(step))
 }
 function updateMovement() {
   if (!camera || pressedKeys.size === 0) return
-  // Horizontal forward/right derived from yaw only (Minecraft-style fly).
   const sinY = Math.sin(yaw)
   const cosY = Math.cos(yaw)
   tmpMove.set(0, 0, 0)
@@ -137,7 +132,6 @@ const sharedGeometry = new THREE.BoxGeometry(1, 1, 1)
 const ownedMaterials: THREE.Material[] = []
 
 const fallbackColor = (name: string) => {
-  // Deterministic pleasant color from the block id.
   let hash = 0
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0
   const color = new THREE.Color()
@@ -152,9 +146,6 @@ async function build() {
   loading.value = true
   errorText.value = ''
   try {
-    // Prefer the palette/voxels cached on the resource metadata; fall back to a
-    // live parse when they're missing (e.g. files scanned before voxels were
-    // cached, or an older metadata row).
     let preview: { size: { x: number; y: number; z: number }; palette: { name: string; properties?: Record<string, string> }[]; voxels: number[] }
     if (props.voxels && props.voxels.length > 0 && props.palette && props.size) {
       preview = { size: props.size, palette: props.palette, voxels: props.voxels }
@@ -178,10 +169,6 @@ async function build() {
       return
     }
 
-    // Build one material per palette index with a fallback color first, so the
-    // structure renders immediately. Real jar textures are fetched afterwards
-    // and swapped in — opening the version jar + mod jars can be slow and must
-    // not block the initial render.
     const paletteMaterials = preview.palette.map((state) => {
       const material = new THREE.MeshLambertMaterial({ color: fallbackColor(state.name) })
       if (isTranslucent(state.name)) {
@@ -205,12 +192,6 @@ async function build() {
   }
 }
 
-/**
- * Apply textures from the shared block-texture cache onto the already-rendered
- * fallback-colored materials. Each block id is loaded at most once for the
- * whole app, so switching back to a blueprint reuses cached textures without a
- * new request, and 404s keep the fallback color.
- */
 async function applyTextures(
   palette: { name: string; properties?: Record<string, string> }[],
   materials: THREE.MeshLambertMaterial[],
@@ -221,7 +202,6 @@ async function applyTextures(
     const texture = await loadBlockTexture(state.name)
     if (disposed || !texture) return
     material.map = texture
-    // White base color so the texture shows its true colors.
     material.color = new THREE.Color(0xffffff)
     if (!isTranslucent(state.name)) {
       material.alphaTest = isCutout(state.name) ? 0.5 : 0.1
@@ -259,8 +239,6 @@ function setupScene(preview: { size: { x: number; y: number; z: number }; voxels
   const voxels = preview.voxels
   const count = voxels.length / 4
 
-  // Group voxel positions by palette index so each block type becomes a single
-  // textured InstancedMesh.
   const byIndex = new Map<number, number[]>()
   for (let i = 0; i < count; i++) {
     const idx = voxels[i * 4 + 3]
@@ -295,7 +273,6 @@ function setupScene(preview: { size: { x: number; y: number; z: number }; voxels
   camera.lookAt(0, 0, 0)
   moveSpeed = Math.max(0.05, diagonal / 120)
 
-  // Seed yaw/pitch from the initial look-at so dragging continues smoothly.
   const initial = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ')
   yaw = initial.y
   pitch = initial.x

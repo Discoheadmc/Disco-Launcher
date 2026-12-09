@@ -31,9 +31,6 @@ export interface VersionResolver {
   (version: ResolvedVersion): Promise<void> | void
 }
 
-/**
- * The local version service maintains the installed versions on disk
- */
 @ExposeServiceKey(VersionServiceKey)
 export class VersionService extends StatefulService<LocalVersions> implements IVersionService {
   private watcher: FSWatcher | undefined
@@ -60,14 +57,11 @@ export class VersionService extends StatefulService<LocalVersions> implements IV
           ignored: (file) => {
             const depth = relative(versions, file).split(sep).length
             if (depth <= 1) {
-              // version folders should not be ignored
               return false
             }
             if (depth > 2) {
-              // ignore all nested files
               return true
             }
-            // Only watch json files
             return !file.endsWith('.json')
           },
         })
@@ -96,11 +90,6 @@ export class VersionService extends StatefulService<LocalVersions> implements IV
     return this.state
   }
 
-  /**
-   * Scan .minecraft folder and copy libraries/assets/versions files from it to launcher managed place.
-   *
-   * This will not replace the existed files
-   */
   async migrateMinecraftFile(mcPath: string = this.getMinecraftPath()) {
     if (await missing(mcPath)) return
     const root = this.getPath()
@@ -153,10 +142,6 @@ export class VersionService extends StatefulService<LocalVersions> implements IV
     return this.state.local.find((v) => v.id === versionId)
   }
 
-  /**
-   * Refresh a version in the version folder.
-   * @param versionFolder The version folder name. It must existed under the `versions` folder.
-   */
   @Singleton((v) => v)
   async refreshVersion(versionFolder: string) {
     try {

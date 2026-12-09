@@ -69,7 +69,7 @@ export class ShaderBase extends VantaBase {
   initBasicShader() {
     this.updateUniforms()
     if (typeof this.valuesChanger === 'function') {
-      this.valuesChanger() // Some effects define this themselves
+      this.valuesChanger()
     }
   }
 

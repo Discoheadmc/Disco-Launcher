@@ -14,8 +14,6 @@ import { resolveOptifineDownloadSource } from './optifineSource'
 
 const OPTIFINE_HOST = 'https://optifined.net'
 
-// See xmcl-runtime/app/pluginCommonProtocol.ts — same rationale for
-// silencing ERR_INVALID_STATE on aborted upstream fetches (issue #1446).
 const adaptWebBody = (body: ReadableStream | Readable | null | undefined) => {
   if (!(body instanceof ReadableStream)) return body ?? undefined
   const readable = Readable.fromWeb(body as any)
@@ -72,8 +70,6 @@ export const optifine: ControllerPlugin = async function (this: ElectronControll
       minHeight: 400,
       webPreferences: {
         preload: optifinePreload,
-        // Disco Launcher: scrape runs our preload against a third-party CMS
-        // page, so keep the page JS isolated from the preload world.
         contextIsolation: true,
         sandbox: true,
       },

@@ -153,8 +153,6 @@ const errorRef = ref<any | null>(null)
 const errorFile = ref('')
 const progressRef = shallowRef<MigrationProgress | undefined>(undefined)
 
-// Smoothed copy speed (bytes/s). Sampled from the byte counter so the user can
-// see throughput on slow cross-volume copies (the common pain point).
 const speed = ref(0)
 let lastSample: { time: number; bytes: number } | undefined
 

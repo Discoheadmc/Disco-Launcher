@@ -94,14 +94,12 @@ const offsetTop = ref(0)
 const scroller = ref<HTMLElement>()
 const searchText = ref('')
 
-// Debounced search text for filtering
 const debouncedSearchText = ref('')
 const updateDebouncedSearch = useDebounceFn((val: string) => {
   debouncedSearchText.value = val
 }, 200)
 watch(searchText, updateDebouncedSearch)
 
-// Filter logs based on search text using fuzzy search
 const filteredLogs = computed(() => {
   if (!debouncedSearchText.value) {
     return props.logs
@@ -113,7 +111,6 @@ const filteredLogs = computed(() => {
   return results.filter(r => r.original != null).map(r => r.original as LogRecord)
 })
 
-// Group consecutive logs with identical metadata (level, date, source) to reduce repetition
 const displayLogs = computed<DisplayLogRecord[]>(() => {
   const logs = filteredLogs.value
   if (logs.length === 0) {
@@ -128,9 +125,7 @@ const displayLogs = computed<DisplayLogRecord[]>(() => {
         currentGroup.level === log.level &&
         currentGroup.date === log.date &&
         currentGroup.source === log.source) {
-      // Same metadata - add to current group
       currentGroup.groupCount = (currentGroup.groupCount || 1) + 1
-      // Collect parts in arrays, join later
       if (!currentGroup._contentParts) {
         currentGroup._contentParts = [currentGroup.content]
         currentGroup._rawParts = [currentGroup.raw]
@@ -139,18 +134,15 @@ const displayLogs = computed<DisplayLogRecord[]>(() => {
 
       currentGroup._rawParts!.push(log.raw)
     } else {
-      // Finalize previous group's concatenation if needed
       if (currentGroup && currentGroup._contentParts) {
         currentGroup.content = currentGroup._contentParts.join('\n')
         currentGroup.raw = currentGroup._rawParts!.join('\n')
       }
-      // Different metadata - start new group
       currentGroup = { ...log, groupCount: 1 }
       result.push(currentGroup)
     }
   }
 
-  // Finalize last group
   if (currentGroup && currentGroup._contentParts) {
     currentGroup.content = currentGroup._contentParts.join('\n')
     currentGroup.raw = currentGroup._rawParts!.join('\n')
@@ -211,10 +203,6 @@ watch(() => displayLogs.value.length, () => {
   }
 })
 
-// Follow the end when locked. Watch totalHeight (not displayLogs.length)
-// because consecutive identical logs are merged into a single group: a new log
-// can grow an existing group's content/height without changing the row count,
-// and we still want to track the end in that case.
 watch(totalHeight, () => {
   if (locked.value) {
     nextTick(() => {

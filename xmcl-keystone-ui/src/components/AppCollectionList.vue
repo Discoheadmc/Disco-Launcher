@@ -1,5 +1,4 @@
 <template>
-  <!-- Inline Modrinth login prompt -->
   <div
     v-if="!userData && !isValidatingUser"
     class="modrinth-login-prompt"
@@ -33,7 +32,6 @@
     </div>
   </div>
 
-  <!-- Loading state while signing in -->
   <div
     v-else-if="isValidatingUser"
     class="modrinth-login-loading"
@@ -122,7 +120,6 @@ async function onDeleteCollection(collectionId: string) {
   deletingCollection.value = collectionId
   try {
     await deleteCollection(collectionId)
-    // If the deleted collection was selected, select the followed projects
     if (props.select === collectionId) {
       emit('update:select', 'followed')
     }
@@ -134,10 +131,7 @@ async function onDeleteCollection(collectionId: string) {
 }
 
 async function onAcceptLogin() {
-  // Make sure interact() is in-flight so it can pick up the resolved signal.
-  // `silent: true` prevents the global login dialog from also opening.
   const interactPromise = interact({ silent: true })
-  // Yield to ensure interact() has captured the signal before resolving it
   await Promise.resolve()
   acceptSignal()
   await interactPromise
@@ -154,14 +148,10 @@ const selectedIndex = computed({
       return collections.value?.findIndex(c => c.id === props.select) ?? -1
     }
     const select = props.select
-    // No selection or an explicit "followed" selection highlights the
-    // "Followed" entry (index 0).
     if (!select || select === 'followed') {
       return 0
     }
     const idx = collections.value?.findIndex(c => c.id === select)
-    // A selection that is not a Modrinth collection (e.g. a launcher-owned
-    // local collection, `local:...`) must not highlight anything here.
     if (idx === -1 || idx === undefined) {
       return -1
     }

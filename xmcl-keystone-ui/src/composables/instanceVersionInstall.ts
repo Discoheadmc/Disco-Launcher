@@ -198,13 +198,6 @@ export function useInstanceVersionInstallInstruction(
           if (e === kAbort) {
             return
           }
-          // getInstallInstruction can fail when the version is left in an
-          // inconsistent state — e.g. the user killed the install/download
-          // task mid-way, leaving a partially written or corrupted version.
-          // Without a fallback, instruction stays undefined and the launch
-          // button's `transition` flag keeps it loading forever. Fall back to a
-          // base (unresolved) instruction so the button recovers and the user
-          // can retry the install.
           console.error('Failed to compute install instruction', e)
           if (version.instance === path.value) {
             instruction.value = markRaw({
@@ -239,13 +232,6 @@ export function useInstanceVersionInstallInstruction(
     return newLock
   }
 
-  /**
-   * @param instance The instance path
-   * @param runtime The runtime version
-   * @param version The version id selected in instance json
-   * @param resolved The resolved version
-   * @param javas The java versions
-   */
   async function getInstallInstruction(
     instance: string,
     runtime: PartialRuntimeVersions,
@@ -278,10 +264,6 @@ export function useInstanceVersionInstallInstruction(
       throw kAbort
     }
     Object.assign(result, issue)
-    // {
-    //   minecraft: runtime.minecraft,
-    //   ...parseOptifineVersion(runtime.optifine || issue.optifine),
-    // }
 
     return markRaw(result)
   }
@@ -295,7 +277,6 @@ export function useInstanceVersionInstallInstruction(
       'user_action.instance.install',
       async (action) => {
         const commit = (version: string) => {
-          // due to the async, we need to check if the instance is still proper to edit
           const old = instruction.runtime
           const inst = instances.value.find((i) => i.path === instruction.instance)
           const cur = inst?.runtime
@@ -341,24 +322,12 @@ export function useInstanceVersionInstallInstruction(
           const isPermissionError = code === 'EPERM' || code === 'EACCES'
           const isDiskFull = code === 'ENOSPC'
           const isDownloadFailure = isDownloadError(e)
-          // The main process never replied to a `service-call` IPC invoke even
-          // though this renderer is still alive to catch the rejection. That means
-          // the IPC bridge to the backend is broken - nothing else in the launcher
-          // will work either, and retrying the install in place cannot recover it.
-          // The only real fix is to relaunch, so we surface a clear "please restart"
-          // hint instead of a generic install-failed toast.
           const isBackendUnresponsiveError =
             (err?.message?.includes('reply was never sent') ?? false) ||
             (err?.message?.includes('render frame was disposed') ?? false)
 
-          // Only report unknown failures to telemetry. Environment errors
-          // (anti-virus, disk full, broken network) are not bugs and otherwise
-          // generate per-user storms - the user already gets a clear toast below.
           if (err.name && !isPermissionError && !isDiskFull && !isDownloadFailure) {
             if (isBackendUnresponsiveError) {
-              // Otherwise reported as a generic 'Error'. Give it a distinct,
-              // searchable name so the broken-IPC signal is not silently lumped
-              // together with genuine install bugs.
               err.name = 'LauncherBackendUnresponsiveError'
             } else if (err.name === 'Error') {
               err.name = 'InstallInstallInstructionError'
@@ -366,10 +335,6 @@ export function useInstanceVersionInstallInstruction(
             void trackRendererException(err)
           }
 
-          // Always tell the user *something* went wrong. Previously only EPERM
-          // produced a (hard-coded English) notification; every other install
-          // failure was silently swallowed and the user just saw the install
-          // button keep failing with no explanation.
           if (isBackendUnresponsiveError) {
             notify({
               title: t('errors.InstallBackendUnresponsive.title'),
@@ -388,7 +353,6 @@ export function useInstanceVersionInstallInstruction(
               level: 'error',
             })
           } else if (isDownloadFailure) {
-            // Download failures remain visible and actionable in the task manager.
           } else {
             notify({
               title: t('errors.InstallInstructionFailed.title'),
@@ -418,7 +382,6 @@ export function useInstanceVersionInstallInstruction(
     if (!inst || inst.instance !== instancePath) {
       return
     }
-    // await refreshResolvedVersion()
     const last = resolvedVersion.value
     const lock = getInstanceLock(inst.instance)
     fixingInstance.value = {

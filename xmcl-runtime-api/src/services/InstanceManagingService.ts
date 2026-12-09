@@ -2,9 +2,6 @@ import { SharedState } from '../util/SharedState'
 import { ServiceKey } from './Service'
 
 export interface ImportHMCLModpackOptions {
-  /**
-   * The path of HMCL modpack zip file
-   */
   path: string
 }
 
@@ -44,24 +41,10 @@ export class InstanceManagingState {
   }
 }
 
-/**
- * Provide the abilities to import/export instance from/to modpack
- */
 export interface InstanceManagingService {
   getState(): Promise<SharedState<InstanceManagingState>>
-  /**
-   * Create a managed instance
-   * @param options
-   */
   createManagedInstance(options: CreateManagedInstanceOptions): Promise<string>
-  /**
-   * If current selected instance is managed by hmcl modpack, then it will refresh current server-manifest.json and update.
-   */
   refresh(): Promise<void>
-  /**
-   * If current selected instance is managed by hmcl modpack and has update,
-   * then it will update current modpack content by server-manifest.json.
-   */
   update(): Promise<void>
 }
 

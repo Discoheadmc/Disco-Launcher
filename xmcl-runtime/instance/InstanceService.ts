@@ -39,16 +39,8 @@ import { setTimeout } from 'timers/promises'
 
 const INSTANCES_FOLDER = 'instances'
 
-/**
- * Provide instance splitting service. It can split the game into multiple environment and dynamically deploy the resource to run.
- */
 @ExposeServiceKey(InstanceServiceKey)
 export class InstanceService extends StatefulService<InstanceState> implements IInstanceService {
-  // Strong references so the handler stays alive until removal or
-  // explicit unregister; previously these were `WeakRef`s, which made
-  // inline arrow handlers (e.g. abort-on-delete callbacks registered
-  // by InstanceInstallService) eligible for GC mid-install and break
-  // the install/delete cancellation handshake.
   #removeHandlers: Record<string, Array<() => Promise<void> | void>> = {}
   #onRenamedInstancePath?: (oldPath: string, newPath: string) => void
 
@@ -64,11 +56,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       app,
       () => store.registerStatic(new InstanceState(), InstanceServiceKey),
       async () => {
-        // instances.json is launcher-level state and stays in appData: it must
-        // not travel with the game data root on a migration. Managed instances
-        // are stored relative to the (movable) instances folder, so they still
-        // resolve after a root change. Fall back once to the legacy game-root
-        // copy so groups/selection survive the move of this file into appData.
         const instancesPath = join(this.app.appDataPath, 'instances.json')
         const legacyInstancesPath = this.getPath('instances.json')
         const instanceConfig = await readJson(instancesPath)
@@ -85,8 +72,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
         const staleInstances = new Set<string>()
 
         const rename: [string, string][] = []
-        // E2: Instance yükleme readJson + parse — COMPUTED CPU İŞLEMİ. Worker thread'e taşı.
-        // Ağır CPU bloğu launch'i engelliyor (Promise.all değil - sıralı main loop'daydı).
         const paths = all.filter((p) => !basename(p).startsWith('.'))
         const loadResults = await Promise.allSettled(
           paths.map(async (path) => {
@@ -129,7 +114,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
         )
 
         if (rename.length > 0) {
-          // fix the group paths
           for (const [oldPath, newPath] of rename) {
             for (const group of groups) {
               if (typeof group === 'string') {
@@ -232,7 +216,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     if (!existsSync(candidate)) {
       return candidate
     } else {
-      // find the first available path
       let i = 1
       while (existsSync(candidate + i)) {
         i++
@@ -260,7 +243,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
   ): Promise<boolean> {
     requireString(path)
 
-    // Fix the wrong path if user set the name start/end with space
     path = path.trim()
 
     if (!isAbsolute(path)) {
@@ -283,7 +265,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       return false
     }
 
-    // Fix the wrong path if user set the name start/end with space
     const instance = createInstance(
       option,
       () => path,
@@ -299,22 +280,14 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       if (this.isUnderManaged(path) && expectPath !== path && !existsSync(expectPath)) {
         this.log(`Migrate instance ${path} -> ${expectPath}`)
         await rename(path, expectPath)
-        // const failed = await Promise.race([
-        //   await setTimeout(5_500).then(() => true),
-        // ])
-        // if (!failed) {
         onRename?.(path, expectPath)
         instance.path = expectPath
-        // }
       }
     } catch (e) {
       this.warn(`Fail to rename instance ${path} -> ${expectPath}`)
       this.warn(e)
     }
 
-    // Icons stored inside the instance folder are persisted as a relative path
-    // for portability. Resolve them against the instance's current absolute
-    // path so the renderer can display them.
     instance.icon = resolveInstanceIcon(instance.icon, instance.path)
 
     this.state.instanceAdd(instance)
@@ -352,8 +325,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       }
     }
 
-    // Store the icon inside the instance folder so it is portable and shared
-    // with the instance.
     instance.icon = await this.#resolveIncomingInstanceIcon(instance.path, instance.icon).catch((e) => {
       this.error(e)
       return ''
@@ -368,15 +339,10 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     this.log('Created instance with option')
     this.log(JSON.stringify(instance, null, 4))
 
-    // Disco: opt-in WSkinLoader (custom cape in-game) support. Applies right
-    // after the instance folder exists so a flagged instance launches with
-    // the mod chain ready. The per-launch `config/wskinloader.json` (which
-    // embeds the launching account) is written by the launch middleware.
     if (instance.wskinLoader && instance.edition !== 'bedrock') {
       try {
         await installWSkinLoaderMods(instance.path, (m) => this.log(m))
       } catch (e) {
-        // Non-fatal: the launch middleware re-verifies the files anyway.
         this.warn(`Failed to install WSkinLoader mods for ${instance.path}`)
         this.warn(e as Error)
       }
@@ -385,21 +351,14 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     return instance.path
   }
 
-  /**
-   * Ensure an incoming icon value is stored inside the instance folder when it
-    * is a local or remote image, returning the in-memory (absolute) media URL
-    * to display it. Every non-empty icon is owned by the instance afterwards.
-   */
   async #resolveIncomingInstanceIcon(instancePath: string, icon: string | undefined): Promise<string> {
     if (!icon) return ''
     const mediaPath = getMediaIconPath(icon)
     if (mediaPath) {
-      // Already inside the instance folder: keep the absolute media URL.
       const rel = relative(instancePath, mediaPath)
       if (rel && !rel.startsWith('..') && !isAbsolute(rel)) {
         return icon
       }
-      // A local file outside the folder: copy it in.
       if (existsSync(mediaPath)) {
         return this.#storeInstanceIcon(instancePath, mediaPath)
       }
@@ -431,7 +390,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       }
       return this.#storeInstanceIconData(instancePath, data, response.headers.get('content-type') || '')
     }
-    // No scheme: a relative reference resolved against the instance folder.
     if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(icon)) {
       return resolveInstanceIcon(icon, instancePath)
     }
@@ -451,10 +409,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     return toMediaIconUrl(iconPath)
   }
 
-  /**
-   * Copy the image at `source` into the instance folder as `icon.<ext>` and
-   * return the in-memory media URL used to display it.
-   */
   async #storeInstanceIcon(instancePath: string, source: string): Promise<string> {
     let ext = extname(source).replace(/^\./, '').toLowerCase()
     if (ext !== 'svg') {
@@ -514,18 +468,11 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     return newPath
   }
 
-  /**
-   * Move all the saves of an instance to the shared saves folder before the
-   * instance is deleted, so the user can re-enable them on another instance
-   * instead of losing them. If the instance `saves` folder is a symlink to the
-   * shared folder, nothing needs to be moved.
-   */
   private async moveSavesToShared(path: string) {
     const instanceSaves = join(path, 'saves')
     if (!existsSync(instanceSaves)) {
       return
     }
-    // If linked to shared, saves already live in the shared folder.
     if (await readlink(instanceSaves).catch(() => '')) {
       return
     }
@@ -536,7 +483,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       for (const saveName of saves) {
         if (saveName.startsWith('.')) continue
         const savePath = join(instanceSaves, saveName)
-        // Skip individually linked saves
         if (await readlink(savePath).catch(() => '')) continue
         let dest = join(sharedSaves, saveName)
         if (existsSync(dest)) {
@@ -549,10 +495,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     }
   }
 
-  /**
-   * Delete the managed instance from the disk
-   * @param path The instance path
-   */
   async deleteInstance(path: string, deleteData = true) {
     await this.initialize()
     requireString(path)
@@ -565,20 +507,8 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     const instanceLock = this.mutex.of(LockKey.instance(path))
     if (isManaged && (await exists(path))) {
       await lock.runExclusive(async () => {
-        // Reject any install requests currently waiting for the instance
-        // lock so they don't start work that we are about to wipe out.
-        // NOTE: `cancel()` only rejects pending acquires; it does NOT
-        // abort the active holder. The active holder is signalled via
-        // the remove handlers below, and our own `runExclusive` call
-        // (queued synchronously before any `await`) will resolve only
-        // after that holder releases.
         instanceLock.cancel()
 
-        // Snapshot handlers and start them BEFORE awaiting, so they get
-        // a chance to flip an AbortSignal on the currently-running
-        // install. We do not await them out of band here — we await
-        // them inside `runExclusive` so a new caller cannot squeeze
-        // into the lock between handlers finishing and rm starting.
         const oldHandlers = this.#removeHandlers[path] || []
         const handlerPromises = oldHandlers.map((fn) => {
           try {
@@ -589,9 +519,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
         })
 
         await instanceLock.runExclusive(async () => {
-          // Wait for in-flight cleanup (e.g. install unwinding after
-          // abort) to complete. allSettled so a buggy handler can't
-          // block deletion.
           await Promise.allSettled(handlerPromises)
 
           if (isBedrock && process.platform === 'win32') {
@@ -624,7 +551,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
               }
             }
           } else {
-            // Rename to hidden
             const name = basename(path)
             const newPath = join(dirname(path), '.' + name)
             await rename(path, newPath).catch(() => undefined)
@@ -638,10 +564,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
     this.state.instanceRemove(path)
   }
 
-  /**
-   * Edit the instance. If the `path` is not present, it will edit the current selected instance.
-   * Otherwise, it will edit the instance on the provided path
-   */
   async editInstance(options: EditInstanceOptions & { instancePath: string }) {
     await this.initialize()
 
@@ -656,7 +578,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       this.state.all[instancePath] || this.state.instances.find((i) => i.path === instancePath)
 
     if (!state) {
-      // Try to force load the instance
       await this.loadInstance(instancePath).catch(() => false)
       state =
         this.state.all[instancePath] || this.state.instances.find((i) => i.path === instancePath)
@@ -698,12 +619,6 @@ export class InstanceService extends StatefulService<InstanceState> implements I
       this.log(
         `Modify instance ${instancePath} (${options.name}) ${JSON.stringify(result, null, 4)}.`,
       )
-      // A reset-to-global field is represented as `undefined` in `result`.
-      // The mutation payload is broadcast to renderer processes over Electron
-      // IPC, whose structured clone serialization silently drops `undefined`
-      // properties — so the renderer would never learn the override was
-      // removed and its in-memory state would stay stale. Send `null` instead;
-      // `applyInstanceChanges` maps it back to `undefined` when applying.
       const payload: Record<string, any> = { path: instancePath }
       for (const key of Object.keys(result)) {
         const value = (result as any)[key]

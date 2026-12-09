@@ -1,10 +1,6 @@
 import { z } from 'zod'
 import type { MarketRef } from './types'
 
-/**
- * Zod schema for {@link MarketRef}. Use this as a building block in command
- * input schemas.
- */
 export const MarketRefSchema = z.discriminatedUnion('source', [
   z.object({
     source: z.literal('modrinth'),
@@ -26,18 +22,6 @@ export const MarketRefSchema = z.discriminatedUnion('source', [
   }),
 ])
 
-/**
- * Accepts a CLI string form OR a structured `MarketRef` object and returns
- * a normalized `MarketRef`. CLI forms:
- *
- * - `modrinth:<slug>[@<version>]`
- * - `curseforge:<projectId>[/<fileId>]`
- * - `https://...` / `http://...`
- * - any other string is treated as a file path
- *
- * Throws when a recognised prefix is followed by a malformed payload (e.g.
- * `curseforge:abc` — non-numeric id).
- */
 export function parseMarketRef(value: string | MarketRef): MarketRef {
   if (typeof value !== 'string') return MarketRefSchema.parse(value)
 
@@ -82,10 +66,6 @@ export function parseMarketRef(value: string | MarketRef): MarketRef {
   return { source: 'file', path: trimmed }
 }
 
-/**
- * Inverse of {@link parseMarketRef} — produces a canonical CLI string
- * representation of a `MarketRef`. Useful for logging and `--json` echoes.
- */
 export function stringifyMarketRef(ref: MarketRef): string {
   switch (ref.source) {
     case 'modrinth':

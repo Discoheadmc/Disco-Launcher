@@ -18,15 +18,10 @@ export interface LocalizedTask {
   subtitle: string
 }
 
-/**
- * Provides a function that returns localized title and subtitle for a task
- * Uses explicit type matching with literal keys for type safety
- */
 export function useLocalizedTaskFunc() {
   const { t } = useI18n()
 
   const localizeTask = (task: Tasks): LocalizedTask => {
-    // Install Forge Task
     if (task.type === 'installForge') {
       const title = t('installForge.name') + ' ' + task.version
       let subtitle = ''
@@ -40,7 +35,6 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install NeoForge Task
     if (task.type === 'installNeoForge') {
       const title = t('installForge.name') + ' ' + task.version
       let subtitle = ''
@@ -54,7 +48,6 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install Assets Task
     if (task.type === 'installAssets') {
       const title = t('installAssets.name')
       let subtitle = ''
@@ -68,14 +61,12 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install Libraries Task
     if (task.type === 'installLibraries') {
       const title = t('installLibraries.name')
       const subtitle = t('installLibraries.library')
       return { title, subtitle }
     }
 
-    // Install Minecraft Version Task
     if (task.type === 'installVersion') {
       const title = t('installVersion.name', { version: task.version })
       let subtitle = ''
@@ -87,19 +78,16 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install Fabric Task
     if (task.type === 'installFabric') {
       const title = t('installFabric.name') + ' ' + task.loader
       return { title, subtitle: '' }
     }
 
-    // Install Quilt Task
     if (task.type === 'installQuilt') {
       const title = t('installQuilt.name', { version: task.version })
       return { title, subtitle: '' }
     }
 
-    // Install Optifine Task
     if (task.type === 'installOptifine') {
       const title = t('installOptifine.name') + ' ' + task.version
       let subtitle = ''
@@ -111,14 +99,12 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install LabyMod Task
     if (task.type === 'installLabyMod') {
       const title = t('installLabyMod.name') + ' ' + task.version
       const subtitle = t('installLibraries.name')
       return { title, subtitle }
     }
 
-    // Reinstall Task
     if (task.type === 'reinstall') {
       const title = t('reinstall.name', { version: task.version })
       let subtitle = ''
@@ -138,7 +124,6 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install Profile Task
     if (task.type === 'installProfile') {
       const title = t('installProfile.name', { version: task.version })
       let subtitle = ''
@@ -152,7 +137,6 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install Java Task
     if (task.type === 'installJre') {
       const title = t('installJre.name')
       let subtitle = ''
@@ -168,7 +152,6 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Install Instance Task
     if (task.type === 'installInstance') {
       const title = t('installInstance.name')
       let subtitle = ''
@@ -184,68 +167,57 @@ export function useLocalizedTaskFunc() {
       return { title, subtitle }
     }
 
-    // Export Modpack Task
     if (task.type === 'exportModpack') {
       const title = t('exportModpack.name') + ' ' + task.name
       return { title, subtitle: '' }
     }
 
-    // Install Authlib Injector Task
     if (task.type === 'installAuthlibInjector') {
       const title = t('installAuthlibInjector')
       return { title, subtitle: '' }
     }
 
-    // Install Bedrock Task
     if (task.type === 'installBedrock') {
       const title = t('bedrock.install')
       return { title, subtitle: '' }
     }
 
-    // Install Bedrock Version Task
     if (task.type === 'installBedrockVersion') {
       const title = t('bedrock.installBedrockVersion', { version: task.version })
       return { title, subtitle: t('bedrock.download') }
     }
 
-    // Download Mod Metadata DB Task
     if (task.type === 'downloadModMetadataDb') {
       const title = t('downloadModMetadataDb.name')
       return { title, subtitle: '' }
     }
 
-    // Duplicate Instance Task
     if (task.type === 'duplicateInstance') {
       const title = t('duplicateInstance.name')
       return { title, subtitle: '' }
     }
 
-    // Install Modrinth File Task
     if (task.type === 'installModrinthFile') {
       const title = t('installModrinthFile.name')
       const subtitle = task.filename
       return { title, subtitle }
     }
 
-    // Install Curseforge File Task
     if (task.type === 'installCurseforgeFile') {
       const title = t('installCurseforgeFile')
       return { title, subtitle: '' }
     }
 
-    // Download Update Task
     if (task.type === 'downloaUpdate') {
       const title = t('downloadUpdate.name', { version: task.version })
       return { title, subtitle: '' }
     }
 
-    // Migrate Minecraft Task
     if (task.type === 'migrateMinecraft') {
       const title = t('migrateMinecraft.name')
       return { title, subtitle: '' }
     }
 
-    // Fallback for unknown task types (exhaustive check)
     const _exhaustive: never = task
     return { title: '', subtitle: '' }
   }
@@ -281,11 +253,6 @@ export function useTask(finder: (i: Tasks) => boolean) {
   }
 }
 
-/**
- * Same as {@link useTask} but takes the tasks list directly.
- * Use this when you need to construct task views inside a computed/.map
- * callback where Vue's `inject` is no longer available.
- */
 export function useTaskFromList(tasks: Ref<Tasks[]>, finder: (i: Tasks) => boolean) {
   const task = computed(() => tasks.value.find((i) => i.state === TaskState.Running && finder(i)))
   const status = computed(() => task.value?.state)

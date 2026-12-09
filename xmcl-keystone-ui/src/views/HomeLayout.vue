@@ -5,11 +5,10 @@
     :style="{ scrollbarGutter: 'stable' }"
     @wheel="onScroll"
   >
-    <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
+    <div class="home-columns flex min-h-0 flex-1 items-stretch overflow-hidden">
       <div class="flex min-w-0 flex-1 flex-col">
         <HomeHeader ref="headerEl" class="sticky top-0 z-20" />
 
-        <!-- This is to fix strange hover color issue... -->
         <router-view v-slot="{ Component }">
           <transition
             name="fade-transition"
@@ -22,14 +21,6 @@
         </router-view>
       </div>
 
-      <!-- Disco: full-height instance actions panel (was inside Home.vue,
-           below the header). Its own Başlat/Durdur buttons are the single
-           launch entry now that the header pill is removed. -->
-      <!-- Disco: full-height instance actions panel (was inside Home.vue,
-            below the header). Its own Baslat/Durdur buttons are the single
-            launch entry now that the header pill is removed. In the inventory
-            theme this column becomes the tooltip-style detail panel; both
-            read the same shared action source. -->
       <InstanceTooltipPanel
         v-if="inventoryTheme && !dashboardHome"
         class="home-side-panel"
@@ -68,19 +59,16 @@ import InstanceActionsPanel from './InstanceActionsPanel.vue'
 import InstanceTooltipPanel from '@/components/InstanceTooltipPanel.vue'
 import AppCollectionDialog from './AppCollectionDialog.vue'
 import HomeDropModpackDialog from './HomeDropModpackDialog.vue'
-import { kSettingsState } from '@/composables/setting'
+import { kSettingsState, useSettings } from '@/composables/setting'
 import { useGamepadInnerNav } from '@/composables/gamepad'
 
 const router = useRouter()
 
-// Disco: "Envanter Temasi" - the right column becomes the tooltip-style
-// detail panel instead of the classic action list. "Yeni Ana Ekran" hides that
-// column completely, because its own card carries every action.
 const { state } = injection(kSettingsState)
-const inventoryTheme = computed(() => state.value?.inventoryTheme ?? true)
-const dashboardHome = computed(() => state.value?.dashboardHome ?? true)
+const { inventoryThemeEffective, dashboardHomeEffective } = useSettings()
+const inventoryTheme = computed(() => inventoryThemeEffective.value)
+const dashboardHome = computed(() => dashboardHomeEffective.value)
 
-// Gamepad triggers (L2/R2) cycle through the instance pages.
 const HOME_GROUP = ['/', '/mods', '/resourcepacks', '/shaderpacks', '/save']
 useGamepadInnerNav({
   handler: (dir) => {
@@ -139,11 +127,18 @@ const { start, end } = useBlockSharedTooltip()
 const { arrivedState } = useScroll(containerRef)
 provide('scroll', arrivedState)
 
-// Scroll
 provide('scrollElement', containerRef)
 </script>
 
 <style>
+/* Disco: narrow windows - the detail panel drops below the slot grid
+   (single column), no horizontal squeeze. */
+@media (max-width: 900px) {
+  .home-columns {
+    flex-direction: column;
+  }
+}
+
 .v-dialog__content--active {
   -webkit-app-region: no-drag;
   user-select: auto;

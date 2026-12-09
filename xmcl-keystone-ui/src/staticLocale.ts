@@ -1,17 +1,13 @@
 // @ts-ignore
-function t(key) { /* noop */ }
+function t(key) { }
 
-// tasks
-// Upload Server
 t('server.upload')
 
-// Curseforge categories
 
 t('dependencies.incompatible')
 t('dependencies.optional')
 t('dependencies.required')
 
-// Dynamic keys resolved through maps or runtime identifiers.
 t('command.')
 t('modrinth.projectType.')
 t('instance.nameInvalidChars')

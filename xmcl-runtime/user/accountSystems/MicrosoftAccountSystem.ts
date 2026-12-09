@@ -81,7 +81,6 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
       return !response.ok
     }
     if (force || !user.expiredAt || diff > 0 || (diff / 1000 / 3600 / 24) > 14 || user.invalidated || await isExpired()) {
-      // expired
       this.logger.log('Microsoft accessToken expired. Refresh a new one.')
       try {
         const { accessToken, expiredAt, gameProfiles, selectedProfile, username } = await this.loginMicrosoft(user.username, undefined, false, true, signal, silent)
@@ -95,15 +94,6 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
         await userTokenStorage.put(user, accessToken)
       } catch (e) {
         this.logger.error(e as any)
-        // Mark the profile as needing attention but keep the cached token
-        // in secret storage. The launcher refreshes on startup (silently)
-        // and a transient network error or sessionserver 5xx would
-        // otherwise wipe a still-valid token and force the user to
-        // re-login. Aligns with YggdrasilAccountSystem.refresh, which
-        // never wipes either. If the next interactive refresh
-        // confirms the credential is gone, the storage will be
-        // overwritten with a fresh one (or the user re-logs in via the
-        // login flow, which calls userTokenStorage.put as well).
         user.invalidated = true
       }
     }
@@ -186,48 +176,24 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
   }
 
   protected async loginMicrosoft(microsoftEmailAddress: string, oauthCode: string | undefined, useDeviceCode: boolean, directRedirectToLauncher: boolean, signal: AbortSignal, slientOnly = false) {
-    // XErr codes from XSTS /authorize that are "user state, not a bug" --
-    // child account, missing Xbox profile, age/region issues, banned, etc.
-    // See issue #1445. We still throw a UserException so the UI can deep-link
-    // the user to the fix (xErrRedirect), but we don't surface these as
-    // telemetry exceptions (they are not actionable for us as developers).
-    //
-    // XErr code -> classified reason for the UI. Mapped from
-    // https://learn.microsoft.com/en-us/gaming/gdk/_content/gc/reference/system/xstsruntimes/enums/xsts_token_error_code
-    // and observed App Insights samples.
     const xErrReasonMap: Record<number, NonNullable<Extract<UserException['exception'], { type: 'userExchangeXboxTokenFailed' }>['reason']>> = {
-      2148916227: 'BANNED',                       // Account is banned
-      2148916233: 'NO_XBOX_PROFILE',              // No Xbox profile -- must create one (redirect: CreateAccount)
-      2148916235: 'REGION_LOCKED',                // Xbox Live not available in the user's region
-      2148916236: 'ADULT_VERIFICATION_REQUIRED',  // Adult verification required (KR)
-      2148916237: 'ADULT_VERIFICATION_REQUIRED',  // Adult verification required (KR)
-      2148916238: 'CHILD_ACCOUNT',                // Child account -- must be added to Microsoft Family (redirect: AddChildToFamily)
+      2148916227: 'BANNED',
+      2148916233: 'NO_XBOX_PROFILE',
+      2148916235: 'REGION_LOCKED',
+      2148916236: 'ADULT_VERIFICATION_REQUIRED',
+      2148916237: 'ADULT_VERIFICATION_REQUIRED',
+      2148916238: 'CHILD_ACCOUNT',
     }
     const knownXErrCodes = new Set(Object.keys(xErrReasonMap).map(Number))
     const isKnownXErr = (e: any) => typeof e?.XErr !== 'undefined' && knownXErrCodes.has(Number(e.XErr))
     const isExpectedAuthFailure = (e: any) => {
       if (!e) return false
       if (e.name === 'AbortError') return true
-      // ProfileNotFoundError just means "this MS account doesn't own
-      // Minecraft" -- expected, see issue #1442.
       if (e.name === 'ProfileNotFoundError') return true
       if (e.name === 'MicrosoftOAuthSlientFailed') return true
       if (isKnownXErr(e)) return true
-      // 429/408 from login_with_xbox is transient. When the authenticator
-      // uses its built-in undici fetch + RetryAgent, undici retries it
-      // before we ever see it. When the caller injected its own fetch (e.g.
-      // the launcher passes Electron's net.fetch in pluginOfficialUserApi),
-      // there is no retry and we'll see the raw status here -- still treat
-      // it as expected/transient so it doesn't pollute telemetry.
       if (e instanceof MicrosoftMinecraftXboxLoginError && e.retryable) return true
       if (typeof e?.message === 'string' && /status code: (?:408|429)/.test(e.message)) return true
-      // OAuth-layer error codes returned by MSAL / the Microsoft
-      // identity platform itself (not XBox XErr). `access_denied` =
-      // user denied consent; `server_error` / `invalid_request` /
-      // `consent_required` / `interaction_required` /
-      // `login_required` / `user_cancelled` = transient or user-driven.
-      // Telemetry showed 34 ev / 29 users in 0.56.4 even after #1445
-      // shipped the XErr mapping. Follow-up to that issue.
       if (typeof e?.message === 'string' &&
           /\b(access_denied|server_error|invalid_request|consent_required|interaction_required|login_required)\b/.test(e.message)) {
         return true
@@ -239,8 +205,6 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
     }
     const logError = (e: any) => {
       if (isExpectedAuthFailure(e)) {
-        // Still want a local log line for the user / dev tools, but route it
-        // through warn so it never reaches trackException.
         this.logger.warn(Object.assign(e, { scenario: 'loginMicrosoft', expected: true }))
         return
       }
@@ -251,14 +215,9 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
     }
     const { result, extra } = await this.oauthClient.authenticate(microsoftEmailAddress, MICROSOFT_XBOX_LAUNCHER_SCOPES, {
       code: oauthCode,
-      // XMCL identity binding verifies the stable subject through Microsoft
-      // Graph. Keep its consent/token in the same MSAL cache as the launcher
-      // Xbox token; the commercial bridge acquires it silently later.
       extraScopes: [MICROSOFT_GRAPH_USER_READ_SCOPE],
       useDeviceCode,
       directRedirectToLauncher,
-      // WAM selects the account signed in to Windows/Xbox. If it is
-      // unavailable, MicrosoftOAuthClient falls back to the isolated WebView.
       useNativeBroker: this.app.platform.os === 'windows',
       signal,
       slientOnly,
@@ -282,9 +241,6 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
       logError(e)
       const xErr = Number(e.XErr)
       const reason = xErrReasonMap[xErr]
-      // Preserve the legacy `NO_ACCOUNT` / `BAD_AGE` reasons so older UI
-      // builds still pick the right friendly message while the new
-      // granular reasons drive the new code paths.
       const legacyReason: 'NO_ACCOUNT' | 'BAD_AGE' | undefined =
         reason === 'NO_XBOX_PROFILE'
           ? 'NO_ACCOUNT'
@@ -310,8 +266,6 @@ export class MicrosoftAccountSystem implements UserAccountSystem {
       const mcResponse = await this.authenticator.loginMinecraftWithXBox(xstsResponse.DisplayClaims.xui[0].uhs, xstsResponse.Token, signal).catch((e) => {
         logError(e)
         if (e instanceof MicrosoftMinecraftXboxLoginError) {
-          // Truncate the raw body so it stays useful in UI tooltips but
-          // doesn't blow up the exception payload.
           const truncatedBody = typeof e.body === 'string' ? e.body.slice(0, 512) : undefined
           throw new UserException({
             type: 'userLoginMinecraftByXboxFailed',

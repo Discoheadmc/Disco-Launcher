@@ -1,7 +1,7 @@
 import type { Instance } from '@xmcl/instance'
 import { UserProfile } from '../entities/user.schema'
 import { LaunchException, LaunchOptions } from '../services/LaunchService'
-import { AUTHORITY_DEV } from './authority'
+import { AUTHORITY_DEV, ELY_BY_INJECTOR_ALIAS } from './authority'
 
 function tryParseUrl(url: string) {
   try {
@@ -9,6 +9,17 @@ function tryParseUrl(url: string) {
   } catch {
     return undefined
   }
+}
+
+export function getAuthlibInjectorServer(authority: string): string {
+  try {
+    const host = new URL(authority).host.toLowerCase()
+    if (host === 'authserver.ely.by') {
+      return ELY_BY_INJECTOR_ALIAS
+    }
+  } catch {
+  }
+  return authority
 }
 
 export interface GenerateLaunchOptions {
@@ -97,10 +108,10 @@ export async function generateLaunchOptionsWithGlobal(
     try {
       yggdrasilAgent = {
         jar: await track(token, getOrInstallAuthlibInjector, 'preparing-authlib', operationId),
-        server: userProfile.authority,
+        server: getAuthlibInjectorServer(userProfile.authority),
       }
-    } catch {
-      // TODO: notify user
+    } catch (e) {
+      console.warn('[authlib-injector] In-game skin service is unavailable because the authlib injector could not be prepared.', e)
     }
   }
 
@@ -118,7 +129,6 @@ export async function generateLaunchOptionsWithGlobal(
   let minMemory: number | undefined = inst.minMemory ?? globalMinMemory
   let maxMemory: number | undefined = inst.maxMemory ?? globalMaxMemory
   if (assignMemory === true && minMemory > 0) {
-    // noop
   } else if (assignMemory === 'auto') {
     if (modCount === 0) {
       minMemory = 1024

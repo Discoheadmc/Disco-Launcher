@@ -65,11 +65,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-/**
- * Stable, locale-independent slug for each authority option so e2e specs can
- * anchor on `data-testid="login-authority-item-<slug>"`. Built-in authorities
- * get a friendly name; third-party services fall back to their host.
- */
 function authoritySlug(value: string) {
   if (value === AUTHORITY_MICROSOFT) return 'microsoft'
   if (value === AUTHORITY_MOJANG) return 'mojang'

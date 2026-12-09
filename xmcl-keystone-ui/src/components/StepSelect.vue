@@ -39,19 +39,7 @@ const { t } = useI18n()
 const emit = defineEmits(['select'])
 
 const items = computed(() => {
-  return [/* {
-    title: t('instances.addTemplate'),
-    subtitle: t('instances.addTemplateDescription'),
-    icon: 'apps',
-    color: 'orange',
-    value: 'template',
-  }, {
-    title: t('instances.addServer'),
-    subtitle: t('instances.addServerDescription'),
-    icon: 'public',
-    color: 'blue',
-    value: 'server',
-  },  */{
+  return [{
     title: 'MultiMC',
     subtitle: t('instances.addMMCDescription'),
     icon: 'xmcl:mmc',
@@ -79,12 +67,7 @@ const items = computed(() => {
     subtitle: t('instances.addVanillaDescription'),
     icon: 'xmcl:minecraft',
     value: 'vanilla',
-  }, /* , {
-    title: t('instances.addManually'),
-    subtitle: t('instances.addDescription'),
-    icon: 'add',
-    value: 'manual',
-  } */]
+  },]
 })
 
 </script>

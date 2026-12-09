@@ -57,6 +57,16 @@
         </v-btn>
       </template>
     </SettingItem>
+    <SettingItemCheckbox
+      v-model="autoDownload"
+      :title="t('setting.autoDownloadUpdate')"
+      :description="t('setting.autoDownloadUpdateHint')"
+    />
+    <SettingItemCheckbox
+      v-model="autoInstallOnAppQuit"
+      :title="t('setting.autoInstallOnAppQuit')"
+      :description="t('setting.autoInstallOnAppQuitHint')"
+    />
   </SettingCard>
 </template>
 
@@ -69,9 +79,12 @@ import { useDialog } from '../composables/dialog'
 import { kUpdateSettings } from '../composables/setting'
 import SettingCard from '@/components/SettingCard.vue'
 import SettingItem from '@/components/SettingItem.vue'
+import SettingItemCheckbox from '@/components/SettingItemCheckbox.vue'
+import { useSettings } from '@/composables/setting'
 
 const { show: showUpdateInfo } = useDialog('update-info')
-const disableUpdate = false // state.env !== 'raw'
+const { autoDownload, autoInstallOnAppQuit } = useSettings()
+const disableUpdate = false
 const { updateInfo, installing, updateStatus, checkUpdate, checkingUpdate, version } = injection(kUpdateSettings)
 const hasNewUpdate = computed(() => updateStatus.value !== 'none' && !!updateInfo.value?.newUpdate)
 const { t } = useI18n()

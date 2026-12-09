@@ -3,14 +3,7 @@
     data-testid="setup-account"
     class="setup-step-content relative h-full pb-6"
   >
-    <div class="select-none px-6 pt-5 text-lg font-semibold">
-      {{ t('setup.account.name') }}
-    </div>
-    <div class="select-none px-6 pt-1 opacity-75">
-      {{ t('setup.account.description') }}
-    </div>
-
-    <div class="mx-6 mt-5 rounded-2xl border p-3 account-switcher-card">
+    <div class="account-switcher-card">
       <UserAccountSwitcher
         :show-refresh="false"
         density="comfortable"

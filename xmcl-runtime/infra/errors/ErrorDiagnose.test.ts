@@ -69,9 +69,6 @@ describe('ErrorDiagnose - new regression suppressions', () => {
 
   test('Raw Error EPERM stat .install-profile (chokidar) is fully suppressed (not throttled)', () => {
     const d = new ErrorDiagnose(makeApp())
-    // The exact production sample from user @range — chokidar's
-    // internal stat surfaced as `name === 'Error'`. Previously fell
-    // into the generic EPERM throttle (3 events visible per session).
     const err = sysErr(
       'EPERM',
       "EPERM: operation not permitted, stat 'C:\\Users\\range\\.minecraftx\\instances\\1.12.2-forge14.23.5.2859\\.install-profile'",

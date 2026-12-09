@@ -274,19 +274,6 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <!-- <DeleteDialog
-      :title="t('shaderPack.deletion') "
-      :width="400"
-      persistent
-      @confirm="onConfirmDeleted"
-      @cancel="onCancelDelete"
-    >
-      <div
-        style="overflow: hidden; word-break: break-all;"
-      >
-        {{ t('shaderPack.deletionHint', { path: deletingPack ? deletingPack.path : '' }) }}
-      </div>
-    </DeleteDialog> -->
   </MarketBase>
 </template>
 
@@ -396,8 +383,6 @@ const { refresh, refreshing, upgrade, plans, upgradePolicy, upgrading } = useMod
   'shaderpacks',
 )
 
-// Install-all works for any collection open in the Favorites view (local or
-// Modrinth collections/follows).
 const showInstallAll = computed(() => source.value === 'favorite')
 const getInstalledModrinth = (projectId: string) => {
   const allPacks = shaderPacks.value
@@ -490,11 +475,9 @@ const skip = () => {
   confirm()
 }
 
-// Presence
 const { name } = injection(kInstance)
 usePresence(computed(() => t('presence.shaderPack', { instance: name.value })))
 
-// Drop
 const { dragover } = useGlobalDrop({
   onEnter: () => { },
   onDrop: async (t) => {
@@ -506,7 +489,6 @@ const { dragover } = useGlobalDrop({
   onLeave: () => { },
 })
 
-// Page compact
 const compact = injection(kCompact)
 onMounted(() => {
   compact.value = true
@@ -527,7 +509,6 @@ function navigateToMod(type: string) {
 }
 
 const { resolveFromMarket, install, uninstall } = useService(InstanceShaderPacksServiceKey)
-// modrinth installer
 const modrinthInstaller = useModrinthInstaller(
   path,
   runtime,
@@ -537,7 +518,6 @@ const modrinthInstaller = useModrinthInstaller(
 )
 provide(kModrinthInstaller, modrinthInstaller)
 
-// curseforge installer
 const curseforgeInstaller = useCurseforgeInstaller(
   path,
   runtime,
@@ -605,7 +585,6 @@ const onInstallProject = useProjectInstall(
   },
 )
 
-// dense
 const denseView = useLocalStorage('shader-pack-dense-view', false, { writeDefaults: false })
 const itemHeight = computed(() => denseView.value ? 48 : 80)
 

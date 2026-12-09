@@ -400,7 +400,7 @@ instance:
   gridUngrouped: Gruplandırılmamış
   current: Mevcut Instance
   delete: Oyunu Sil
-  mcSettings: MC Ayarları
+  mcSettings: Minecraft Ayarları
   deleteFailed: Instance silinemedi
   deleteFailedPermission: Dosya başka bir program tarafından kullanılıyor
   deleteFile: Örnek dosyalarını sil
@@ -513,7 +513,7 @@ instances:
   addMMCDescription: Mevcut MultiMC instance'ını içe aktar. MultiMC'den veri klasörünü seçmeniz gerekir.
   addModrinthDescription: Mevcut Modrinth instance'ını içe aktar. Modrinth kök veri klasörünü seçmeniz gerekir.
   addVanilla: Vanilla benzeri Minecraft'tan oluştur
-  addVanillaDescription: Yaygın .minecraft klasöründen içe aktar. Bu, orijinal oyun profilini DHMC'ye kopyalayacaktır.
+  addVanillaDescription: Yaygın .minecraft klasöründen içe aktar. Bu, orijinal oyun profilini Disco Launcher'ye kopyalayacaktır.
   fix: Onar
   folder: Klasör
   folderSetting: Klasör Ayarları
@@ -650,6 +650,8 @@ logView:
   searchPlaceholder: Günlükleri ara...
 login:
   dropHint: Manuel giriş yapmak için yetkilendirme kodlu bağlantıyı buraya bırakın
+  method: Giris yontemi
+  signInMicrosoft: Microsoft ile giris yap
   createAccount: Hesap Oluştur
   forgetPassword: Şifremi Unuttum?
   login: Giriş Yap
@@ -724,6 +726,7 @@ minecraftVersion:
   release: Sürüm (Release)
   showAlpha: Snapshot Göster
   snapshot: Snapshot
+  old: Eski Sürüm
 mod:
   acceptVersion: Kabul Et {version}
   applyGroupRules: Kaydedilen gruplama kurallarını uygula
@@ -1001,7 +1004,7 @@ multiplayer:
   openConsumerPortal: Tüketici Portalını Aç
   refundHint: Para iadesine mi ihtiyacınız var? Siparişlerinizi ve aboneliklerinizi yönetmek için Waffo Tüketici Portalı'nı ziyaret edin.
   togetherSupportHint: Çok oyunculu mod çalışmıyorsa Discord'umuza katılın ve geliştirme ekibiyle iletişime geçin. Sorunu çözmenize yardımcı olacağız.
-  autoShareAmbiguous: Birden fazla oyun çalışıyor. DHMC'nin paylaşabilmesi için LAN dünyasını barındıran örneği seçin.
+  autoShareAmbiguous: Birden fazla oyun çalışıyor. Disco Launcher'nin paylaşabilmesi için LAN dünyasını barındıran örneği seçin.
   editSharingScope: Paylaşım kapsamını düzenle
   gameAvailable: LAN oyunu mevcut
   joinGame: Oyuna katıl
@@ -1011,16 +1014,16 @@ multiplayer:
   updateSharedInstanceTitle: Paylaşılan örnek güncellensin mi?
   addFunds: "Bakiye ekle"
   availableBalance: "Kullanılabilir bakiye"
-  balanceHint: "DHMC Together hizmetleri için kullanılabilir"
+  balanceHint: "Disco Launcher Together hizmetleri için kullanılabilir"
   billing: "Faturalandırma"
   billingDescription: "Aktarma erişimini, Together Home planını ve ödemelerini yönet."
   billingError: "Together faturalandırması yüklenemedi. Biraz sonra tekrar dene."
   buyTogether: "Together satın al"
   cancelTogether: "Planı iptal et"
   checkout: "Waffo ödeme sayfasını aç"
-  connectionTogetherWarning: "Bir oda üyesi bir süredir sana bağlanamıyor. Odadaki herkesin bağlantısını iyileştirmek için DHMC Together'ı dene. Together'a yalnızca oda sahibi ihtiyaç duyar."
+  connectionTogetherWarning: "Bir oda üyesi bir süredir sana bağlanamıyor. Odadaki herkesin bağlantısını iyileştirmek için Disco Launcher Together'ı dene. Together'a yalnızca oda sahibi ihtiyaç duyar."
   masterPurchaseHint: "Odadaki herkesin bağlantısını iyileştirmek için Together Home'a yalnızca oda sahibinin ihtiyacı vardır."
-  natTogetherWarning: "Yönlendiricin oda sahibine bağlanmakta zorlanıyor olabilir. Bağlantılar başarısız olursa, seninle arkadaşların arasındaki bağlantıyı iyileştirmek için DHMC Together'ı dene. Oda için Together'ı yalnızca oda sahibinin satın alması gerekir."
+  natTogetherWarning: "Yönlendiricin oda sahibine bağlanmakta zorlanıyor olabilir. Bağlantılar başarısız olursa, seninle arkadaşların arasındaki bağlantıyı iyileştirmek için Disco Launcher Together'ı dene. Oda için Together'ı yalnızca oda sahibinin satın alması gerekir."
   togetherName: "Minecraft Together"
   trialDescription: "1 GB aktarma trafiği içeren 7 günlük bir deneme."
   trialTitle: "Bağlantı denemesi"
@@ -1028,7 +1031,7 @@ multiplayer:
   month: "ay"
   orderStatus: "Waffo siparişi: {status}"
   planDescription: "Aylık 20 GB yönetilen aktarma trafiği ve modpack'in için yapay zekâ destekli sorun giderme."
-  waffoHint: "Ödemeler Waffo Pancake üzerinden güvenli bir şekilde tamamlanır. DHMC kart numaranı asla almaz."
+  waffoHint: "Ödemeler Waffo Pancake üzerinden güvenli bir şekilde tamamlanır. Disco Launcher kart numaranı asla almaz."
   subscription:
     active: "Aktif"
     cancelled: "İptal edildi"
@@ -1038,7 +1041,7 @@ multiplayer:
     available: "Ücretsiz deneme kullanılabilir"
     expired: "Deneme kullanıldı"
     unavailable: "Deneme kullanılamıyor"
-  loginRequiredDescription: P2P çok oyunculu oyun DHMC çevrimiçi hizmetlerini kullanır. Devam etmek için bir DHMC Hesabında oturum açın.
+  loginRequiredDescription: P2P çok oyunculu oyun Disco Launcher çevrimiçi hizmetlerini kullanır. Devam etmek için bir Disco Launcher Hesabında oturum açın.
   loginRequiredTitle: P2P çok oyunculu oyun için giriş yapın
   complete: Tamamla
   confirm: Onayla
@@ -1430,6 +1433,15 @@ setting:
   backdropBlur: Arka Plan Bulanıklığı
   backgroundColorAbove: Arka plan rengini kaplama olarak göster
   backgroundColorAboveDescription: Bu, arka plan renginin arka plan resmi veya videosunun üzerinde görüntülenmesini sağlar.
+  backgroundPages: Arka plan sayfaları
+  backgroundPagesDescription: Resim veya video arka planının görüneceği bölümleri seçin. Varsayılan olarak hiçbir bölüm seçili değildir.
+  backgroundPageHome: Ana Sayfa
+  backgroundPageInstance: Örnek sayfaları
+  backgroundPageStore: Mağaza
+  backgroundPageSettings: Ayarlar
+  backgroundPageAccount: Hesaplar
+  backgroundDimmer: Arka plan karartması
+  backgroundDimmerDescription: Seçili bölümlerde arka planın metin okunur kalması için ne kadar karartılacağını belirler. %0 resmi olduğu gibi bırakır.
   backgroundImage: Arka plan resmi
   backgroundImageClear: temizle
   backgroundImageDescription: Arka plan olarak bir resim seçin veya temizleyin
@@ -1444,8 +1456,26 @@ setting:
   backgroundTypes:
     image: Resim
     none: Yok
+    video: Video
+  backgroundVideo: Arka plan videosu
+  backgroundVideoDescription: >-
+    RAM'i çok kullanır. Kısa ve 720p bir video önerilir.
+    mp4 / webm · en fazla 150 MB
+  backgroundVideoVolume: Video sesi
+  backgroundVideoVolumeDescription: Varsayılan sessiz. Değişiklik anında uygulanır.
+  backgroundVideoMute: Video sesini kapat
+  backgroundVideoUnmute: Video sesini aç
+  backgroundVideoFailed: Arka plan videosu yüklenemedi veya oynatılamadı. Düz renge dönüldü.
+  backgroundVideoCleanupTitle: Kopyalanan video silinsin mi?
+  backgroundVideoCleanup: Video arka planı kapatıldı. Uygulamanın veri klasörüne kopyalanan video dosyasını silmek ister misiniz?
+  backgroundVideoKeep: Dosyada kalsın
+  backgroundVideoCleanupAction: Sil
   browseRoot: Gözat
   checkUpdate: Güncellemeyi Kontrol Et
+  autoDownloadUpdate: Güncellemeleri otomatik indir
+  autoDownloadUpdateHint: Varsayılan olarak kapalı. Yeni sürüm yalnızca güncelleme kartındaki düğmeye bastığınızda indirilir.
+  autoInstallOnAppQuit: Uygulama kapanınca güncellemeyi kur
+  autoInstallOnAppQuitHint: Varsayılan olarak açık. İndirilen güncelleme, başlatıcı bir sonraki yeniden başlatmada uygulanır.
   colorTheme:
     appBarColor: Uygulama Çubuğu
     backgroundColor: Arka Plan Rengi
@@ -1470,12 +1500,32 @@ setting:
     save: Kaydet
     reset: Varsayılana sıfırla
     lowContrast: Metin zor okunabilir olabilir
+    hexLabel: Hex değeri
+    hexInvalid: Geçersiz renk kodu
+    eyeDropper: Ekrandan renk seç
+    presets: Hazır renkler
+    recents: Son kullanılanlar
+    preview: Önizleme
+    resetRow: Varsayılana dön
+    resetConfirmTitle: Tüm renkler sıfırlansın mı?
+    resetConfirm: Dört yüzey rengi de varsayılan değerlerine dönecek. Devam edilsin mi?
   darkTheme: Tema
   darkThemeDescription: Koyu veya açık tema arasında seçim yapın
   developerMode: Geliştirici Modu
   developerModeDescription: Geliştirici Modu kendi modlarınızı test etmek içindir
+  betaMode: Beta Modu
+  betaModeDescription: Deneysel düzen özelliklerini (Envanter Teması ve Yeni Ana Ekran) açar. Kapatınca klasik düzene dönersiniz.
+  showMinecraftSnapshots: Minecraft snapshot sürümlerini göster
+  showMinecraftSnapshotsDescription: >-
+    Instance oluştururken, sürüm değiştirirken ve mağaza sürüm filtresinde
+    snapshot sürümleri de listelenir. Snapshot'lar kararsızdır: bir dünyayı
+    snapshot ile açmadan önce yedek alın.
+  betaBadge: BETA
+  betaModeOffConfirmTitle: Beta Modu kapatılsın mı?
+  betaModeOffConfirm: Beta düzenleri kapatılacak ve klasik düzene dönülecek. Seçimleriniz kaydedilir; Beta Modu'nu tekrar açtığınızda geri gelir.
+  betaModeOffConfirmAction: Kapat ve klasik düzene dön
   disableTelemetry: Telemetriyi Devre Dışı Bırak
-  disableTelemetryDescription: DHMC oyun başlatma ve kullanıcı giriş olaylarını toplayacaktır.
+  disableTelemetryDescription: Disco Launcher oyun başlatma ve kullanıcı giriş olaylarını toplayacaktır.
   enableDedicatedGPUOptimization: Özel GPU Ata
   enableDedicatedGPUOptimizationDescription: Bu seçenek Minecraft işlemine özel GPU atayacaktır.
   enableDiscord: Discord Zengin Durum
@@ -1535,6 +1585,10 @@ setting:
   newsPosition: Haber Bölümünü Taşı
   officialWebsite: Resmi Web Sitesi
   quickLaunchSettings: Hızlı Başlatma
+  freeMemoryWhileGameRunning: Oyun çalışırken belleği boşalt
+  freeMemoryWhileGameRunningHint: Oyun açılınca başlatıcı penceresi tamamen kapatılır, oyun kapanınca geri açılır. Arka planda indirmeler ve Discord durumu çalışmaya devam eder.
+  disableHardwareAcceleration: Donanım hızlandırmayı devre dışı bırak
+  disableHardwareAccelerationHint: Daha az RAM kullanır (~90 MB ölçüldü) ama beklemeye göre yaklaşık 3 kat CPU. Etkili olması için başlatıcıyı yeniden başlatın.
   replaceNative: Yerel Kütüphaneleri Değiştir
   replaceNativeDescription: Yerel kütüphaneleri bilgisayarınızın mimarisine göre değiştirin.
   replaceNatives:
@@ -1585,7 +1639,7 @@ setting:
     failed: Arka plan resmi ayarlanamadı
   aboutBmclDescription: BMCL API, Çin Anakarası'ndaki kullanıcılar için kolay indirmeler sağlar
   aboutContributors: 🧑‍💻 Katkıda Bulunanlar 🧑‍💻
-  aboutDenoDescription: DHMC, sunucusuz JavaScript uygulamaları için Deno Deploy'un sorunsuz platformundan yararlanır
+  aboutDenoDescription: Disco Launcher, sunucusuz JavaScript uygulamaları için Deno Deploy'un sorunsuz platformundan yararlanır
   aboutLicense: MIT LİSANSI
   aboutLicenseInfo: Windows'ta ücretsiz kod imzalama SignPath.io tarafından, sertifika ise SignPath Foundation tarafından sağlanmaktadır
   aboutSponsors: 😇 Sponsorlar 😇
@@ -1606,6 +1660,22 @@ setting:
   livePreview: Canlı Önizleme
   sidebarShowOnlyPinned: Yalnızca Sabitlenmiş Örnekleri Göster
   sidebarShowOnlyPinnedHint: Kenar çubuğunda yalnızca sabitlenmiş örnekleri göster
+  aboutPage:
+    tagline: Hızlı ve sade Minecraft launcher'ı
+    version: Sürüm
+    platform: Platform
+    account: Hesap
+    accountMicrosoft: Microsoft
+    accountOffline: Çevrimdışı
+    copyInfo: Bilgiyi kopyala
+    copied: Kopyalandı
+    copyFailed: Kopyalanamadı
+    github: GitHub
+    releases: Sürüm notları
+    community: Topluluk
+    thanks: Özel teşekkür
+    thanksList: XMCL, Voxelum ve ci010
+    copyright: Disco Launcher, X Minecraft Launcher (XMCL) tabanlıdır ve MIT lisansıyla dağıtılır.
   uiLayout:
     name: Düzen
     inventoryTheme: Envanter Teması
@@ -1622,31 +1692,42 @@ settingLabel:
   localHint: Bu ayar mevcut instance tarafından değiştirildi
 setup:
   account:
-    description: Oyun hesabınıza giriş yapın. Hesabınız yoksa, şimdilik atlayabilirsiniz.
+    description: Oyun hesabınızı ekleyin. Bu adımı atlayıp daha sonra ekleyebilirsiniz.
+    later: Hesabı daha sonra ekleyebilirsiniz.
     name: Oyun Hesabı Ekle
     skip: Şimdilik atla
   appearance:
+    description: Görünüm temasını seçin. Sonradan değiştirebilirsiniz.
     name: '@:setting.appearance'
   dataRoot:
-    description: Veri kökü yaygın bir .minecraft dizini değildir. DHMC veri dizini yapısı vanilla'dan farklı olduğundan, veri kökü olarak yaygın .minecraft dizinini kullanmanızı önermiyoruz.
+    description: Oyunlar, modlar ve varlıklar burada saklanır. Yapısı vanilla'dan farklıdır, bu yüzden standart .minecraft klasörünü kullanmaktan kaçının.
     drives: Önerilen Konumlar
+    freeOf: '{total} içinde {free} boş'
     name: Veri Dizinini Ayarla
+    noDrives: Kullanılabilir sürücü yok.
   defaultLayoutDescription: Varsayılan düzen oyun "instance" kavramını geliştirmeye çalışıyor. Discord gibi uygulamalara benziyor. Ayrıca Steam vb. diğer oyun başlatıcı uygulamalarından da esinlenmiştir.
   defaultPath: Varsayılan Yol
   error:
     badDataRoot: Başlatıcı verileri için geçersiz dizin! Lütfen başka bir dizin deneyin!
     exists: Seçilen dizin boş değil. Sorun değil ancak lütfen verilerinizi yedeklediğinizden emin olun.
     invalidChar: Yol geçersiz karakterler içeriyor! Minecraft'ın başlamamasına neden olabilir! Lütfen sadece İngilizce karakterler ve semboller kullanın!
+    longPath: Bu yol çok uzun. Windows düzgün çalışmayabilir.
+    lowSpace: Bu sürücüde 5 GB'tan az boş alan var.
+    minecraftFolder: Bu standart bir .minecraft klasörü. Yapımız Disco Launcher'dan farklı olduğu için önerilmez.
     noPermission: Başlatıcının seçilen dizine erişim izni yok! Lütfen başka bir tane deneyin.
-    nonDictionary: Seçilen yol bir dosya! Lütfen bir dizin seçin!
+    nonDictionary: Seçtiğiniz yol bir dosya! Lütfen bir dizin seçin!
+    programFiles: Program Files oyun verisi için önerilmez.
   focusLayoutDescription: Odak düzeni, Minecraft Başlatıcısının eski düzenidir. Tek bir instance veya birkaç instance ile kullanılmak üzere tasarlanmıştır.
   game:
     name: Mevcut Oyunu İçe Aktar
   locale:
-    description: Varsa tercih ettiğiniz dili seçin! Ana dilinizi görmüyorsanız ve yardım etmek istiyorsanız, çeviri için çekme istekleri (pull requests) göndermek üzere Github'ımızı ziyaret edebilirsiniz!
+    description: Tercih ettiğiniz dili seçin.
     language: Dil
     name: Dili Ayarla
+    noResult: Dil bulunamadı.
+    search: Dil ara
   path: Mevcut Yol
+  steps: Kurulum adımları
 shaderPack:
   linkShared: Shader paketlerini örnekler arasında paylaş
   linkSharedHint: Bu örneğin shaderpacks klasörünü genel paylaşılan klasöre bağlayarak tüm örneklerin aynı shader paketlerini kullanmasını sağlayın. Mevcut paketler paylaşılan klasörde birleştirilir.
@@ -1669,6 +1750,8 @@ shaderPack:
   search: Shader paketleri ara...
   noLocalPacksFound: Aramanızla eşleşen yerel gölgelendirici paketi bulunamadı.
   noPacksInstalled: Hiç gölgelendirici paketiniz yüklü değil.
+  showPassword: Sifreyi goster
+  hidePassword: Sifreyi gizle
 shared:
   pressKeyCombination: Tuş kombinasyonuna basın...
   add: Ekle
@@ -1757,6 +1840,15 @@ storeInstall:
   depsFailed: Bağımlılıklar çözümlenemedi
   done: '{project} kuruldu'
   failed: '{instance} oyununa kurulamadı'
+  # Single-report messages: one notification per install operation, even when
+  # several instances and dependencies are involved.
+  installedOne: '{project} · {instance} kuruldu'
+  installedMany: '{project} · {count} instance kuruldu'
+  depsIncluded: '+{count} bağımlılık'
+  partial: '{succeeded}/{total} instance kuruldu'
+  failedSummary: '{count} instance kurulamadı'
+  installedList: Kurulanlar
+  failedList: Başarısızlar
 tag:
   create: Etiket Oluştur
   createSelected: Seçilenler için Etiket Oluştur
@@ -1959,8 +2051,28 @@ userService:
   title: Üçüncü Taraf Kullanıcı Servisleri
   version: Sürüm
 userServices:
+  yggdrasil:
+    account: Kullanici adi veya e-posta
+    password: Sifre
+    manageOnSite: Kimlik servisinde yönet
+    manageOnSiteHint: Bu hesabın skin ve pelerinleri kimlik servisinin web sitesinde yönetilir.
+  elyby:
+    createAccount: Ely.by hesabi olustur
+    description: Ely.by skin ve kimlik dogrulama servisi
+    forgetPassword: Ely.by sifrenizi sifirlayin
+    manageOnSite: Ely.by'da skinleri yönet
+    manageOnSiteHint: Bu hesabın skin ve pelerinleri Ely.by web sitesinde yönetilir.
+    hint: >-
+      Ely.by kullanici adiniz veya e-postanizla giris yapin. Iki asamali
+      dogrulamasi acik hesaplarda kodu sifrenizin sonuna "sifre:kod"
+      biciminde ekleyin.
+    name: Ely.by
+    twoFactorRequired: >-
+      Bu hesapta iki asamali dogrulama acik. Kodu sifrenizin sonuna
+      "sifre:kod" olarak ekleyip tekrar deneyin.
   microsoft:
     account: Microsoft Hesabı
+    description: Minecraft Java Edition sahibi Microsoft hesabınızla giriş yapın.
     deviceCode: Cihaz Kodu
     deviceCodeHint: Giriş'e tıkladıktan sonra cihaz kodu oluşturulacaktır
     name: Microsoft
@@ -1972,6 +2084,7 @@ userServices:
     password: Şifre
   offline:
     account: Kullanıcı Adı
+    description: Hesap yok, yalnızca tek oyunculu
     hint: Çevrimdışı hesaplar tek oyunda, LAN'da ve online-mode=false sunucularında çalışır; resmî sunuculara ve Realms'e bağlanmaz.
     name: Çevrimdışı
     password: Şifre Yok
@@ -2053,9 +2166,9 @@ migrateMinecraft:
 reinstall:
   name: '{version} yeniden kur'
 agent:
-  discoheadTagline: The built-in DHMC assistant that helps you manage, diagnose and optimize your game.
-  accessRequiredHint: Yerleşik temsilciyi kullanmak için DHMC’ye abone olun veya ayarlarda kendi yapay zeka sağlayıcınızı yapılandırın.
-  subscribeXmcl: DHMC’ye abone ol
+  discoheadTagline: The built-in Disco Launcher assistant that helps you manage, diagnose and optimize your game.
+  accessRequiredHint: Yerleşik temsilciyi kullanmak için Disco Launcher’e abone olun veya ayarlarda kendi yapay zeka sağlayıcınızı yapılandırın.
+  subscribeXmcl: Disco Launcher’e abone ol
   callingTool: '{name} çağrılıyor…'
   disabledPlaceholder: Temsilci devre dışı
   emptyHint: Temsilciden örneğinizi incelemesini, modları değiştirmesini, günlükleri okumasını veya çökmeyi teşhis etmesini isteyin.
@@ -2173,6 +2286,25 @@ mcSettings:
   runningWarning: Oyun çalışırken ayarlar değiştirilemez, önce oyunu kapat
   empty: options.txt içinde düzenlenebilir ayar bulunamadı.
   skipped: Desteklenmeyen ayarlar
+  search: Ayarlarda ara
+  noResults: Eşleşen ayar yok
+  openFolder: Klasörü aç
+  revert: Açılıştaki değere dön
+  langDefault: Varsayılan (en_us)
+  langCustom: Özel
+  unit:
+    chunks: chunk
+    unlimited: Sınırsız
+  hint:
+    mipmapLevels: Doku netliği seviyesi. 0 en keskin, 4 en yumuşak.
+    entityShadows: Varlıkların ve blokların yerdeki gölgesi.
+    gamma: Parlaklık. 0 en koyu, 1 en aydınlık.
+    guiScale: Arayüz ölçeği. 0 otomatik.
+    ao: 'Ortam ışıklandırması: köşelerdeki yumuşak gölgeler.'
+    renderClouds: Bulutların nasıl gösterileceği.
+    forceUnicodeFont: Tüm yazıları Unicode fontuyla göster.
+    particles: Hava ve blok parçacıklarının yoğunluğu.
+    enableVsync: Ekran yenileme hızıyla eşitleme (girdi gecikmesini azaltır).
   saveAsFavorite: Favori Yap
   removeFavorite: Favoriden Çıkar
   applyFavorite: Favori Ayarlarımı Uygula

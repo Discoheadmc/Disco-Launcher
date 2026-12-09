@@ -95,7 +95,6 @@ const launchInstance = () => {
     <div v-else-if="isRunning(path)" class="instance-status instance-status--running">
       <v-icon :size="11" color="white">play_arrow</v-icon>
     </div>
-    <!-- Pin indicator -->
     <div
       v-if="isPinned"
       class="pin-badge"

@@ -112,7 +112,7 @@ const nameRules = computed(() => [
     return !instances.value.some(i => i.name === effectiveName) || t('instance.duplicatedName')
   },
   (v: any) => {
-    if (!v) return true // empty is allowed, will use placeholder
+    if (!v) return true
     const result = validateInstanceName(v)
     if (result === true) return true
     return t(nameValidationErrors[result] ?? 'instance.nameInvalidChars')

@@ -34,12 +34,10 @@ import { PresenceService } from '@xmcl/runtime/presence'
 import { ResourcePackPreviewService } from '@xmcl/runtime/resourcePack'
 import { ServerStatusService } from '@xmcl/runtime/serverStatus'
 import { ThemeService } from '@xmcl/runtime/theme'
-import { LocalCapeService, LocalSkinService, OfficialUserService, UserService } from '@xmcl/runtime/user'
+import { LocalCapeService, LocalSkinService, OfficialUserService, SkinTextureService, UserService } from '@xmcl/runtime/user'
 import { ServerService } from './ServerService'
 
 export const definedServices = [
-  // Main-process-only: it deliberately has no service key, so token access
-  // cannot be invoked through renderer service IPC.
   ExternalCredentialService,
   VersionMetadataService,
   BaseService,
@@ -74,6 +72,7 @@ export const definedServices = [
   UserService,
   LocalCapeService,
   LocalSkinService,
+  SkinTextureService,
   VersionService,
   InstanceInstallService,
   ModMetadataService,

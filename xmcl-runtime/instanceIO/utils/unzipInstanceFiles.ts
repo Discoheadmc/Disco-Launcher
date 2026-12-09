@@ -46,9 +46,6 @@ async function processEntry(
   if (expected) assertInstanceFileChecksum(expected, destination, hash ? hash.digest('hex') : String(actual))
 }
 
-/**
- * Unzip instance files from zip archives with progress tracking.
- */
 export async function unzipInstanceFiles(
   zipManager: ZipManager,
   queue: Array<{ file: InstanceFile; zipPath: string; entryName: string; destination: string }>,
@@ -83,9 +80,6 @@ export async function unzipInstanceFiles(
         }
       }
     },
-    // A ZipFile is shared by all jobs from an archive. Hundreds of concurrent
-    // streams can exhaust handles and race archive lifecycle; 16 still keeps
-    // extraction parallel while leaving room for download and filesystem work.
     16,
     {
       shouldRetry: (e) => false,
@@ -95,7 +89,6 @@ export async function unzipInstanceFiles(
     allErrors.push(e)
   }
 
-  // Update the total size
   for (const { zipPath, entryName } of queue) {
     signal.throwIfAborted()
     const zip = await zipManager.open(zipPath).catch((e) => {

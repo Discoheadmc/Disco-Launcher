@@ -1,15 +1,3 @@
-/**
- * Live end-to-end check of the adaptive bmcl download path (opt-in).
- *
- * Run with:
- *   BMCL_PROBE=1 npx vitest run xmcl-runtime/network/BmclDownload.e2e.test.ts
- *
- * Downloads a real BMCLAPI client jar through the production `download()`
- * primitive driven by {@link BmclDownloadController} (range-split across
- * mirrors + adaptive re-roll), then verifies the sha1. It also prints the
- * achieved throughput and the set of mirror hosts that actually served
- * bytes, so we can confirm the multi-mirror parallelism is real.
- */
 import { download } from '@xmcl/file-transfer'
 import { createHash } from 'crypto'
 import { createReadStream } from 'fs'
@@ -56,8 +44,6 @@ run('BMCLAPI adaptive download e2e', () => {
         origReport(r)
       }
 
-      // A dispatcher with production-like timeouts so a stalled mirror
-      // surfaces as an error (and re-rolls) instead of hanging.
       const dispatcher = new Agent({
         connections: 16,
         headersTimeout: 15_000,

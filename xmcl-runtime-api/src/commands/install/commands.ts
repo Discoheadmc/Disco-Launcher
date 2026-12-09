@@ -11,7 +11,6 @@ const baseInputShape = {
   instance: z.string().min(1),
 }
 
-/** Stage a mod (Modrinth, CurseForge, or local file) for an instance. */
 export const installModCommand = defineCommand({
   id: 'mod.install',
   title: 'Install Mod',
@@ -37,7 +36,6 @@ export const installModCommand = defineCommand({
   },
 })
 
-/** Stage a resource pack for an instance. */
 export const installResourcePackCommand = defineCommand({
   id: 'resourcepack.install',
   title: 'Install Resource Pack',
@@ -60,7 +58,6 @@ export const installResourcePackCommand = defineCommand({
   },
 })
 
-/** Stage a shader pack for an instance. */
 export const installShaderPackCommand = defineCommand({
   id: 'shaderpack.install',
   title: 'Install Shader Pack',
@@ -83,7 +80,6 @@ export const installShaderPackCommand = defineCommand({
   },
 })
 
-/** Stage a save (world) for an instance. */
 export const installSaveCommand = defineCommand({
   id: 'save.install',
   title: 'Install Save',

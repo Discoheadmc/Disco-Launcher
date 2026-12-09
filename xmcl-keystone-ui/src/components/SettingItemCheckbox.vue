@@ -39,9 +39,6 @@ defineProps<{
   description?: string
 }>()
 
-// The row itself is the checkbox (role="checkbox"), so it must be operable by
-// keyboard — Space/Enter toggle, matching native checkbox behaviour. Gamepad
-// "A" activates it via the same click handler.
 function onKeydown(e: KeyboardEvent) {
   if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault()

@@ -12,8 +12,6 @@ describe('parseManifestJson', () => {
   })
 
   it('strips a leading UTF-8 BOM (Buffer)', () => {
-    // Telemetry: 0.56.7 readManifest SyntaxError bucket caused by editors
-    // writing `\uFEFF{...}` for manifest.json.
     const buf = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('{"x":42}', 'utf-8')])
     expect(parseManifestJson<{ x: number }>(buf)).toEqual({ x: 42 })
   })

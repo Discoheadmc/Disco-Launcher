@@ -15,20 +15,10 @@ export function readlinkSafe(path: string) {
   })
 }
 
-/**
- * Normalize a link target for comparison.
- *
- * On Windows a junction (created by `linkDirectory` when symlink is denied)
- * reports its target through `readlink` with a `\\?\` prefix and/or a trailing
- * separator, so a raw string compare against the intended target never matches.
- */
 export function normalizeLinkTarget(target: string) {
   return resolve(target.replace(/^\\\\\?\\/, ''))
 }
 
-/**
- * Whether `linkPath` is a symlink/junction whose target resolves to `target`.
- */
 export async function isLinkTo(linkPath: string, target: string) {
   const actual = await readlinkSafe(linkPath).catch(() => '')
   if (!actual) return false

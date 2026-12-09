@@ -9,6 +9,10 @@ openUrl:
   trust: Trust this site and don't show next time
   'yes': 'Yes'
 quit: Quit
+quitWithGameRunningTitle: A game is still running
+quitWithGameRunningMessage: Minecraft (or another game) is still running. Quitting the launcher will not close the game, but downloads, Discord status and the tray will stop. Quit anyway?
+quitWithGameRunningQuit: Quit anyway
+quitWithGameRunningCancel: Keep running
 relaunch: Relaunch
 showDiagnosis: Show Diagnose
 showLauncher: Show Launcher

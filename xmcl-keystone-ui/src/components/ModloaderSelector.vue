@@ -1,10 +1,7 @@
 <template>
   <div>
-    <!-- Mod Loader Selection -->
     <div class="text-sm font-bold opacity-70 my-4">{{ t('modrinth.categories.modloader') }}</div>
     <div class="flex flex-wrap gap-3 mb-6 items-center justify-center">
-      <!-- Prism-minimal loader tiles: flat surface, 1px border, selected
-           state shown by a thin primary border + faint primary tint only. -->
       <v-card
         v-for="loader in loaders" :key="loader.id"
         :data-testid="`modloader-tab-${loader.id}`"
@@ -24,7 +21,6 @@
       </v-card>
     </div>
 
-    <!-- Versions -->
     <VersionInputMinecraft
       v-if="showMinecraft"
       data-testid="version-input-minecraft"
@@ -191,7 +187,6 @@ function resetToVanilla() {
 }
 
 function selectLoader(loader: string) {
-  // Toggle off when clicking the already-selected loader, reverting to vanilla.
   if (currentTab.value === loader) {
     resetToVanilla()
     return

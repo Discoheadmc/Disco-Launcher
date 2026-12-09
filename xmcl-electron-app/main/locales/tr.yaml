@@ -9,6 +9,10 @@ openUrl:
   trust: Bu URL'yi güvenilir olarak işaretle
   yes: Evet
 quit: Çıkış
+quitWithGameRunningTitle: Bir oyun hâlâ çalışıyor
+quitWithGameRunningMessage: Minecraft (veya başka bir oyun) hâlâ çalışıyor. Başlatıcıyı kapatmak oyunu kapatmaz, ancak indirmeler, Discord durumu ve tepsi simgesi duracak. Yine de çıkılsın mı?
+quitWithGameRunningQuit: Yine de çık
+quitWithGameRunningCancel: Çalışmaya devam et
 relaunch: Tanıyı Göster
 showDiagnosis: Show Diagnose
 showLauncher: Show Launcher

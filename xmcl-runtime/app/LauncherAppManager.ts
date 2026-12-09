@@ -167,8 +167,7 @@ export class LauncherAppManager implements AppsHost {
       }
 
       return appMan
-    } /* else if (this.app.platform.os === 'osx') {
-    } */
+    }
     throw new Error()
   }
 
@@ -181,7 +180,6 @@ export class LauncherAppManager implements AppsHost {
     if (typeof msg.headers.get('content-type') === 'string' && msg.headers.get('content-type')?.startsWith('text/html')) {
       const parser = new XMLParser({
         ignoreAttributes: false,
-        // preserveOrder: true,
         unpairedTags: ['hr', 'br', 'link', 'meta'],
         stopNodes: ['*.pre', '*.script'],
         processEntities: true,

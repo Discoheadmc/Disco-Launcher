@@ -18,6 +18,18 @@ export function useGetDataDirErrorText() {
     if (code === 'noperm') {
       return t('setup.error.noPermission')
     }
+    if (code === 'lowspace') {
+      return t('setup.error.lowSpace')
+    }
+    if (code === 'longpath') {
+      return t('setup.error.longPath')
+    }
+    if (code === 'programfiles') {
+      return t('setup.error.programFiles')
+    }
+    if (code === 'minecraft') {
+      return t('setup.error.minecraftFolder')
+    }
     return t('setup.error.exists')
   }
   return getDataRootErrors

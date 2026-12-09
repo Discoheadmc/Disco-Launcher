@@ -189,7 +189,6 @@ describe('resolveCollectionFiles', () => {
         ? { entry: e, candidate: { provider: 'modrinth', versionId: 'v', version: { project_id: 'a', id: 'v', files: [{ filename: 'a.jar', hashes: { sha1: 'x' }, primary: true }] } as any } }
         : { entry: e, reason: 'incompatible' },
     )
-    // 'b' deduped to one skipped entry.
     expect(result.files).toHaveLength(1)
     expect(result.files[0].path).toBe('mods/a.jar')
     expect(result.skipped).toHaveLength(1)

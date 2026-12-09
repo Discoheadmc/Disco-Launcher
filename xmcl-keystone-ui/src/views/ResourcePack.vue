@@ -237,11 +237,8 @@ const {
   sortBy,
 } = useResourcePackSearch(enabled, disabled, injection(kModrinthAuthenticatedAPI), searchModel)
 
-// Install-all works for any collection open in the Favorites view (local or
-// Modrinth collections/follows).
 const showInstallAll = computed(() => source.value === 'favorite')
 
-// Register the resource pack search effect
 effect()
 
 const isLocalFile = (f: any): f is ProjectEntry<InstanceResourcePack> => !!f
@@ -309,7 +306,6 @@ const items = computed(() => {
   return result
 })
 
-// Enable disable install uninstall
 const onUninstall = (v: ProjectFile[]) => {
   const packs = v as InstanceResourcePack[]
   disable(packs)
@@ -334,20 +330,17 @@ const onLoad = loadMore
 
 const toggleCategory = useToggleCategories(modrinthCategories)
 
-// Reset all filter
 onUnmounted(() => {
   keyword.value = ''
   modrinthCategories.value = []
   curseforgeCategory.value = undefined
 })
 
-// Presence
 const { t } = useI18n()
 const resourcePackCountLabel = (count: number) => `${count} ${t('resourcepack.name', count)}`
 const { name } = injection(kInstance)
 usePresence(computed(() => t('presence.resourcePack', { instance: name.value })))
 
-// Page compact
 const compact = injection(kCompact)
 onMounted(() => {
   compact.value = true
@@ -355,7 +348,6 @@ onMounted(() => {
 
 const { resolveFromMarket, uninstall, install } = useService(InstanceResourcePacksServiceKey)
 
-// Drop
 const { dragover } = useGlobalDrop({
   onDrop: async (t) => {
     const paths = getDropFilePaths(t.files)
@@ -366,11 +358,9 @@ const { dragover } = useGlobalDrop({
   },
 })
 
-// modrinth installer
 const modrinthInstaller = useModrinthInstaller(path, runtime, files, resolveFromMarket)
 provide(kModrinthInstaller, modrinthInstaller)
 
-// curseforge installer
 const curseforgeInstaller = useCurseforgeInstaller(
   path,
   runtime,
@@ -452,7 +442,6 @@ const getInstalledCurseforge = (modId: number | undefined) => {
   return files.value.filter((m) => m.curseforge?.projectId === modId)
 }
 
-// dense
 const denseView = useLocalStorage('resource-pack-dense-view', false, { writeDefaults: false })
 const itemHeight = computed(() => (denseView.value ? 48 : 96))
 

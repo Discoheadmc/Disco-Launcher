@@ -31,7 +31,6 @@
       </div>
 
       <v-expansion-panels variant="accordion" class="remote-advanced">
-      <!-- Connection profile -->
       <v-expansion-panel data-testid="remote-server-connection-advanced">
         <v-expansion-panel-title>
           <div class="flex items-center gap-2">
@@ -224,7 +223,6 @@
 
       </v-expansion-panels>
 
-      <!-- Live status -->
       <div class="surface-panel p-4">
         <div class="mb-3 flex items-center justify-between">
           <div class="flex items-center gap-2">

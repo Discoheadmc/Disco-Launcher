@@ -88,20 +88,13 @@ const { t } = useI18n()
 const { notify } = useNotifier()
 const { isRtl } = useRtl()
 
-// Mirror prev/next chevrons and arrow-key mapping so the visual layout
-// stays consistent with the reading direction.
 const prevIcon = computed(() => (isRtl.value ? 'chevron_right' : 'chevron_left'))
 const nextIcon = computed(() => (isRtl.value ? 'chevron_left' : 'chevron_right'))
 
-// kTheme + kInstanceTheme + kInstance are only present in the main window.
-// The image dialog is only mounted there today, but we use `inject` (not
-// `injection`) so the dialog degrades gracefully (just hides the button)
-// if it's ever embedded in a window without theme context.
 const themeCtx = inject(kTheme, undefined)
 const instanceThemeCtx = inject(kInstanceTheme, undefined)
 const instanceCtx = inject(kInstance, undefined)
 
-// Pre-acquire services at setup time (useService -> inject is setup-only).
 const themeService = themeCtx ? useService(ThemeServiceKey) : undefined
 const instanceThemeService = themeCtx ? useService(InstanceThemeServiceKey) : undefined
 
@@ -121,11 +114,6 @@ async function setAsBackground() {
   settingBackground.value = true
   try {
     const url = image.value
-    // Routing logic:
-    //  - If the user is currently focused on an instance that already has
-    //    its own theme, target the instance theme (the override that
-    //    kTheme renders takes precedence anyway).
-    //  - Otherwise target the global theme.
     const targetInstancePath =
       hasInstanceTheme.value && instanceCtx?.path.value ? instanceCtx.path.value : undefined
 
@@ -138,10 +126,6 @@ async function setAsBackground() {
       ? 'backgroundImageDark'
       : 'backgroundImage'
 
-    // Local launcher media URLs (e.g. instance screenshots, market gallery
-    // already cached locally) carry the underlying file path -- copy via
-    // addMedia so the theme owns its own media file. Remote URLs go through
-    // a content-type sniff and direct URL ref, like the existing settings.
     let media
     if (url.startsWith('http://launcher/')) {
       const parsedUrl = new URL(url)
@@ -154,13 +138,10 @@ async function setAsBackground() {
         media = { url, type: 'image' as const, mimeType: 'image/png' }
       }
     } else {
-      // For remote URLs, just point at them directly (matches the URL
-      // selection UI in AppearanceItems / SettingGlobalUI).
       media = { url, type: 'image' as const, mimeType: 'image/png' }
     }
     if (media.type !== 'image') return
 
-    // Free the previously-stored local file (best-effort).
     const old = targetTheme[imageKey]
     if (old && old.url.startsWith('http://launcher/') && old.url !== media.url) {
       const cleanup = isInstance

@@ -1,35 +1,12 @@
 import { request, type Dispatcher } from 'undici'
 
-/**
- * Minimal client for the Microsoft FE3 delivery ("Windows Update") SOAP
- * service, used to resolve the actual package download URL for a given
- * Minecraft Bedrock version.
- *
- * This is a faithful port of the `WUProtocol` / `VersionDownloader` classes in
- * MCMrARM's `mc-w10-version-launcher`. Only the anonymous `GetExtendedUpdateInfo2`
- * flow is implemented, which is enough to download public release builds. Beta
- * and preview builds are gated behind a Microsoft account subscription and
- * would additionally require an MSA ticket, which is not implemented here.
- */
 
 const SECURED_URL = 'https://fe3.delivery.mp.microsoft.com/ClientWebService/client.asmx/secured'
 
-/**
- * The download host that actually serves the package bytes. FE3 returns
- * several mirror URLs; we only trust the official delivery CDN.
- */
 const DELIVERY_HOST_PREFIX = 'http://tlu.dl.delivery.mp.microsoft.com/'
 
-/**
- * A GUID validation guard. `updateIdentity` values come from the remote
- * version database and are interpolated into a SOAP body, so we validate the
- * shape before use to keep the request well-formed.
- */
 const GUID_REGEX = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
 
-// The device attributes blob is copied verbatim from the reference launcher.
-// FE3 uses it to decide which update fragment to return; the exact values do
-// not matter for resolving Minecraft's public download URL.
 const DEVICE_ATTRIBUTES =
   'E:BranchReadinessLevel=CBB&DchuNvidiaGrfxExists=1&ProcessorIdentifier=Intel64%20Family%206%20Model%2063%20Stepping%202&CurrentBranch=rs4_release&DataVer_RS5=1942&FlightRing=Retail&AttrDataVer=57&InstallLanguage=en-US&DchuAmdGrfxExists=1&OSUILocale=en-US&InstallationType=Client&FlightingBranchName=&Version_RS5=10&UpgEx_RS5=Green&GStatus_RS5=2&OSSkuId=48&App=WU&InstallDate=1529700913&ProcessorManufacturer=GenuineIntel&AppVer=10.0.17134.471&OSArchitecture=AMD64&UpdateManagementGroup=2&IsDeviceRetailDemo=0&HidOverGattReg=C%3A%5CWINDOWS%5CSystem32%5CDriverStore%5CFileRepository%5Chidbthle.inf_amd64_467f181075371c89%5CMicrosoft.Bluetooth.Profiles.HidOverGatt.dll&IsFlightingEnabled=0&DchuIntelGrfxExists=1&TelemetryLevel=1&DefaultUserRegion=244&DeferFeatureUpdatePeriodInDays=365&Bios=Unknown&WuClientVer=10.0.17134.471&PausedFeatureStatus=1&Steam=URL%3Asteam%20protocol&Free=8to16&OSVersion=10.0.17134.472&DeviceFamily=Windows.Desktop'
 
@@ -91,13 +68,6 @@ function extractDownloadUrls(responseXml: string): string[] {
   return urls
 }
 
-/**
- * Resolve the direct package download URL for a Bedrock version from the
- * Microsoft FE3 delivery service.
- *
- * @returns The download URL on the official delivery CDN, or `undefined` when
- * no usable URL was returned (e.g. the version requires account authorization).
- */
 export async function resolveBedrockDownloadUrl(
   updateIdentity: string,
   revisionNumber = '1',

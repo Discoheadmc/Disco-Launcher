@@ -2,7 +2,6 @@ import { CurseforgeV1Client } from '@xmcl/curseforge'
 import { ModrinthV2Client } from '@xmcl/modrinth'
 import { FTBClient } from './ftbClient'
 
-// Extended ModrinthV2Client with additional methods
 class ExtendedModrinthV2Client extends ModrinthV2Client {
   async deleteCollection(collectionId: string, signal?: AbortSignal) {
     const response = await fetch(`https://api.modrinth.com/v3/collection/${collectionId}`, {

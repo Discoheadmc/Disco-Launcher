@@ -29,7 +29,6 @@ export async function readPendingInstalls(instancePath: string) {
   return result.sort((a, b) => (b.state.revision ?? 0) - (a.state.revision ?? 0))
 }
 
-// Readers must see either the old complete JSON or the new complete JSON.
 export async function writeInstallState(path: string, state: unknown) {
   const temporary = `${path}.tmp`
   await writeJson(temporary, state)
@@ -40,7 +39,6 @@ export async function writeInstallState(path: string, state: unknown) {
     } catch (error) {
       if (process.platform !== 'win32' || attempt >= 5 ||
           !isSystemError(error) || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error
-      // Windows can briefly hold the destination open in a reader or watcher.
       await setTimeout(20 * 2 ** attempt)
     }
   }

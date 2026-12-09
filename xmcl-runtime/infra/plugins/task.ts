@@ -7,14 +7,10 @@ import { TaskInstance, kTasks } from '../task'
 
 export const pluginTasks: LauncherAppPlugin = (app) => {
   const logger = app.getLogger('TaskManager')
-  /**
-   * The dictionary for all root tasks
-   */
   const active: TaskInstance<Task>[] = []
   let hasTaskRunning = false
 
   app.controller.handle('task-clear', (event) => {
-    // remove finished
     for (let i = active.length - 1; i >= 0; i--) {
       if (
         active[i].state === TaskState.Succeed ||

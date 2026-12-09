@@ -10,8 +10,6 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 const exec = promisify(execFile)
 const atomicModule = pathToFileURL(createRequire(import.meta.url).resolve('atomically')).href
 
-// A fresh process lets stubborn-fs capture the fault-injected Node functions
-// without mocking atomically itself or modifying Vitest's filesystem.
 const script = `
 import fs from 'node:fs'
 const options = JSON.parse(process.argv[1])

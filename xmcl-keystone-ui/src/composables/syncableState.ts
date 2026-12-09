@@ -1,7 +1,7 @@
 import { SharedState } from '@xmcl/runtime-api'
 import { onScopeDispose, ref, shallowRef, triggerRef, watchEffect } from 'vue'
 
-export type Handler<T> = { [k in keyof T]?: T[k] /* extends (...args: infer A) => infer R ? (state: T, ...args: A) => R : never */ }
+export type Handler<T> = { [k in keyof T]?: T[k] }
 
 const revalidators = new Set<() => Promise<void>>()
 const revalidateAll = () => {
@@ -27,11 +27,6 @@ export function useState<T extends object>(fetcher: (abortSignal: AbortSignal) =
   Type: { prototype: Handler<T>; new(): T }) {
   const isValidating = ref(false)
 
-  // Use shallowRef: the SharedState object is mutated in-place by the preload
-  // 'commit' IPC handler (see xmcl-electron-app/preload/service.ts). A deep
-  // reactive() wrapper would never observe those mutations because they hit
-  // the raw target, not the Vue Proxy. Instead we keep a shallow ref and
-  // trigger it manually whenever the state is mutated.
   const state = shallowRef<SharedState<T> | undefined>()
   const error = ref(undefined as any)
   let controller: AbortController | undefined
@@ -63,7 +58,6 @@ export function useState<T extends object>(fetcher: (abortSignal: AbortSignal) =
       unref()
     })
 
-    // Avoid calling dispose multiple times
     try {
       isValidating.value = true
       error.value = undefined
@@ -74,16 +68,6 @@ export function useState<T extends object>(fetcher: (abortSignal: AbortSignal) =
         return
       }
 
-      // The preload is a dumb pipe and no longer knows the mutation method
-      // names (it used to import the state classes, which pulled zod into every
-      // preload bundle). Install the mutation-forwarding methods here from the
-      // `Type` we already hold, so renderer calls like `state.value.localeSet(x)`
-      // still reach the main process via the generic `commit` channel.
-      //
-      // Walk the whole prototype chain (not just `Type.prototype`'s own names):
-      // some composables pass a subclass (e.g. `class extends InstanceState`),
-      // so inherited mutation methods like `instanceGroupsSet` live further up
-      // the chain. Stop at `Object.prototype` so we don't forward `toString` etc.
       let proto = Type.prototype as any
       while (proto && proto !== Object.prototype) {
         for (const key of Object.getOwnPropertyNames(proto)) {

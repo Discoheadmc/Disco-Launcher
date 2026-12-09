@@ -6,7 +6,6 @@
       :show-minecraft="showMinecraft"
       auto-select-latest-on-click
     />
-    <!-- Disco: opt-in WSkinLoader (custom cape in-game) — fabric only -->
     <v-list-item v-if="isManual && wskinLoaderAvailable" class="pt-0 pb-2 px-0" density="compact">
       <v-checkbox
         data-testid="add-instance-wskinloader"
@@ -23,7 +22,6 @@
         </template>
       </v-checkbox>
     </v-list-item>
-    <!-- Advanced Settings -->
     <v-list-subheader data-testid="add-instance-advanced" class="my-4">
       {{ t('setting.advancedSettings') }}
     </v-list-subheader>

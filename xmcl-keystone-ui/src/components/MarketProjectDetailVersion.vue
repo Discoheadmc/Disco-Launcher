@@ -13,7 +13,6 @@
       @keydown.enter.prevent="emit('click', version)"
       @keydown.space.prevent="emit('click', version)"
     >
-      <!-- Status accent + identity -->
       <div
         class="version-card__accent"
         :style="{ backgroundColor: color }"
@@ -47,7 +46,6 @@
         </div>
       </div>
 
-      <!-- Loader & MC version -->
       <div class="version-card__compat">
         <div class="version-card__loaders">
           <template v-for="loader of loaders" :key="loader.loader">
@@ -72,7 +70,6 @@
         </div>
       </div>
 
-      <!-- Metadata -->
       <div class="version-card__meta">
         <div v-if="version.downloadCount" class="version-card__meta-item">
           <v-icon size="x-small">file_download</v-icon>

@@ -14,9 +14,6 @@ import { kSWRVConfig } from './swrvConfig'
 import { useNotifier } from './notifier'
 import { RuntimeVersions } from '@xmcl/instance'
 
-/**
- * Provide default install for the project
- */
 export function useProjectInstall(runtime: Ref<RuntimeVersions>,
   loader: Ref<string | undefined>,
   curseforgeInstaller = injection(kCurseforgeInstaller),
@@ -74,7 +71,6 @@ export function useProjectInstall(runtime: Ref<RuntimeVersions>,
           level: 'error',
           title: 'Failed to get curseforge files',
         })
-        // TODO: log this case
         return
       }
       const loaderType = getModLoaderTypesForFile(file)

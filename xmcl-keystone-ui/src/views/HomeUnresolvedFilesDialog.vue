@@ -10,7 +10,6 @@
       class="select-none flex max-h-[90vh] flex-col overflow-hidden rounded-xl"
       style="background-color: rgba(var(--v-theme-surface), 1)"
     >
-      <!-- Header -->
       <div class="flex items-center px-6 pt-6 pb-3">
         <div class="flex items-center gap-3 flex-grow">
           <div
@@ -38,7 +37,6 @@
 
       <v-divider />
 
-      <!-- Empty state -->
       <div
         v-if="entries.length === 0"
         class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 opacity-60"
@@ -47,7 +45,6 @@
         <div class="text-sm">{{ t('unresolvedFiles.empty') }}</div>
       </div>
 
-      <!-- File list -->
       <div
         v-else
         class="visible-scroll flex flex-col gap-2 overflow-y-auto px-4 py-3"
@@ -107,7 +104,6 @@
 
       <v-divider />
 
-      <!-- Actions -->
       <div class="flex items-center gap-2 px-6 py-4">
         <v-btn
           data-testid="unresolved-files-search"
@@ -186,9 +182,6 @@ async function onIgnore() {
   await ignoreSelected()
 }
 
-// Surface the dialog automatically right after an install finishes and leaves
-// behind unresolved files. Only react to the empty -> non-empty transition so
-// it does not pop every time the home view mounts with pre-existing leftovers.
 watch(() => unresolvedFiles.value?.length ?? 0, (count, previous) => {
   if (count > 0 && (previous ?? 0) === 0 && !isShown.value) {
     show()

@@ -102,11 +102,9 @@ const play = () => {
 }
 const next = async () => {
   audio.value?.pause()
-  // play next
   if (!shuffle.value) {
     index.value = (index.value + 1) % currentBackgroundMusics.value.length
   } else {
-    // should not play the same music
     let nextIndex = index.value
     while (nextIndex === index.value) {
       nextIndex = Math.floor(Math.random() * currentBackgroundMusics.value.length)
@@ -118,7 +116,6 @@ const next = async () => {
 }
 const prev = async () => {
   audio.value?.pause()
-  // play prev
   index.value =
     (index.value - 1 + currentBackgroundMusics.value.length) % currentBackgroundMusics.value.length
   await nextTick()

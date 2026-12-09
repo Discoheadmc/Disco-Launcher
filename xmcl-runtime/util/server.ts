@@ -7,7 +7,6 @@ export async function listen(server: Server, port: number, nextPort: (cur: numbe
         if (e.code === 'EADDRINUSE') {
           resolve(false)
         } else {
-          // should panic
           reject(e)
         }
       }

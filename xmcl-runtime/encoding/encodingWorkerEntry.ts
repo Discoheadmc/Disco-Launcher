@@ -5,14 +5,14 @@ import { detect } from 'jschardet'
 import { getSerializedError } from '~/infra/errors/error_serialize'
 import { EncodingWorker } from './encodingWorker'
 
-const AUTO_ENCODING_GUESS_MAX_BYTES = 512 * 128 // set an upper limit for the number of bytes we pass on to jschardet
+const AUTO_ENCODING_GUESS_MAX_BYTES = 512 * 128
 
 const handler: EncodingWorker = {
   async decode(buffer: Buffer, encoding: string): Promise<string> {
     return iconv.decode(buffer, toNodeEncoding(encoding))
   },
   async guessEncodingByBuffer(buffer: Buffer): Promise<string | null> {
-    const guessed = detect(Buffer.from(buffer).subarray(0, AUTO_ENCODING_GUESS_MAX_BYTES)) // ensure to limit buffer for guessing due to https://github.com/aadsm/jschardet/issues/53
+    const guessed = detect(Buffer.from(buffer).subarray(0, AUTO_ENCODING_GUESS_MAX_BYTES))
     if (!guessed || !guessed.encoding) {
       return null
     }
@@ -28,7 +28,7 @@ const UTF8_with_bom = 'utf8bom'
 
 function toNodeEncoding(enc: string | null): string {
   if (enc === UTF8_with_bom || enc === null) {
-    return UTF8 // iconv does not distinguish UTF 8 with or without BOM, so we need to help it
+    return UTF8
   }
 
   if (enc === 'xmaccyrillic') {

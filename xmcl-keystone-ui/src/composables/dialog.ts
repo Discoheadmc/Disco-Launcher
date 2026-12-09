@@ -122,9 +122,6 @@ function getOrCreate(model: DialogModel, dialogName: DialogKey<any>) {
   }
 }
 
-/**
- * Use a shared dialog between pages
- */
 export function useDialog<T = any>(dialogName: DialogKey<T> = '', onShown?: (param: T) => void, onHide?: () => void) {
   const model = injection(kDialogModel)
   const { parameter, isShown, show, hide } = getOrCreate(model, dialogName)

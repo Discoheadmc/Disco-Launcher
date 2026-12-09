@@ -35,11 +35,8 @@ export function useModrinthTags() {
 
   const gameVersions = computed(() => gameVersions_.value || [])
   const licenses = computed(() => licenses_.value || [])
-  // const categories = computed(() => data.value?.categories || [])
   const categories = computed(() => categories_.value || [])
-  // const modLoaders = computed(() => data.value?.modLoaders || [])
   const modLoaders = computed(() => modLoaders_.value || [])
-  // const environments = computed(() => data.value?.environments || [])
   const environments = computed(() => ['client', 'server'])
 
   const refreshing = computed(() => isGameVersionValidating.value || isLicenseValidating.value || isCategoryValidating.value || isModLoaderValidating.value)

@@ -9,9 +9,6 @@ import { LauncherApp } from '../app/LauncherApp'
 import { readdirIfPresent } from '../util/fs'
 import { AbstractInstanceDomainService } from './AbstractInstanceDomainService'
 
-/**
- * Provide the abilities to import mods and resource packs files to instance
- */
 @ExposeServiceKey(InstanceModsServiceKey)
 export class InstanceModsService extends AbstractInstanceDomainService implements IInstanceModsService {
   constructor(@Inject(LauncherAppKey) app: LauncherApp,

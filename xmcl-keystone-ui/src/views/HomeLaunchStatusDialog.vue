@@ -274,7 +274,6 @@ const onKill = () => {
   hide()
 }
 const onForceKill = () => {
-  // gh #1395 — force-terminate the JVM process tree when graceful kill fails.
   kill('client', true)
   hide()
 }

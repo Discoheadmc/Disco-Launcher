@@ -1,7 +1,6 @@
 <template>
   <v-dialog v-model="isShown" :width="500">
     <v-card class="rounded-xl overflow-hidden" data-testid="instance-server-edit-dialog">
-      <!-- Header -->
       <div class="px-5 py-4 border-b server-edit__divider bg-[rgba(var(--v-theme-on-surface),0.04)]">
         <div class="flex items-center gap-3">
           <v-icon size="24" color="primary">dns</v-icon>
@@ -11,9 +10,7 @@
         </div>
       </div>
 
-      <!-- Content -->
       <div class="px-5 py-4">
-        <!-- Server info preview -->
         <div
           v-if="serverHost"
           class="mb-4 p-3 rounded-lg border server-edit__divider bg-[rgba(var(--v-theme-on-surface),0.04)]"
@@ -55,7 +52,6 @@
           </div>
         </div>
 
-        <!-- Server name input -->
         <v-text-field
           v-model="serverName"
           :label="t('server.serverName')"
@@ -67,7 +63,6 @@
           class="mb-3"
         />
 
-        <!-- Server host and port inputs -->
         <div class="flex gap-3 mb-3">
           <v-text-field
             v-model="serverHost"
@@ -103,7 +98,6 @@
         />
       </div>
 
-      <!-- Actions -->
       <div class="px-5 py-3 border-t server-edit__divider bg-[rgba(var(--v-theme-on-surface),0.04)]">
         <div class="flex items-center justify-between">
           <v-btn
@@ -163,18 +157,6 @@ import { injection } from '../util/inject'
 import { InstanceServerInfoServiceKey, InstanceServiceKey } from '@xmcl/runtime-api'
 import { ref, computed, watch } from 'vue'
 
-/**
- * The "Edit instance server" dialog. Drives `servers.dat` for the given
- * instance — adding a new row or editing an existing one. The optional
- * "pin after save" checkbox also writes to `instance.server` so the next
- * launch joins it directly.
- *
- * Dialog parameter shape: {
- *   instancePath: string
- *   server?: { ip: string; name: string; icon?: string; acceptTextures?: 0|1 }
- *   onSaved?: () => void
- * }
- */
 
 interface DialogParams {
   instancePath: string
@@ -195,7 +177,6 @@ const serverHost = ref('')
 const serverPort = ref<number | undefined>(undefined)
 const serverName = ref('')
 const pinAfterSave = ref(false)
-// Snapshot of the original row used as the lookup key when editing.
 const originalKey = ref<{ host: string; port?: number; name?: string } | null>(null)
 
 const serverRef = computed(() => ({ host: serverHost.value || '', port: serverPort.value }))

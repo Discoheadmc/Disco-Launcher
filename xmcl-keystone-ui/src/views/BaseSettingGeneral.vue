@@ -154,7 +154,6 @@ const { t } = useI18n()
 
 import { useLaunchButton } from '@/composables/launchButton'
 
-// Gamepad X on the base-setting general tab launches / cancels / stops the game.
 const { text: launchText, onClick: onLaunchClick } = useLaunchButton()
 useGamepadAction('X', {
   label: () => launchText.value,

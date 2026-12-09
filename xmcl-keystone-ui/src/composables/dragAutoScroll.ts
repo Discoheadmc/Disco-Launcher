@@ -2,33 +2,11 @@ import { onUnmounted, watch, type Ref } from 'vue'
 import { isDraggingInstance } from './instanceGroup'
 
 interface UseDragAutoScrollOptions {
-  /**
-   * px from the edge that triggers auto-scroll.
-   */
   edgeThreshold?: number
-  /**
-   * px per tick at the very edge.
-   */
   maxStep?: number
-  /**
-   * Tick interval in ms.
-   */
   intervalMs?: number
 }
 
-/**
- * Auto-scroll a container when the cursor sits near its edge during a drag
- * (gh #1396).
- *
- * Note on mouse-wheel scrolling during drag: Chromium fully suppresses
- * `wheel` events while a native HTML5 drag is in progress (no listener
- * position receives them — every drag-and-drop library hits this). Edge
- * auto-scroll is the standard workaround used by Trello, SortableJS, etc.
- *
- * Listeners are attached at `document` capture only while
- * `isDraggingInstance` is true, so they bypass any handler that calls
- * `stopPropagation` and don't cost anything when no drag is in progress.
- */
 export function useDragAutoScroll(
   target: Ref<HTMLElement | null | undefined>,
   options: UseDragAutoScrollOptions = {},

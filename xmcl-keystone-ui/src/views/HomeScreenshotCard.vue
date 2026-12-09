@@ -9,7 +9,6 @@
       'backdrop-filter': `blur(${blurCard}px)`,
     }"
   >
-    <!-- Header (absolute overlay, drag handle) -->
     <div
       v-if="persistent"
       class="screenshot-card__header"

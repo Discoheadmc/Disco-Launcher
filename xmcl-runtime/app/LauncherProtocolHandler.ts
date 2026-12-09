@@ -22,7 +22,6 @@ export interface Request {
   body?: string | Buffer | Readable
   signal?: AbortSignal
   cache?: RequestCache
-  /** Skip remaining protocol interceptors after the current handler, but still run the sink. */
   skipRemainingHandlers?: boolean
 }
 
@@ -30,7 +29,6 @@ export interface Response {
   status?: number
   headers: Record<string, any>
   body?: string | Buffer | Readable
-  /** Return this response without running remaining interceptors or a sink. */
   handled?: boolean
 }
 
@@ -42,27 +40,10 @@ export type ResolvedResponse = Response & {
   [P in keyof Pick<Response, 'headers' | 'status'>]-?: Response[P];
 }
 
-/**
- * The universal http-like protocol handler.
- *
- * This can handle the request from
- * 1. HTTP server hosted by the launcher (yggdrasil server)
- * 2. URL drop to launcher UI
- * 3. open-url event or launcher process startup argument
- * 4. HTTP request from the browser process
- *
- * The drop in request or localhost request will be transformed into xmcl:// protocol
- */
 export class LauncherProtocolHandler {
   private handlers: [string, Handler][] = []
   private sinkHandlers: Record<string, Handler> = {}
 
-  /**
-   * Register a http-like handler for a specific protocol
-   *
-   * @param protocol The protocol
-   * @param handler The protocol handler
-   */
   registerHandler(protocol: string, handler: Handler, sink = false) {
     if (sink) {
       if (this.sinkHandlers[protocol]) {

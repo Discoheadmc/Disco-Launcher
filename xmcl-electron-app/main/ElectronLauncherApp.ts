@@ -17,10 +17,6 @@ import { isReplayableFetchBody, splitFetchBody } from './fetchBody'
 import { getOzonePlatform } from './ozonePlatform'
 import { getWindowsUtils } from './utils/windowsUtils'
 
-/**
- * Read the `version` field of a package.json. Returns undefined when the file
- * is missing or malformed, so callers can fall back to the next candidate.
- */
 function readPackageVersion(path: string): string | undefined {
   try {
     const { version } = JSON.parse(readFileSync(path, 'utf-8')) as { version?: string }
@@ -47,42 +43,14 @@ class ElectronShell implements Shell {
 
   createShortcut(path: string, details: {
 
-    // Docs: https://electronjs.org/docs/api/structures/shortcut-details
 
-    /**
-     * The Application User Model ID. Default is empty.
-     */
     appUserModelId?: string
-    /**
-     * The arguments to be applied to `target` when launching from this shortcut.
-     * Default is empty.
-     */
     args?: string
-    /**
-     * The working directory. Default is empty.
-     */
     cwd?: string
-    /**
-     * The description of the shortcut. Default is empty.
-     */
     description?: string
-    /**
-     * The path to the icon, can be a DLL or EXE. `icon` and `iconIndex` have to be set
-     * together. Default is empty, which uses the target's icon.
-     */
     icon?: string
-    /**
-     * The resource ID of icon when `icon` is a DLL or EXE. Default is 0.
-     */
     iconIndex?: number
-    /**
-     * The target to launch from this shortcut.
-     */
     target: string
-    /**
-     * The Application Toast Activator CLSID. Needed for participating in Action
-     * Center.
-     */
     toastActivatorClsid?: string
   }): boolean {
     return shell.writeShortcutLink(path, details)
@@ -156,67 +124,50 @@ function getErrorCode(e: Error) {
 export default class ElectronLauncherApp extends LauncherApp {
   readonly session: ElectronSession
 
-  /**
-   * Bug K diagnostic: when we drop a non-Latin1 header value in
-   * `fetch`, we want exactly one trackException per session so the
-   * source of the leak surfaces in App Insights, but we don't want a
-   * trackException storm if the same caller fires on every request.
-   * Track which header names we've already reported.
-   */
   private readonly reportedNonLatin1Headers = new Set<string>()
 
   constructor() {
-    // E2E hook: when XMCL_E2E_APP_DATA is set, redirect Electron's appData
-    // (and therefore both `app.getPath('appData')` calls below + the one in
-    // xmcl-runtime/app/LauncherApp.ts) to a per-test temporary directory.
-    // This isolates every Playwright spec on a clean launcher root.
     if (process.env.XMCL_E2E_APP_DATA) {
       try {
         app.setPath('appData', process.env.XMCL_E2E_APP_DATA)
         app.setPath('userData', join(process.env.XMCL_E2E_APP_DATA, LAUNCHER_NAME))
       } catch {
-        // Electron may reject if app is already ready; fall back silently.
       }
     }
-    // Brand the Chromium user-data directory after Disco Launcher instead of
-    // the internal package name.
     try {
       app.setPath('userData', join(app.getPath('appData'), LAUNCHER_NAME))
     } catch {
-      // Electron may reject if app is already ready; fall back silently.
     }
+
+    try {
+      const rawSettings = readFileSync(join(app.getPath('userData'), 'setting.json'), 'utf-8')
+      const parsedSettings = JSON.parse(rawSettings) as { globalDisableHardwareAcceleration?: boolean }
+      if (parsedSettings.globalDisableHardwareAcceleration === true) {
+        app.disableHardwareAcceleration()
+      }
+    } catch {
+    }
+
     super(app as any,
       new ElectronShell(),
       new ElectronSecretStorage(join(app.getPath('appData'), LAUNCHER_NAME, IS_DEV ? 'secret-dev' : 'secret')),
       (app) => new ElectronController(app as ElectronLauncherApp),
-      // Disco Launcher: auto-update is removed — pass a no-op updater that
-    // rejects every operation so the BaseService update API stays type-safe.
     (app) => ({
-      checkUpdateTask: () => Promise.reject(new Error('XMCL Disco Launcher: auto-update is disabled')),
-      downloadUpdate: () => Promise.reject(new Error('XMCL Disco Launcher: auto-update is disabled')),
-      installUpdateAndQuit: () => Promise.reject(new Error('XMCL Disco Launcher: auto-update is disabled')),
+      checkUpdateTask: () => Promise.reject(new Error('Disco Launcher: auto-update is disabled')),
+      downloadUpdate: () => Promise.reject(new Error('Disco Launcher: auto-update is disabled')),
+      installUpdateAndQuit: () => Promise.reject(new Error('Disco Launcher: auto-update is disabled')),
     }),
       defaultApp,
       getEnv(),
       definedPlugins,
     )
     this.session = new ElectronSession(this)
-    // Let the `safeStorageEncryption` flight force plaintext secret storage on
-    // machines where the OS keyring is broken (e.g. a faulty KWallet on KDE).
-    // The flight store is populated asynchronously, so we hand the secret
-    // storage a live predicate rather than a one-shot value. Default (flight
-    // absent/true) keeps the auto health-probe behavior.
     if (this.secretStorage instanceof ElectronSecretStorage) {
       const secretStorage = this.secretStorage
       this.registry.get(kFlights).then((flights) => {
         secretStorage.setEncryptionDisabledProvider(() => flights.safeStorageEncryption === false)
       }).catch(() => { })
     }
-    // Wayland/Ozone selection breaks Playwright's CDP page-target tracking
-    // under xvfb on CI (e2e-smoke job sees zero Page targets even though the
-    // BrowserWindow exists and reaches `ready-to-show`). Skip the Ozone
-    // switches whenever the E2E test harness is active so Playwright stays
-    // on the default X11 path.
     if (!process.env.XMCL_E2E &&
       !app.commandLine.hasSwitch('ozone-platform') &&
       !app.commandLine.hasSwitch('ozone-platform-hint')) {
@@ -227,8 +178,6 @@ export default class ElectronLauncherApp extends LauncherApp {
       )
     }
 
-    // A3: Chromium switch'leri async init'e taşı — app.whenReady() içinde ekle,
-    // böylece constructor async olmadan tamamlanır.
     app.whenReady().then(() => {
       app.commandLine.appendSwitch('process-per-site')
       app.commandLine.appendSwitch('renderer-process-limit', '2')
@@ -241,21 +190,10 @@ export default class ElectronLauncherApp extends LauncherApp {
     return app.getSystemLocale()
   }
 
-  /**
-   * Disco: the launcher's own version, never the Electron runtime's.
-   *
-   * In development the Electron app path is `<repo>/xmcl-electron-app/dist`,
-   * which holds no `package.json`, so Electron's `app.getVersion()` silently
-   * fell back to the bundled Electron version (43.1.0) and Settings > About
-   * showed that nonsense number to users. Read the app's package.json
-   * explicitly - the very same file electron-builder uses for the packaged
-   * artifact version - and keep `app.getVersion()` as the fallback for the
-   * packaged layout.
-   */
   get version(): string {
     const candidates = [
-      join(__dirname, '..', 'package.json'), // dev: dist/index.js
-      join(__dirname, 'package.json'), // packaged: <app>/index.js
+      join(__dirname, '..', 'package.json'),
+      join(__dirname, 'package.json'),
       join(app.getAppPath(), 'package.json'),
     ]
     for (const candidate of candidates) {
@@ -293,13 +231,11 @@ export default class ElectronLauncherApp extends LauncherApp {
       }
 
       if (code) {
-        // expected exceptions
         throw new NetworkException({
           type: 'networkException',
           code,
         })
       }
-      // unexpected errors
       if (e.message.startsWith('net::')) {
         throw new AnyError('NetworkError', e.message)
       }
@@ -314,8 +250,6 @@ export default class ElectronLauncherApp extends LauncherApp {
           delete init.headers['sec-ch-ua']
           delete init.headers['sec-ch-ua-mobile']
           delete init.headers['sec-ch-ua-platform']
-          // Headers values are Latin-1 (RFC 9110 / WHATWG ByteString).
-          // Drop invalid entries before Electron converts them.
           for (const k of Object.keys(init.headers)) {
             const v = init.headers[k]
             if (typeof v === 'string' && !isLatin1(v)) {
@@ -376,7 +310,6 @@ export default class ElectronLauncherApp extends LauncherApp {
   }
 
   protected async setup() {
-    // forward window-all-closed event
     app.on('window-all-closed', () => {
       this.emit('window-all-closed')
     })

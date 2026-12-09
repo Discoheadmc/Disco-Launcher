@@ -26,7 +26,7 @@
           <div class="relative flex-shrink-0 group/avatar">
             <PlayerAvatar
               class="overflow-hidden rounded-full"
-              :src="gameProfile?.textures?.SKIN?.url"
+              :src="skinUrl"
               :dimension="avatarDimension"
             />
             <button
@@ -81,9 +81,11 @@
             @click="onSwitchAccount(entry)"
           >
             <template #prepend>
-              <PlayerAvatar
-                class="overflow-hidden rounded-full mr-3"
-                :src="entry.profile?.textures?.SKIN?.url ?? ''"
+              <AccountAvatar
+                class="mr-3"
+                :url="entry.profile?.textures?.SKIN?.url ?? ''"
+                :authority="entry.user.authority"
+                :profile-id="entry.profile?.id"
                 :dimension="32"
               />
             </template>
@@ -129,8 +131,10 @@
 
 <script lang="ts" setup>
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
+import AccountAvatar from '@/components/AccountAvatar.vue'
 import SimpleDialog from '@/components/SimpleDialog.vue'
 import { useService } from '@/composables'
+import { useSkinTextureUrl } from '@/composables/skinTexture'
 import { kUserContext } from '@/composables/user'
 import { useUserMenuControl } from '@/composables/userMenu'
 import { injection } from '@/util/inject'
@@ -149,6 +153,12 @@ const props = withDefaults(defineProps<{
 
 const { t } = useI18n()
 const { users, userProfile, gameProfile, select } = injection(kUserContext)
+
+const { dataUrl: skinUrl } = useSkinTextureUrl(
+  computed(() => gameProfile.value?.textures?.SKIN?.url),
+  computed(() => userProfile.value?.authority),
+  computed(() => gameProfile.value?.id),
+)
 
 const comfortable = computed(() => props.density === 'comfortable')
 const hasUsers = computed(() => users.value.length > 0 && !!userProfile.value.id)

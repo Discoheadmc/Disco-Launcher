@@ -79,7 +79,6 @@ async function run(instancePath?: string) {
     const rawUpstream = p.upstream ? JSON.parse(JSON.stringify(toRaw(p.upstream))) : undefined
     await finishModpackInstall(p.modpackFile, p.icon, rawUpstream, instancePath)
   } catch {
-    // The installer reports the failure and selects any retained pending instance.
   } finally {
     installing.value = false
     isShown.value = false

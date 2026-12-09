@@ -14,7 +14,6 @@ export function createNetworkClient(fetch: typeof global.fetch, signal?: AbortSi
       try {
         body = JSON.parse(body)
       } catch (e) {
-        // ignore
       }
     }
 

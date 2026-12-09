@@ -23,7 +23,6 @@
           {{ $t('gamepad.modSuggestBody') }}
         </p>
 
-        <!-- Mod card -->
         <div
           v-if="suggestedMod"
           class="gp-mod-card mb-5"
@@ -51,7 +50,6 @@
           </div>
         </div>
 
-        <!-- Status alerts -->
         <Transition name="gp-fade">
           <div
             v-if="modInstallError"
@@ -72,7 +70,6 @@
           </div>
         </Transition>
 
-        <!-- Actions -->
         <div class="flex gap-3 w-full">
           <v-btn
             class="flex-1 gp-btn gp-btn--secondary"
@@ -139,7 +136,6 @@ const modInstalling = ref(false)
 const modInstallError = ref('')
 const modInstallSuccess = ref(false)
 
-// Known controller mods on Modrinth / CurseForge
 const CONTROLLER_MODS: Record<string, { slug: string; name: string; description: string; loader: string }> = {
   fabric: {
     slug: 'midnightcontrols',
@@ -195,10 +191,9 @@ async function installSuggestedMod() {
     const mcVersion = runtime.value.minecraft
 
     if (loader === 'forge' || loader === 'neoforge') {
-      // Forge & NeoForge: Install Controllable from CurseForge
       const loaderType = loader === 'neoforge' ? 5 : 1
       const { data: files } = await clientCurseforgeV1.getModFiles({
-        modId: 317269, // Controllable CurseForge ID
+        modId: 317269,
         gameVersion: mcVersion,
         modLoaderType: loaderType,
       })
@@ -216,7 +211,6 @@ async function installSuggestedMod() {
         instancePath: instancePath.value,
       })
     } else {
-      // Fabric & Quilt: Install MidnightControls from Modrinth
       const versions = await clientModrinthV2.getProjectVersions(
         mod.slug,
         { loaders: [loader], gameVersions: [mcVersion] },
@@ -251,7 +245,6 @@ async function installSuggestedMod() {
   }
 }
 
-// Offer the controller mod once per instance when the gamepad is active.
 function maybeSuggestControllerMod() {
   if (gamepad.disableModPrompt.value) return
   if (!gamepad.enabled.value || !gamepad.connected.value) return
@@ -264,7 +257,6 @@ function maybeSuggestControllerMod() {
   show()
 }
 
-// Trigger when the gamepad is turned on, when the instance changes, and on mount.
 watch(gamepad.enabled, (value, old) => {
   if (value && !old && gamepad.connected.value) {
     setTimeout(() => maybeSuggestControllerMod(), 500)
@@ -277,7 +269,6 @@ onMounted(() => {
   }
 })
 
-// Route A/B while the dialog is open.
 watch(dialogShown, (shown) => {
   if (shown) {
     gamepad.registerContext('mod-suggest', {

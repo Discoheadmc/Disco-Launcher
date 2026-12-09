@@ -7,163 +7,261 @@
   />
   <div
     v-else
-    class="login-form-container overflow-auto mx-auto w-full h-full max-w-md px-6 py-8 flex flex-col"
+    class="login-form-container mx-auto w-full max-w-md px-6 pb-6 flex flex-col"
   >
-    <!-- Header / Branding Area -->
-    <div class="login-form-branding flex flex-col items-center mb-2">
-      <div
-        class="w-16 h-16 rounded flex items-center justify-center mb-4 flex-shrink-0"
-        style="background-color: rgba(var(--v-theme-primary), 0.12)"
-      >
-        <v-icon size="32" color="primary">person</v-icon>
-      </div>
-    </div>
-
-    <UserLoginAuthoritySelect
-      v-model="authority"
-      class="flex-grow-0"
-      data-testid="login-authority"
-      :items="items"
-      density="default"
-      hide-details
-      @add-service="$emit('add-service')"
-    />
     <div
-      v-if="isOffline"
-      class="flex-grow-0 rounded border px-3 py-2 text-xs leading-5 opacity-80"
-      style="
-        background: rgba(var(--v-theme-on-surface), 0.04);
-        border-color: rgba(var(--v-theme-on-surface), 0.08);
-      "
-      data-testid="offline-hint"
+      class="login-methods"
+      :class="{ 'login-methods--has-custom': !!customMethod }"
+      role="radiogroup"
+      :aria-label="t('login.method')"
+      @keydown="onMethodsKeydown"
     >
-      {{ t('userServices.offline.hint') }}
-    </div>
-    <v-combobox
-      v-if="!streamerMode"
-      ref="accountInput"
-      class="flex-grow-0"
-      v-model="data.username"
-      data-testid="login-username"
-      :items="history"
-      prepend-inner-icon="person"
-      variant="outlined"
-      density="comfortable"
-      rounded="sm"
-      required
-      :label="getUserServiceAccount(authority)"
-      :rules="usernameRules"
-      :error="!!errorMessage"
-      hide-details="auto"
-      @update:model-value="error = undefined"
-      @keypress="error = undefined"
-      @keypress.enter="onLogin"
-    />
-    <v-text-field
-      v-else
-      ref="accountInput"
-      class="flex-grow-0"
-      v-model="data.username"
-      data-testid="login-username"
-      prepend-inner-icon="person"
-      variant="outlined"
-      density="comfortable"
-      rounded="sm"
-      required
-      type="password"
-      :label="getUserServiceAccount(authority)"
-      :rules="usernameRules"
-      :error="!!errorMessage"
-      hide-details="auto"
-      @update:model-value="error = undefined"
-      @keypress="error = undefined"
-      @keypress.enter="onLogin"
-    />
-    <v-text-field
-      v-if="!isOffline && (authority !== AUTHORITY_MICROSOFT || data.useDeviceCode)"
-      v-model="data.password"
-      data-testid="login-password"
-      class="flex-grow-0"
-      prepend-inner-icon="lock"
-      variant="outlined"
-      density="comfortable"
-      rounded="sm"
-      :type="passwordType"
-      required
-      :label="passwordLabel"
-      :placeholder="passwordPlaceholder"
-      :rules="!isPasswordReadonly ? passwordRules : []"
-      :disabled="isPasswordDisabled"
-      :readonly="isPasswordReadonly"
-      :error="!!errorMessage"
-      hide-details="auto"
-      @update:model-value="error = undefined"
-      @keypress.enter="onLogin"
-    />
-
-    <v-alert
-      v-if="errorMessage"
-      density="compact"
-      variant="tonal"
-      color="error"
-      rounded="sm"
-      class="text-left text-sm min-h-[min-content]"
-    >
-      {{ errorMessage }}
-    </v-alert>
-
-    <v-checkbox
-      v-if="allowDeviceCode"
-      v-model="data.useDeviceCode"
-      density="compact"
-      hide-details
-      color="primary"
-      :label="t('userServices.microsoft.useDeviceCode')"
-    />
-
-    <div class="flex-grow" />
-
-    <div @mouseenter="onMouseEnterLogin" @mouseleave="onMouseLeaveLogin">
-      <v-btn
-        block
-        data-testid="login-submit"
-        size="x-large"
-        color="primary"
-        variant="flat"
-        class="font-medium"
-        :loading="isLogining && !hovered"
-        :prepend-icon="isLogining ? undefined : 'login'"
-        @click="onLogin"
+      <button
+        v-for="m of methods"
+        :key="m.authority"
+        type="button"
+        class="login-method"
+        :class="{ 'login-method--active': authority === m.authority }"
+        role="radio"
+        :aria-checked="authority === m.authority"
+        :tabindex="authority === m.authority ? 0 : -1"
+        :data-testid="'login-method-' + m.id"
+        @click="authority = m.authority"
       >
-        <template v-if="!isLogining">
-          {{ isOffline ? t('login.createAccount') : t('login.login') }}
-        </template>
-        <template v-else>
-          <v-icon start>close</v-icon>
-          {{ t('shared.cancel') }}
-        </template>
-      </v-btn>
-      <slot />
+        <v-icon size="20">{{ m.icon }}</v-icon>
+        <span class="login-method__name">{{ m.name }}</span>
+        <span class="login-method__desc">{{ m.desc }}</span>
+      </button>
+      <button
+        v-if="customMethod"
+        type="button"
+        class="login-method login-method--active"
+        role="radio"
+        aria-checked="true"
+        tabindex="-1"
+        data-testid="login-method-custom"
+      >
+        <v-icon size="20">dns</v-icon>
+        <span class="login-method__name">{{ customMethod.name }}</span>
+        <span class="login-method__desc">{{ customMethod.desc }}</span>
+      </button>
     </div>
-
-    <v-alert
-      v-if="data.verificationUri"
-      density="compact"
-      variant="tonal"
-      color="info"
-      rounded="sm"
-      class="mt-3 text-left border border-info/30 min-h-[min-content]"
-    >
+    <div class="login-methods__footer">
       <a
-        :href="data.verificationUri"
-        target="browser"
-        class="text-info underline break-all text-sm font-medium hover:text-info-dark transition-colors"
+        class="login-link"
+        href="javascript:void(0)"
+        data-testid="login-other-server"
+        @click.prevent="$emit('add-service')"
       >
-        {{ t('login.manualLoginUrl') }}
+        {{ t('userService.manageServices') }}
       </a>
-    </v-alert>
+    </div>
 
-    <div class="mt-4 flex flex-col gap-3 items-center text-sm font-medium">
+    <div class="login-form-body">
+      <div
+        v-if="isOffline"
+        class="login-hint"
+        data-testid="offline-hint"
+      >
+        {{ t('userServices.offline.hint') }}
+      </div>
+      <div
+        v-else-if="isElyBy"
+        class="login-hint"
+        data-testid="elyby-hint"
+      >
+        {{ t('userServices.elyby.hint') }}
+      </div>
+      <div
+        v-else-if="authority === AUTHORITY_MICROSOFT"
+        class="login-hint"
+        data-testid="microsoft-hint"
+      >
+        {{ t('userServices.microsoft.description') }}
+      </div>
+
+      <template v-if="authority === AUTHORITY_MICROSOFT">
+        <v-btn
+          block
+          size="x-large"
+          color="primary"
+          variant="flat"
+          class="font-medium"
+          :loading="isLogining"
+          data-testid="login-submit"
+          @click="onLogin"
+        >
+          <template v-if="!isLogining">
+            {{ t('login.signInMicrosoft') }}
+          </template>
+          <template v-else>
+            {{ t('shared.cancel') }}
+          </template>
+        </v-btn>
+        <v-checkbox
+          v-if="allowDeviceCode"
+          v-model="data.useDeviceCode"
+          density="compact"
+          hide-details
+          color="primary"
+          class="mt-2"
+          :label="t('userServices.microsoft.useDeviceCode')"
+        />
+        <v-text-field
+          v-if="data.useDeviceCode"
+          v-model="data.username"
+          data-testid="login-username"
+          class="mt-2"
+          prepend-inner-icon="person"
+          variant="outlined"
+          density="comfortable"
+          rounded="sm"
+          required
+          :type="streamerMode ? 'password' : 'text'"
+          :label="getUserServiceAccount(authority)"
+          :rules="usernameRules"
+          :error="!!errorMessage"
+          hide-details="auto"
+          @update:model-value="error = undefined"
+        />
+        <v-text-field
+          v-if="data.useDeviceCode && !data.password"
+          v-model="data.password"
+          data-testid="login-password"
+          class="mt-2"
+          prepend-inner-icon="lock"
+          variant="outlined"
+          density="comfortable"
+          rounded="sm"
+          readonly
+          :label="t('userServices.microsoft.deviceCodeHint')"
+        />
+      </template>
+
+      <template v-else>
+        <v-combobox
+          v-if="!streamerMode"
+          ref="accountInput"
+          class="flex-grow-0"
+          v-model="data.username"
+          data-testid="login-username"
+          :items="history"
+          prepend-inner-icon="person"
+          variant="outlined"
+          density="comfortable"
+          rounded="sm"
+          required
+          :label="getUserServiceAccount(authority)"
+          :rules="usernameRules"
+          :error="!!errorMessage"
+          hide-details="auto"
+          @update:model-value="error = undefined"
+          @keypress="error = undefined"
+          @keypress.enter="onLogin"
+        />
+        <v-text-field
+          v-else
+          ref="accountInput"
+          class="flex-grow-0"
+          v-model="data.username"
+          data-testid="login-username"
+          prepend-inner-icon="person"
+          variant="outlined"
+          density="comfortable"
+          rounded="sm"
+          required
+          type="password"
+          :label="getUserServiceAccount(authority)"
+          :rules="usernameRules"
+          :error="!!errorMessage"
+          hide-details="auto"
+          @update:model-value="error = undefined"
+          @keypress="error = undefined"
+          @keypress.enter="onLogin"
+        />
+        <v-text-field
+          v-if="!isOffline"
+          v-model="data.password"
+          data-testid="login-password"
+          class="flex-grow-0"
+          prepend-inner-icon="lock"
+          variant="outlined"
+          density="comfortable"
+          rounded="sm"
+          :type="data.showPassword ? 'text' : 'password'"
+          required
+          :label="passwordLabel"
+          :rules="passwordRules"
+          :error="!!errorMessage"
+          hide-details="auto"
+          @update:model-value="error = undefined"
+          @keypress.enter="onLogin"
+        >
+          <template #append-inner>
+            <v-icon
+              class="cursor-pointer"
+              :aria-label="t(data.showPassword ? 'userServices.hidePassword' : 'userServices.showPassword')"
+              @click.stop="data.showPassword = !data.showPassword"
+            >
+              {{ data.showPassword ? 'visibility_off' : 'visibility' }}
+            </v-icon>
+          </template>
+        </v-text-field>
+      </template>
+
+      <v-alert
+        v-if="errorMessage"
+        density="compact"
+        variant="tonal"
+        color="error"
+        rounded="sm"
+        class="text-left text-sm mt-2 min-h-[min-content]"
+      >
+        {{ errorMessage }}
+      </v-alert>
+
+      <div class="flex-grow" />
+
+      <template v-if="authority !== AUTHORITY_MICROSOFT">
+        <v-btn
+          block
+          size="x-large"
+          color="primary"
+          variant="flat"
+          class="font-medium mt-4"
+          :loading="isLogining"
+          :prepend-icon="isLogining ? undefined : 'login'"
+          data-testid="login-submit"
+          @click="onLogin"
+        >
+          <template v-if="!isLogining">
+            {{ isOffline ? t('login.createAccount') : t('login.login') }}
+          </template>
+          <template v-else>
+            {{ t('shared.cancel') }}
+          </template>
+        </v-btn>
+      </template>
+
+      <v-alert
+        v-if="data.verificationUri"
+        density="compact"
+        variant="tonal"
+        color="info"
+        rounded="sm"
+        class="mt-3 text-left border border-info/30 min-h-[min-content]"
+      >
+        <a
+          :href="data.verificationUri"
+          target="browser"
+          class="text-info underline break-all text-sm font-medium hover:text-info-dark transition-colors"
+        >
+          {{ t('login.manualLoginUrl') }}
+        </a>
+      </v-alert>
+    </div>
+
+    <div class="mt-4 flex flex-col gap-2 items-center text-sm font-medium">
       <div
         v-if="errorMessage && isMicrosoftAuthError"
         class="flex flex-col gap-2 rounded p-3 text-sm text-left border w-full"
@@ -179,15 +277,7 @@
         <div class="flex flex-col gap-1.5 pt-1">
           <a
             target="browser"
-            href="https://xmcl.app/en/guide/microsoft-login-issues"
-            class="flex items-center gap-1.5 text-xs text-amber-500 hover:underline font-medium"
-          >
-            <v-icon size="14">help_outline</v-icon>
-            {{ t('loginError.openLoginGuide') }}
-          </a>
-          <a
-            target="browser"
-            href="https://discord.gg/r7Sz9cAUSu"
+            href="https://discord.gg/xU9rNDxNQf"
             class="flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
           >
             <v-icon size="14">xmcl:discord</v-icon>
@@ -195,17 +285,32 @@
           </a>
         </div>
       </div>
+      <template v-if="isElyBy">
+        <a
+          target="browser"
+          href="https://ely.by/authorization/login"
+          class="login-link"
+        >
+          {{ t('userServices.elyby.createAccount') }}
+        </a>
+        <a
+          target="browser"
+          href="https://account.ely.by/authorization/restore"
+          class="login-link"
+        >
+          {{ t('userServices.elyby.forgetPassword') }}
+        </a>
+      </template>
       <a
-        v-if="authority !== AUTHORITY_MICROSOFT && !isOffline"
+        v-else-if="!isOffline && authority !== AUTHORITY_MICROSOFT"
         target="browser"
-        href="https://my.minecraft.net/en-us/password/forgot/"
-        class="hover:underline transition-colors opacity-70 hover:opacity-100"
-        style="color: rgba(var(--v-theme-on-surface), 0.8)"
+        class="login-link"
+        :href="signUpLink"
       >
-        {{ t('login.forgetPassword') }}
+        {{ t('login.signup') }}
       </a>
       <div
-        v-if="signUpLink"
+        v-if="signUpLink && authority === AUTHORITY_MICROSOFT"
         class="flex items-center gap-3 flex-wrap justify-center py-2 px-4 rounded border w-full"
         style="
           background: rgba(var(--v-theme-on-surface), 0.03);
@@ -221,14 +326,6 @@
           {{ t('login.signupDescription') }}
           {{ t('login.signup') }}
         </a>
-        <span class="opacity-30" style="color: rgba(var(--v-theme-on-surface), 0.5)">|</span>
-        <a
-          class="hover:underline cursor-pointer transition-colors opacity-70 hover:opacity-100"
-          style="color: rgba(var(--v-theme-on-surface), 0.8)"
-          @click.stop="$emit('add-service')"
-        >
-          {{ manageAuthorityLabel }}
-        </a>
       </div>
     </div>
   </div>
@@ -238,7 +335,6 @@
 import Hint from '@/components/Hint.vue'
 import { useRefreshable, useService } from '@/composables'
 import { useLocalStorage } from '@vueuse/core'
-import { kSupportedAuthorityMetadata } from '@/composables/yggrasil'
 import { injection } from '@/util/inject'
 import {
   AUTHORITY_DEV,
@@ -248,11 +344,14 @@ import {
   UserServiceKey,
   isException,
 } from '@xmcl/runtime-api'
-import { Ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useNotifier } from '@/composables/notifier'
-import { useAccountSystemHistory, useAuthorityItems } from '../composables/login'
+import { useAccountSystemHistory } from '../composables/login'
 import { kUserContext, useLoginValidation } from '../composables/user'
-import UserLoginAuthoritySelect from './UserLoginAuthoritySelect.vue'
+import { kSupportedAuthorityMetadata } from '@/composables/yggrasil'
+
+const { authority, history } = useAccountSystemHistory()
+const { data: services } = injection(kSupportedAuthorityMetadata)
 
 const props = defineProps<{
   inside: boolean
@@ -272,76 +371,97 @@ const { t } = useI18n()
 const { select } = injection(kUserContext)
 const { login, abortLogin, on } = useService(UserServiceKey)
 
-// Shared data
+const ELYBY_AUTHORITY = 'https://authserver.ely.by/api/authlib-injector'
+
 const data = reactive({
   username: '',
   password: '',
   uuid: '',
   useDeviceCode: false,
-  useFast: false,
   verificationUri: '',
+  showPassword: false,
 })
 const isOffline = computed(() => authority.value === AUTHORITY_DEV)
+const isElyBy = computed(() => authority.value === ELYBY_AUTHORITY)
 const isLogining = ref(false)
 
-// Label
 const getUserServiceAccount = (serv: string) => {
   if (serv === AUTHORITY_MICROSOFT) return t('userServices.microsoft.account')
   if (serv === AUTHORITY_MOJANG) return t('userServices.mojang.account')
   if (serv === AUTHORITY_DEV) return t('userServices.offline.account')
-  return t('userServices.mojang.account')
+  return t('userServices.yggdrasil.account')
 }
 
-// Authority items
-const { data: services } = injection(kSupportedAuthorityMetadata)
-const items = useAuthorityItems(services)
+const methods = computed(() => [
+  {
+    id: 'microsoft',
+    authority: AUTHORITY_MICROSOFT,
+    name: t('userServices.microsoft.name'),
+    desc: t('userServices.microsoft.description'),
+    icon: 'microsoft',
+  },
+  {
+    id: 'elyby',
+    authority: ELYBY_AUTHORITY,
+    name: t('userServices.elyby.name'),
+    desc: t('userServices.elyby.description'),
+    icon: 'public',
+  },
+  {
+    id: 'offline',
+    authority: AUTHORITY_DEV,
+    name: t('userServices.offline.name'),
+    desc: t('userServices.offline.description'),
+    icon: 'wifi_off',
+  },
+])
 
-// Account history
-const { authority, history } = useAccountSystemHistory()
-
-const currentAccountSystem = computed(() => {
-  return services.value?.find((a) => a.authority === authority.value)
-})
-
-// Sign up link
 const signUpLink = computed(() => {
-  const sys = currentAccountSystem.value
-  if (sys?.authority === AUTHORITY_MICROSOFT) return 'https://signup.live.com/signup'
-  const url = sys?.authlibInjector?.meta.links.register
-  return url || ''
+  if (authority.value === AUTHORITY_MICROSOFT) return 'https://signup.live.com/signup'
+  if (isElyBy.value) return 'https://ely.by/authorization/login'
+  return ''
 })
 
-const manageAuthorityLabel = computed(() => t('userService.manageServices'))
-
-// Password data
-const allowDeviceCode = computed(() => {
-  return currentAccountSystem.value?.flow.includes('device-code')
-})
-const emailOnly = computed(() => {
-  if (!currentAccountSystem.value?.authlibInjector) {
-    if (authority.value === AUTHORITY_MICROSOFT) {
-      return true // Microsoft account always has email-only flow
-    }
-  }
-  return false
-})
-const isPasswordReadonly = computed(
-  () => !currentAccountSystem.value?.flow.includes('password') || data.useDeviceCode,
-)
-const isPasswordDisabled = computed(() => isPasswordReadonly.value && !data.useDeviceCode)
-const passwordType = computed(() => (data.useDeviceCode ? 'text' : 'password'))
-const passwordLabel = computed(() => getUserServicePassword(authority.value))
-const passwordPlaceholder = computed(() =>
-  data.useDeviceCode ? t('userServices.microsoft.deviceCodeHint') : passwordLabel.value,
-)
-const getUserServicePassword = (serv: string) => {
-  if (data.useDeviceCode) return t('userServices.microsoft.deviceCode')
-  if (serv === AUTHORITY_MICROSOFT) return t('userServices.microsoft.password')
-  if (serv === AUTHORITY_DEV) return t('userServices.offline.password')
-  return t('userServices.mojang.password')
+function onMethodsKeydown(event: KeyboardEvent) {
+  const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+  const backward = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+  if (!forward && !backward) return
+  event.preventDefault()
+  const list = methods.value
+  const current = list.findIndex(m => m.authority === authority.value)
+  const from = current === -1 ? (forward ? -1 : 0) : current
+  const next = (from + (forward ? 1 : -1) + list.length) % list.length
+  const target = list[next]
+  if (!target) return
+  authority.value = target.authority
+  nextTick(() => {
+    const el = document.querySelector(`[data-testid="login-method-${target.id}"]`) as HTMLElement | null
+    el?.focus()
+  })
 }
 
-// Event handler
+const customMethod = computed(() => {
+  const a = authority.value
+  if (!a || a === AUTHORITY_MICROSOFT || a === AUTHORITY_DEV || a === ELYBY_AUTHORITY) {
+    return undefined
+  }
+  let host = a
+  try { host = new URL(a).host } catch { }
+  const meta = services.value?.find((s) => s.authority === a)
+  return {
+    name: meta?.authlibInjector?.meta?.serverName ?? host,
+    desc: host,
+  }
+})
+
+const allowDeviceCode = computed(() => false)
+const passwordLabel = computed(() => {
+  if (data.useDeviceCode) return t('userServices.microsoft.deviceCode')
+  if (authority.value === AUTHORITY_MICROSOFT) return t('userServices.microsoft.password')
+  if (authority.value === AUTHORITY_DEV) return t('userServices.offline.password')
+  return t('userServices.yggdrasil.password')
+})
+
 on('microsoft-authorize-url', (url) => {
   data.verificationUri = url
 })
@@ -350,10 +470,8 @@ on('device-code', (code) => {
   data.verificationUri = code.verificationUri
 })
 
-// Rules
-const { usernameRules, passwordRules } = useLoginValidation(emailOnly, isOffline)
+const { usernameRules, passwordRules } = useLoginValidation(computed(() => false), isOffline)
 
-// Login Error
 const getUserException = (value: unknown): UserException['exception'] | undefined => {
   if (isException(UserException, value)) return value.exception
   if (value && typeof value === 'object' && 'exception' in value) {
@@ -379,13 +497,6 @@ const isMinecraftProfileNotFoundError = (value: unknown) => {
 
 const errorMessage = computed(() => {
   const e = error.value as any
-  // Prefer the structured `exception` payload for classification. `isException`
-  // matches by class name, which can be lost or renamed when the UserException
-  // is serialized across the IPC boundary or through minified bundles. When
-  // that happens a classified error (e.g. a child-account Xbox failure) would
-  // otherwise fall through and leak its raw, untranslated internal message to
-  // the user. Detect the payload structurally so the friendly, localized
-  // message is always shown when a known exception type is present.
   if (isMinecraftProfileNotFoundError(e)) {
     return t('loginError.noProfileForNewUser')
   }
@@ -396,6 +507,9 @@ const errorMessage = computed(() => {
     }
     if (exception.type === 'loginInternetNotConnected') {
       return t('loginError.badNetworkOrServer')
+    }
+    if (exception.type === 'loginTwoFactorRequired') {
+      return t('userServices.elyby.twoFactorRequired')
     }
     if (exception.type === 'loginGeneral') {
       if (e.message) {
@@ -412,21 +526,14 @@ const errorMessage = computed(() => {
       return t('loginError.checkOwnershipFailed')
     }
     if (exception.type === 'userExchangeXboxTokenFailed') {
-      const redirect = exception.xErrRedirect
-      // Microsoft's XErr `Redirect` for these codes is an Xbox-console-only
-      // deep link (e.g. https://start.ui.xboxlive.com/AddChildToFamily) that
-      // does NOT resolve in a browser, so we must NOT hand it to the user.
-      // Point each case at the real browser page that fixes it instead.
       switch (exception.reason) {
         case 'CHILD_ACCOUNT':
-          // A parent must add this child to the Microsoft Family group.
           return t('loginError.loginXboxChildAccount', { url: 'https://account.microsoft.com/family/' })
         case 'NO_XBOX_PROFILE':
         case 'NO_ACCOUNT':
-          // Sign in once to create the missing Xbox profile / gamertag.
           return t('loginError.loginXboxNoXboxProfile', { url: 'https://account.xbox.com/' })
         case 'ADULT_VERIFICATION_REQUIRED':
-          return t('loginError.loginXboxAdultVerification', { url: redirect ?? '' })
+          return t('loginError.loginXboxAdultVerification', { url: exception.xErrRedirect ?? '' })
         case 'REGION_LOCKED':
           return t('loginError.loginXboxRegionLocked')
         case 'BANNED':
@@ -436,8 +543,6 @@ const errorMessage = computed(() => {
         case 'BAD_XSTS':
           return t('loginError.loginXboxBadXsts')
       }
-      // Surface the raw XErr code if we have one but no classification --
-      // helps users searching the web / opening support tickets.
       if (typeof exception.xErr === 'number') {
         return t('loginError.loginXboxFailedWithCode', { code: exception.xErr })
       }
@@ -490,14 +595,28 @@ const errorMessage = computed(() => {
   return e ? t('loginError.requestFailed') : ''
 })
 
-// Login
 const accountInput: Ref<any> = ref(null)
 const { refresh: onLogin, error } = useRefreshable(async () => {
   error.value = undefined
-  accountInput.value.blur()
-  await nextTick() // wait a tick to make sure username updated.
+  accountInput.value?.blur()
+  await nextTick()
   if (isLogining.value) {
     await abortLogin()
+    return
+  }
+
+  if (authority.value === AUTHORITY_MICROSOFT && !data.useDeviceCode) {
+    isLogining.value = true
+    const profile = await login({
+      username: '',
+      password: '',
+      authority: authority.value,
+      properties: { mode: '', uuid: data.uuid },
+    }).finally(() => {
+      isLogining.value = false
+    })
+    select(profile.id)
+    emit('login', profile)
     return
   }
 
@@ -508,7 +627,7 @@ const { refresh: onLogin, error } = useRefreshable(async () => {
     }
   }
 
-  if (!isPasswordReadonly.value && !isPasswordDisabled.value) {
+  if (!isOffline.value) {
     for (const rule of passwordRules) {
       const err = rule(data.password)
       if (err !== true) {
@@ -571,17 +690,10 @@ watch(error, (err) => {
       key: 'microsoft-login-error-help',
       operations: [
         {
-          text: t('loginError.openLoginGuide'),
-          icon: 'help_outline',
-          handler() {
-            window.open('https://xmcl.app/en/guide/microsoft-login-issues', 'browser')
-          },
-        },
-        {
           text: t('loginError.openDiscordSupport'),
           icon: 'xmcl:discord',
           handler() {
-            window.open('https://discord.gg/r7Sz9cAUSu', 'browser')
+            window.open('https://discord.gg/xU9rNDxNQf', 'browser')
           },
         },
       ],
@@ -593,19 +705,8 @@ watch(authority, () => {
   emit('seed')
 })
 
-// Hint state
-const showDropHint = computed(() => allowDeviceCode.value && props.inside && isLogining.value)
+const showDropHint = computed(() => false)
 
-// Hover state
-const hovered = ref(false)
-const onMouseEnterLogin = () => {
-  hovered.value = true
-}
-const onMouseLeaveLogin = () => {
-  hovered.value = false
-}
-
-// Reset
 watch(
   () => props.options,
   (options) => {
@@ -613,6 +714,7 @@ watch(
       data.username = history.value[0] ?? ''
       data.password = ''
       data.verificationUri = ''
+      data.showPassword = false
       error.value = undefined
     } else {
       data.username = options?.username ?? data.username
@@ -625,56 +727,84 @@ watch(
 )
 </script>
 
-<style>
+<style scoped>
 .login-form-container {
-  container-type: size;
-  container-name: login-form;
-  gap: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-@container login-form (max-height: 480px) {
-  .login-form-branding {
-    display: none;
-  }
-
-  .login-form-container {
-    gap: 0.5rem;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
+.login-form-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 240px;
 }
 
-@container login-form (max-height: 450px) {
-  .login-form-branding {
-    display: none;
-  }
-
-  .login-form-container {
-    gap: 0.1rem;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
+.login-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
-.input-group {
-  padding-top: 5px;
+.login-method {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 10px 8px;
+  border: 2px solid rgba(var(--v-theme-on-surface), 0.15);
+  border-radius: 0;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  color: rgb(var(--v-theme-on-surface));
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
 }
 
-.password {
-  padding-top: 5px;
+.login-method--active {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.12);
 }
 
-.input-group--text-field label {
-  top: 5px;
+.login-method:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
 }
 
-.login-card {
-  padding-bottom: 25px;
+.login-method__name {
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
-.login-card .v-card__text {
-  padding-left: 50px;
-  padding-right: 50px;
-  padding-bottom: 0px;
+.login-method__desc {
+  font-size: 0.7rem;
+  line-height: 1.25;
+  opacity: 0.7;
+}
+
+.login-methods__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.login-link {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.login-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.login-hint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  opacity: 0.75;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.03);
+  padding: 8px 10px;
 }
 </style>

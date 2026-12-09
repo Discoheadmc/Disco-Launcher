@@ -1,4 +1,3 @@
-<!-- src/components/SettingGlobalAdvanced.vue -->
 <template>
   <div v-if="false">
     <SettingCard
@@ -22,7 +21,6 @@
 
       <v-divider class="my-2" />
 
-      <!-- Export/Import Settings -->
       <SettingItem
         :title="t('setting.exportSettings') + ' / ' + t('setting.importSettings')"
         :description="t('setting.exportSettingsHint')"
@@ -43,7 +41,6 @@
       </SettingItem>
     </SettingCard>
 
-    <!-- Reset Confirmation Dialog -->
     <v-dialog v-model="showResetDialog" max-width="500" persistent>
       <v-card>
         <v-card-item>
@@ -81,16 +78,10 @@ import SettingItem from '@/components/SettingItem.vue'
 const { t } = useI18n()
 const { quit } = useService(BaseServiceKey)
 
-// --- Advanced Settings State ---
 const showResetDialog = ref(false)
 const resetting = ref(false)
 
-// --- Methods ---
 
-/**
- * Handles the full reset of all application settings.
- * Clears localStorage, sessionStorage, and IndexedDB, then quits the app.
- */
 async function handleResetAllSettings() {
   resetting.value = true
   try {
@@ -117,9 +108,6 @@ async function handleResetAllSettings() {
   }
 }
 
-/**
- * Exports all settings from localStorage into a downloadable .xmclsettings file.
- */
 async function handleExportSettings() {
   try {
     const allLocalStorage: Record<string, any> = {}
@@ -165,9 +153,6 @@ async function handleExportSettings() {
   }
 }
 
-/**
- * Prompts the user to select a .xmclsettings file and imports the settings from it.
- */
 async function handleImportSettings() {
   try {
     const input = document.createElement('input')

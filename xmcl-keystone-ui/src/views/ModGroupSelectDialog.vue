@@ -10,7 +10,6 @@
     >
       <v-divider />
       <v-card-text class="overflow-auto pt-4">
-        <!-- Search bar for filtering groups (only shown when not creating new) -->
         <v-text-field
           v-if="!creatingNew"
           v-model="searchQuery"
@@ -24,7 +23,6 @@
           class="mb-2"
         />
 
-        <!-- New group name input (shown when creating new) -->
         <v-expand-transition>
           <div v-if="creatingNew" class="mb-4">
             <v-text-field
@@ -70,7 +68,6 @@
 
           <v-divider v-if="filteredGroups.length > 0" class="mb-2" />
 
-          <!-- Existing groups (filtered and sorted) -->
           <div
             v-if="filteredGroups.length > 0"
             class="overflow-auto max-h-[300px]"
@@ -91,14 +88,12 @@
 </v-list-item>
           </div>
 
-          <!-- No groups message -->
           <v-list-item v-else-if="Object.keys(groups).length === 0">
             <v-list-item-subtitle class="text-center">
                 {{ t('mod.noGroupsYet') }}
               </v-list-item-subtitle>
 </v-list-item>
 
-          <!-- No results message -->
           <v-list-item v-else>
             <v-list-item-subtitle class="text-center">
                 {{ t('mod.noGroupsFound') }}
@@ -154,7 +149,6 @@ const groupModCounts = computed(() => parameter.value?.groupModCounts || {})
 const countLabel = computed(() => parameter.value?.countLabel || ((count: number) => t('mod.mods', { count })))
 const onApplyShared = computed(() => parameter.value?.onApplyShared)
 
-// Filter and sort groups alphabetically
 const filteredGroups = computed(() => {
   const query = searchQuery.value?.toLowerCase().trim()
   let filtered = Object.entries(groups.value)

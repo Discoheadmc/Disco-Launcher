@@ -1,22 +1,4 @@
 /* eslint-disable no-case-declarations */
-/*
- * Licensed to the Apache Software Foundation (ASF) under one
- * or more contributor license agreements.  See the NOTICE file
- * distributed with this work for additional information
- * regarding copyright ownership.  The ASF licenses this file
- * to you under the Apache License, Version 2.0 (the
- * "License"); you may not use this file except in compliance
- * with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied.  See the License for the
- * specific language governing permissions and limitations
- * under the License.
- */
 
 export interface ArtifactVersion {
   majorVersion?: number
@@ -82,7 +64,6 @@ export function parseVersion(version: string): ArtifactVersion {
   if ((part1.indexOf('.') === -1) && !part1.startsWith('0')) {
     majorVersion = tryParseInt(part1)
     if (majorVersion === undefined) {
-      // qualifier is the whole version, including "-"
       qualifier = version
       buildNumber = undefined
     }
@@ -115,13 +96,11 @@ export function parseVersion(version: string): ArtifactVersion {
       fallback = isDigits(qualifier)
     }
 
-    // string tokenizer won't detect these and ignores them
     if (part1.indexOf('..') !== -1 || part1.startsWith('.') || part1.endsWith('.')) {
       fallback = true
     }
 
     if (fallback) {
-      // qualifier is the whole version, including "-"
       qualifier = version
       majorVersion = undefined
       minorVersion = undefined
@@ -150,7 +129,6 @@ function getNextIntegerToken(tok: string[]) {
 }
 
 function tryParseInt(s: string): number | undefined {
-  // for performance, check digits instead of relying later on catching NumberFormatException
   if (!isDigits(s)) {
     return undefined
   }
@@ -180,20 +158,19 @@ class IntItem implements Item {
   type = Type.INT
   compareTo(item: Item): number {
     if (item === undefined) {
-      return (this.value === 0) ? 0 : 1 // 1.0 === 1, 1.1 > 1
+      return (this.value === 0) ? 0 : 1
     }
 
     switch (item.type) {
       case Type.INT:
         const itemValue = (item as IntItem).value
         return this.value - itemValue
-        // return (this.value < itemValue) ? -1 : ((this.value === itemValue) ? 0 : 1)
 
       case Type.STRING:
-        return 1 // 1.1 > 1-sp
+        return 1
 
       case Type.LIST:
-        return 1 // 1.1 > 1-1
+        return 1
 
       default:
         throw new Error('invalid item: ' + item)
@@ -214,17 +191,17 @@ class ListItem implements Item {
   compareTo(item: Item): number {
     if (item === undefined) {
       if (this.value.length === 0) {
-        return 0 // 1-0 = 1- (normalize) = 1
+        return 0
       }
       const first = this.value[0]
       return first.compareTo(undefined)
     }
     switch (item.type) {
       case Type.INT:
-        return -1 // 1-1 < 1.0.x
+        return -1
 
       case Type.STRING:
-        return 1 // 1-1 > 1-sp
+        return 1
 
       case Type.LIST:
         const left = [...this.value]
@@ -234,7 +211,6 @@ class ListItem implements Item {
           const l = left.length !== 0 ? left.shift() : undefined
           const r = right.length !== 0 ? right.shift() : undefined
 
-          // if this is shorter, then invert the compare and mul with -1
           const result = l === undefined ? (r === undefined ? 0 : -1 * r.compareTo(l)) : l.compareTo(r)
 
           if (result !== 0) {
@@ -253,7 +229,6 @@ class ListItem implements Item {
     for (let i = this.value.length - 1; i >= 0; i--) {
       const lastItem = this.value[i]
       if (lastItem.isNull()) {
-        // remove null trailing items: 0, "", empty list
         this.value.splice(i, 1)
       } else if (!(lastItem instanceof ListItem)) {
         break
@@ -282,18 +257,17 @@ class StringItem implements Item {
 
   compareTo(item: Item): number {
     if (!item) {
-      // 1-rc < 1, 1-ga > 1
       return StringItem.compre(StringItem.comparableQualifier(this.value), StringItem.RELEASE_VERSION_INDEX)
     }
     switch (item.type) {
       case Type.INT:
-        return -1 // 1.any < 1.1 ?
+        return -1
 
       case Type.STRING:
         return StringItem.compre(StringItem.comparableQualifier(this.value), StringItem.comparableQualifier((item as StringItem).value))
 
       case Type.LIST:
-        return -1 // 1.any < 1-1
+        return -1
 
       default:
         throw new Error('invalid item: ' + item)
@@ -302,7 +276,6 @@ class StringItem implements Item {
 
   constructor(readonly value: string, followedByDigit: boolean) {
     if (followedByDigit && value.length === 1) {
-      // a1 = alpha-1, b1 = beta-1, m1 = milestone-1
       switch (value.charAt(0)) {
         case 'a':
           value = 'alpha'
@@ -452,24 +425,6 @@ export class VersionRange {
   constructor(readonly recommendedVersion: ArtifactVersion | undefined, readonly restrictions: Restriction[]) {
   }
 
-  /**
-   * <p>
-   * Create a version range from a string representation
-   * </p>
-   * Some spec examples are:
-   * <ul>
-   * <li><code>1.0</code> Version 1.0</li>
-   * <li><code>[1.0,2.0)</code> Versions 1.0 (included) to 2.0 (not included)</li>
-   * <li><code>[1.0,2.0]</code> Versions 1.0 to 2.0 (both included)</li>
-   * <li><code>[1.5,)</code> Versions 1.5 and higher</li>
-   * <li><code>(,1.0],[1.2,)</code> Versions up to 1.0 (included) and 1.2 or higher</li>
-   * </ul>
-   *
-   * @param spec string representation of a version or version range
-   * @return a new {@link VersionRange} object that represents the spec
-   * @throws Error
-   *
-   */
   static createFromVersionSpec(spec: string): VersionRange | undefined {
     if (spec === undefined) {
       return undefined
@@ -573,25 +528,8 @@ export class VersionRange {
     return restriction
   }
 
-  // public String toString() {
-  //     if (recommendedVersion !== null) {
-  //         return recommendedVersion.toString();
-  //     }
-  //     else {
-  //         StringBuilder buf = new StringBuilder();
-  //         for (Iterator < Restriction > i = restrictions.iterator(); i.hasNext(); )
-  //         {
-  //             Restriction r = i.next();
 
-  //             buf.append(r.toString());
 
-  //             if (i.hasNext()) {
-  //                 buf.append(',');
-  //             }
-  //         }
-  //         return buf.toString();
-  //     }
-  // }
 
   public containsVersion(version: ArtifactVersion): boolean {
     for (const restriction of this.restrictions) {

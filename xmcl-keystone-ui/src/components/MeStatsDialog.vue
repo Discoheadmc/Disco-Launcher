@@ -1,9 +1,4 @@
 <template>
-  <!-- Disco: play statistics panel for the "My stuff" page. A short, flat
-       summary of what the user actually played: total time, the three biggest
-       instances with a proportion bar, and the most recent one. Everything
-       comes from the shared instance state, so it refreshes the moment a new
-       session is recorded. -->
   <v-dialog
     v-model="open"
     max-width="520px"
@@ -32,7 +27,6 @@
       </div>
       <v-divider />
 
-      <!-- Empty state: nothing has been played yet. -->
       <div
         v-if="played.length === 0"
         class="stats__empty"
@@ -43,7 +37,6 @@
       </div>
 
       <template v-else>
-        <!-- Totals -->
         <div class="stats__totals">
           <div class="stats__total">
             <div class="stats__total-label">{{ t('instance.playtime') }}</div>
@@ -63,7 +56,6 @@
         </div>
         <v-divider />
 
-        <!-- Top three, with a share bar -->
         <div class="stats__body">
           <div
             v-for="row in top"
@@ -90,7 +82,6 @@
         </div>
         <v-divider />
 
-        <!-- Most recent -->
         <div class="stats__recent">
           <div class="text-caption stats__total-label">
             {{ t('instance.lastPlayed') }}
@@ -137,18 +128,15 @@ const { t } = useI18n()
 const open = defineModel<boolean>()
 const { instances } = injection(kInstances)
 
-/** One row of the panel: an instance plus its humanized play time. */
 interface StatsRow {
   path: string
   name: string
   instance: any
   ms: number
   text: string
-  /** Share of the total time, 0-100. */
   share: number
 }
 
-/** Humanize a millisecond span using the existing duration keys. */
 function humanize(ms: number): string {
   const [text, value, unit] = getHumanizeDuration(ms)
   switch (unit) {
@@ -163,7 +151,6 @@ function humanize(ms: number): string {
   }
 }
 
-/** Only instances that were actually played count towards the statistics. */
 const played = computed<StatsRow[]>(() => {
   const list = instances.value
     .filter(i => (i.playtime ?? 0) > 0)
@@ -176,7 +163,6 @@ const played = computed<StatsRow[]>(() => {
   return list
 })
 
-/** A "session" is an instance that has ever been started. */
 const sessions = computed(() =>
   instances.value.filter(i => (i.lastPlayedDate ?? 0) > 0).length,
 )

@@ -48,9 +48,7 @@ const { getCustomCss } = useService(ThemeServiceKey)
 
 async function toggleInstanceTheme(enabled: boolean) {
   if (enabled) {
-    // Create a deep copy of the current global theme
     const themeCopy = JSON.parse(JSON.stringify(currentTheme.value))
-    // Copy media files to instance theme folder
     if (themeCopy.backgroundImage?.url?.startsWith('http://launcher/theme-media/')) {
       try {
         const newMedia = await copyMediaFromGlobal(
@@ -78,7 +76,6 @@ async function toggleInstanceTheme(enabled: boolean) {
             const newMedia = await copyMediaFromGlobal(instancePath.value, music.url)
             newMusic.push(newMedia)
           } catch {
-            // Skip failed copies
           }
         }
       }
@@ -86,12 +83,10 @@ async function toggleInstanceTheme(enabled: boolean) {
     }
     instanceTheme.value = themeCopy
     await saveTheme()
-    // Seed the instance's custom CSS from the global one so it starts identical.
     try {
       const globalCss = await getCustomCss()
       if (globalCss) await setCustomCss(globalCss)
     } catch {
-      // ignore — instance simply starts with empty custom CSS
     }
   } else {
     await clearTheme()
@@ -102,7 +97,6 @@ function onSave() {
   saveTheme()
 }
 
-// Gamepad X on the appearance tab toggles the per-instance theme.
 useGamepadAction('X', {
   label: () => t('setting.instanceTheme.name'),
   handler: () => toggleInstanceTheme(!instanceTheme.value),

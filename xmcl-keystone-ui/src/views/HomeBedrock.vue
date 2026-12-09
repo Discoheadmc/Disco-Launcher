@@ -8,7 +8,6 @@
       {{ t('instances.editionBedrock') }}
     </div>
 
-    <!-- Not supported on this platform -->
     <template v-if="!supported">
       <v-alert
         data-testid="home-bedrock-unsupported"
@@ -21,9 +20,7 @@
       </v-alert>
     </template>
 
-    <!-- Supported -->
     <template v-else>
-      <!-- Requires a Minecraft license on the signed-in Microsoft account -->
       <v-alert
         v-if="!hasMinecraftLicense"
         data-testid="home-bedrock-license-required"

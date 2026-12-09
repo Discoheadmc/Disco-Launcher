@@ -116,7 +116,6 @@ async function loadLinkagePreview(options: NonNullable<typeof parameter.value>) 
     const preview = await previewModrinthLinkage(options.instancePath, options.files, options.strictMode)
     if (requestId === linkagePreviewRequest) linkagePreview.value = preview
   } catch {
-    // Best-effort preview; publishing itself will still surface real errors.
   } finally {
     if (requestId === linkagePreviewRequest) linkagePreviewLoading.value = false
   }

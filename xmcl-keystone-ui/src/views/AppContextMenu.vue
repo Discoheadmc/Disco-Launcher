@@ -112,9 +112,6 @@ const submenuIcon = computed(() => isRtl.value ? 'arrow_left' : 'arrow_right')
 
 const { x, y, items, shown, generation } = useContextMenuData()
 
-// When at least one item declares a section, only render a divider between
-// items belonging to different sections. Otherwise fall back to the legacy
-// behavior of a divider between every item.
 const hasSections = computed(() => items.value.some((i) => i.section !== undefined))
 function showDividerAfter(index: number) {
   if (!hasSections.value) return true

@@ -355,7 +355,6 @@ describe('InstanceInstallService progressive installation', () => {
     await expect(f.service.installInstanceFiles({
       path: f.instancePath, upstream, files: [next],
     })).rejects.toThrow('offline')
-    // Simulate a durable newer plan whose older-profile rewrite was interrupted.
     await ensureDir(older.state.workspace)
     await writeJson(older.path, older.state)
     mockedDownload.mockClear()
@@ -583,7 +582,6 @@ describe('InstanceInstallService progressive installation', () => {
     const blocked = f.file('mods/blocked.jar')
     mockedDownload.mockImplementation(async (downloads, finished) => {
       await Promise.all(downloads.map(download => f.materialize(download, finished)))
-      // A directory created after preparation prevents renaming this file.
       await ensureDir(join(f.instancePath, blocked.path))
     })
 
@@ -658,7 +656,6 @@ describe('InstanceInstallService progressive installation', () => {
     mockedDownload.mockImplementation(async (downloads, finished, signal) => {
       downloadSignal = signal
       started.resolve()
-      // Model IO already in flight when abort arrives: it still has to settle.
       await releaseWriter.promise
       await f.materialize(downloads[0], finished)
       events.push('writer settled')
@@ -671,8 +668,6 @@ describe('InstanceInstallService progressive installation', () => {
     const instanceLock = f.mutex.of(LockKey.instance(f.instancePath))
     expect(instanceLock.isLocked()).toBe(false)
     let handlerResults: Array<void | Promise<void>> = []
-    // Match InstanceService.deleteInstance: cancel waiters, signal handlers,
-    // then await their writers while holding the same instance mutex as commit.
     const removing = f.mutex.of(LockKey.instanceRemove(f.instancePath)).runExclusive(async () => {
       instanceLock.cancel()
       handlerResults = [...f.removeHandlers].map(handler => handler())

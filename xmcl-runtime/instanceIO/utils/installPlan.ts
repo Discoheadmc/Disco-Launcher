@@ -23,11 +23,6 @@ export function hasInstallWork(state: InstanceInstallLock) {
   return activeInstallFiles(state).length > 0 || activeInstallFiles(state, true).length > 0
 }
 
-/**
- * Transfer overlapping ownership, including old filenames of the same project.
- * Persist the new plan before these older revisions so interrupted registration
- * can safely replay the transfer on resume.
- */
 export function supersedeInstallPlans(
   incoming: InstanceInstallLock,
   previous: Array<{ path: string; state: InstanceInstallLock }>,

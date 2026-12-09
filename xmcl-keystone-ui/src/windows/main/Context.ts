@@ -164,10 +164,6 @@ export default defineComponent({
 
     const latestMinecraftVersion = useMinecraftLatestRelease()
     provide(kLatestMinecraftVersion, latestMinecraftVersion)
-    // Disco: warm the Minecraft version metadata as soon as the window opens.
-    // It used to load only when a version picker mounted, so opening "create
-    // instance" on a cold start showed an empty version field until the fetch
-    // landed.
     warmMinecraftVersions(latestMinecraftVersion)
     provide(kJavaContext, java)
     provide(kSettingsState, settings)
@@ -210,16 +206,8 @@ export default defineComponent({
     provide(kTheme, theme)
     const surfaceTokens = useSurfaceTokens()
     provide(kSurfaceTokens, surfaceTokens)
-    // Disco: gray surface colors (background/card/input/border) stored in the
-    // theme and applied live through Vuetify's surface color + the surface
-    // tokens. Absent block = today's default look. Passed as arguments
-    // (not injected) because this runs inside Context's own setup.
     useSurfaceColorsSync(theme, surfaceTokens)
 
-    // Disco (task 5): the "Rounded Corners" theme setting was removed — the
-    // minimal Prism-style design defines its corner rounding in fixed surface
-    // tokens. The radii are always the defaults now; the old on/off token
-    // plumbing (which zeroed every radius when disabled) is gone.
     surfaceTokens.radius.value = DEFAULT_SURFACE_RADIUS
     surfaceTokens.dialogRadius.value = DEFAULT_SURFACE_DIALOG_RADIUS
     surfaceTokens.menuItemRadius.value = DEFAULT_SURFACE_MENU_ITEM_RADIUS

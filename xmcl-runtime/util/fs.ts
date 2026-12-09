@@ -57,27 +57,13 @@ export function validateSha256(path: string, sha256: string) {
   return checksum(path, 'sha256').then(s => s === sha256, () => false)
 }
 
-/**
- * This copy will not replace existed files.
- */
 export async function copyPassively(src: string, dest: string, filter: (name: string) => boolean = () => true) {
-  // Skip Windows reserved entries (pagefile.sys, System Volume Information, …).
-  // These are kernel-locked and only ever reachable when src walks a drive
-  // root — copying them is never the user's intent.
   if (isWindowsReservedName(src)) { return }
   const s = await stat(src).catch(() => { })
   if (!s) { return }
   if (!filter(src)) { return }
   if (s.isDirectory()) {
     await ensureDir(dest)
-    // Broken junctions / reparse points / locked directories surface as
-    // Windows `UNKNOWN` (or EBUSY/EACCES/EPERM/EIO) inside `readdir` or
-    // any subsequent `realpath`/`stat`/`copyFile` syscall the walker
-    // makes. A single broken `libraries` junction was emitting 370
-    // untyped `Error: UNKNOWN realpath` events for one user on 0.56.7
-    // because every recursive descent retried the same path and each
-    // rejected promise became an unhandledRejection. Catch and skip
-    // here so the walker degrades gracefully instead of storming.
     const children = await readdir(src).catch((e: any) => {
       if (e && (e.code === 'UNKNOWN' || e.code === 'EBUSY' ||
         e.code === 'EACCES' || e.code === 'EPERM' || e.code === 'EIO')) {
@@ -101,9 +87,6 @@ export async function copyPassively(src: string, dest: string, filter: (name: st
   }
 }
 
-/**
- * This link will not replace existed files.
- */
 export async function linkPassively(src: string, dest: string, filter: (name: string) => boolean = () => true) {
   const s = await stat(src).catch(() => { })
   if (!s) { return }
@@ -137,20 +120,6 @@ export async function linkPassively(src: string, dest: string, filter: (name: st
   }
 }
 
-/**
- * Perform symbolic link from `srcPath` to `destPath`.
- *
- * Throws if neither `symlink('dir')` nor (on Windows) `symlink('junction')`
- * succeeds. The thrown error is annotated with `junction`, `srcExists` and
- * `destExists` so the runtime telemetry sink can categorise failures.
- *
- * Callers that need a non-symlink fallback (hardlink walk / byte copy)
- * should use {@link linkOrCopyDirectory} instead — but only when the
- * resulting semantics are acceptable for their use case (e.g. read-mostly
- * assets). Do *not* use the fallback for live, mutable data such as
- * Minecraft saves: per-file hardlinks and copies will silently diverge
- * from the source when the game writes new files (see #1428 / #1434).
- */
 export async function linkDirectory(srcPath: string, destPath: string, logger: Logger) {
   try {
     await symlink(srcPath, destPath, 'dir')
@@ -172,29 +141,11 @@ export async function linkDirectory(srcPath: string, destPath: string, logger: L
   }
 }
 
-/**
- * Like {@link linkDirectory} but falls back to a per-file hardlink walk and
- * finally to a byte copy when symlink + junction are both denied (typically
- * Windows users without admin / Developer Mode — issue #1428).
- *
- * **Only use this for read-mostly content** (e.g. mods, resourcepacks,
- * launcher-managed asset folders). The hardlink/copy fallbacks do not
- * propagate newly-created files from `srcPath` to `destPath`, so they are
- * unsafe for live, mutable data such as Minecraft worlds.
- *
- * On success the returned error annotations (`junction`,
- * `linkFallbackFailed`, `srcExists`, `destExists`) are stamped on the
- * thrown error so the runtime telemetry sink can distinguish genuine hard
- * failures from the EPERM noise the fallback neutralises.
- */
 export async function linkOrCopyDirectory(srcPath: string, destPath: string, logger: Logger) {
   try {
     return await linkDirectory(srcPath, destPath, logger)
   } catch (e: any) {
     if (process.platform !== 'win32') throw e
-    // Only fall back on the permission-denied family that the symlink path
-    // would have raised. Anything else (ENOENT, EBUSY, ...) is a real bug
-    // and should surface unchanged.
     if (!isSystemError(e) || (e.code !== EPERM_ERROR && e.code !== 'EISDIR')) {
       throw e
     }
@@ -253,9 +204,6 @@ async function isSameFile(file1: string, file2: string) {
 }
 
 
-/**
- * Perform hard link or copy file from `from` to `to`.
- */
 export function linkOrCopyFile(from: string, to: string) {
   const onLinkFileError = async (e: unknown, copied: boolean) => {
     if (isSystemError(e) && e.code === 'EEXIST') {
@@ -304,17 +252,8 @@ export async function linkWithTimeoutOrCopy(from: string, to: string, timeout = 
   }
 }
 
-/**
- * No such file or directory: Commonly raised by fs operations to indicate that a component
- * of the specified pathname does not exist. No entity (file or directory) could be found
- * by the given path
- */
 export const ENOENT_ERROR = 'ENOENT'
 
-/**
- * Operation not permitted. An attempt was made to perform an operation that requires
- * elevated privileges.
- */
 export const EPERM_ERROR = 'EPERM'
 
 export function handleOnlyNotFound(e: unknown) {
@@ -336,18 +275,15 @@ export async function hardLinkFiles(root: string, to: string) {
   const instanceStat = await stat(to).catch(handleOnlyNotFound)
 
   if (!rootStat && instanceStat) {
-    // no root, copy current to root
     return await linkOrCopyFile(to, root)
   }
 
   if (!instanceStat) {
     await ensureFile(root)
-    // no instance, copy root to instance
     return await linkOrCopyFile(root, to)
   }
 
   if (rootStat?.ino !== instanceStat.ino) {
-    // different, copy root to instance
     await unlink(to).catch(handleOnlyNotFound)
     return await linkOrCopyFile(root, to)
   }

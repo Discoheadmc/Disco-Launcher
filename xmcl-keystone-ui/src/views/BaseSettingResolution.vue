@@ -77,23 +77,19 @@ import { useMonitorItems } from '@/composables/monitor'
 const { t } = useI18n()
 const { isGlobalResolution, resetResolution, resolution } = injection(InstanceEditInjectionKey)
 
-// Helper function to navigate to global settings
 const { push } = useRouter()
 const gotoSetting = () => {
   push('/setting')
 }
 
-// Resolution presets
 const resolutionPresets = useResolutionPresets()
 
-// Resolution controls
 const resolutionFullscreen = ref(resolution.value?.fullscreen)
 const resolutionWidth = ref(resolution.value?.width)
 const resolutionHeight = ref(resolution.value?.height)
 const resolutionMonitor = ref(resolution.value?.monitor ?? '')
 const monitorItems = useMonitorItems()
 
-// Watch for changes in the global resolution setting
 watch(
   () => resolution.value,
   (newValue) => {
@@ -107,7 +103,6 @@ watch(
   { immediate: true },
 )
 
-// Update resolution when controls change
 watch([resolutionFullscreen, resolutionWidth, resolutionHeight, resolutionMonitor], ([full, w, h, monitor]) => {
   if (!full && !w && !h && !monitor) {
     resolution.value = undefined
@@ -121,8 +116,6 @@ watch([resolutionFullscreen, resolutionWidth, resolutionHeight, resolutionMonito
   }
 })
 
-// Resolution preset selector – use a stable string key so v-select can match
-// the current width/height back to a list entry.
 const resolutionPresetItems = computed(() => resolutionPresets.value.map(p => ({
   text: p.text,
   key: `${p.value.width ?? ''}x${p.value.height ?? ''}`,

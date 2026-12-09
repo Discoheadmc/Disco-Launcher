@@ -108,8 +108,6 @@ const { t } = useI18n()
 const { showItemInDirectory } = useService(BaseServiceKey)
 const { java, status: javaStatus } = injection(kInstanceJava)
 
-// Mirror the BaseSettingJava hero: when auto-resolution finds no compatible
-// Java, tell the user instead of leaving the subtitle blank.
 const autoIssue = computed<'none' | 'no-java' | 'no-match'>(() => {
   const stat = javaStatus.value
   if (!stat) return 'none'

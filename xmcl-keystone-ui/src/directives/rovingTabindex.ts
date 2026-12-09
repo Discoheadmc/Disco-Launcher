@@ -1,31 +1,9 @@
 import { ObjectDirective } from 'vue'
 
-/**
- * Roving-tabindex directive for ARIA toolbar / listbox-like groups.
- *
- * Bind it to a container element to:
- * - Make the whole group a single Tab stop (only one descendant has
- *   `tabindex="0"`; siblings are kept at `tabindex="-1"`).
- * - Move focus among descendants with Arrow keys / Home / End.
- *
- * Nesting is supported: an inner element bound with the directive becomes
- * its own group, and its descendants are excluded from the outer group's
- * navigation. This lets you have arrow-loops-inside / Tab-jumps-between.
- *
- * Usage:
- *
- *   <div v-roving-tabindex>...</div>                  // both axes, wraps
- *   <div v-roving-tabindex="'horizontal'">...</div>   // arrows: left/right
- *   <div v-roving-tabindex="'vertical'">...</div>     // arrows: up/down
- *   <div v-roving-tabindex="{ orientation: hRef }">  // reactive orientation
- *
- * Skip an individual descendant by giving it `data-roving-skip`.
- */
 export type RovingOrientation = 'horizontal' | 'vertical' | 'both'
 
 export interface RovingTabindexOptions {
   orientation?: RovingOrientation
-  /** Wrap focus at the ends. Default true. */
   wrap?: boolean
 }
 
@@ -68,10 +46,6 @@ function isHidden(el: HTMLElement): boolean {
   return el.offsetParent === null && getComputedStyle(el).position !== 'fixed'
 }
 
-/**
- * Returns true if `el` belongs to the group rooted at `root`, i.e. there is
- * no nested roving-tabindex root between `el` and `root`.
- */
 function belongsToGroup(el: HTMLElement, root: HTMLElement): boolean {
   return el.closest(ROOT_SELECTOR) === root
 }
@@ -104,9 +78,6 @@ export const vRovingTabindex: ObjectDirective<HTMLElement, Binding> = {
     function onKeydown(e: KeyboardEvent) {
       const horizontal = options.orientation === 'horizontal' || options.orientation === 'both'
       const vertical = options.orientation === 'vertical' || options.orientation === 'both'
-      // In RTL, ArrowLeft visually moves to the next item, ArrowRight to
-      // the previous. WAI-ARIA Authoring Practices recommends mirroring
-      // horizontal arrow keys so navigation follows the visible layout.
       const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
       const prevHorizontalKey = rtl ? 'ArrowRight' : 'ArrowLeft'
       const nextHorizontalKey = rtl ? 'ArrowLeft' : 'ArrowRight'
@@ -122,8 +93,6 @@ export const vRovingTabindex: ObjectDirective<HTMLElement, Binding> = {
       if (!target) return
       const tag = target.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) return
-      // Only handle if the focused element belongs to *this* group (not a
-      // nested group). Outer listeners will be skipped via stopPropagation.
       if (!belongsToGroup(target, el)) return
 
       const items = getItems(el)
@@ -171,7 +140,6 @@ export const vRovingTabindex: ObjectDirective<HTMLElement, Binding> = {
 
     instances.set(el, { options, onKeydown, onFocusin, observer, refreshFrame })
 
-    // Seed initial tabindex state after the DOM settles.
     queueMicrotask(scheduleRefresh)
   },
 

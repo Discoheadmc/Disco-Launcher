@@ -14,8 +14,6 @@ import {
   TextureLoader, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 
-// TODO: fix this after refactor halo
-// TODO: verify RGBAFormat vs RGBFormat
 window.THREE = {
   LinearFilter,
   WebGLRenderTarget,
@@ -57,11 +55,6 @@ export default defineComponent({
         effect?.setOptions?.({ lightTheme: dark ? 0 : 1 })
       })
     })
-    // Disco (memory): Vanta's WebGL effect owns a render loop, a WebGL
-    // context and two float render targets. Without an explicit destroy the
-    // requestAnimationFrame loop keeps running after the background type
-    // switches away from Halo (or the theme unmounts it), holding that GPU
-    // memory and the WebGL context for the rest of the session.
     onBeforeUnmount(() => {
       stopThemeWatch?.()
       effect?.destroy?.()

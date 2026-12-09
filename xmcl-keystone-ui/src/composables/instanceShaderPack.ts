@@ -56,7 +56,6 @@ export function useInstanceShaderPacks(instancePath: Ref<string>, runtime: Ref<R
       const neoforge = m.neoforge
       const fabric = m.fabric
       if (forge) {
-        // optifine in forge
         if (forge.modid?.toLowerCase() === 'optifine') {
           return true
         }
@@ -65,7 +64,6 @@ export function useInstanceShaderPacks(instancePath: Ref<string>, runtime: Ref<R
         if (neoforge.modid?.toLowerCase() === 'oculus' || neoforge.modid?.toLowerCase() === 'iris') return true
       } else if (fabric) {
         if (fabric instanceof Array) {
-          // optifine fabric or iris
           if (fabric.some(f => f.id === 'optifabric' || f.id === 'iris')) return true
         } else {
           if (fabric.id === 'optifabric' || fabric.id === 'iris') return true

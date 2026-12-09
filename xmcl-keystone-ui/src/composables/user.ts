@@ -29,8 +29,6 @@ export function useUserContext() {
       const userProfile = this.users[userId]
       if (!userProfile) return
       const instance = { textures: { SKIN: { url: '' } }, ...profile }
-      // Replace the entire user object so the computed chain propagates
-      // through the shallowRef (same object reference === no reactivity)
       this.users[userId] = {
         ...userProfile,
         profiles: {
@@ -45,12 +43,6 @@ export function useUserContext() {
     }
 
     override userProfile(user: UserProfile) {
-      // MUST replace the user object entirely (not mutate in-place).
-      // The state is a shallowRef; triggerRef(state) forces `userProfile`
-      // computed to re-run, but if it returns the same object reference,
-      // Vue won't propagate to dependents like `gameProfile`.
-      // By creating a new object, the computed returns a fresh reference
-      // and the entire reactive chain updates correctly.
       if (this.users[user.id]) {
         const current = this.users[user.id]
         this.users[user.id] = {
@@ -77,7 +69,6 @@ export function useUserContext() {
 
   watch(userProfile, (profile) => {
     if (profile === NO_USER_PROFILE) {
-      // Select the first user
       const first = users.value[0]
       if (first) {
         select(first.id)
@@ -88,7 +79,6 @@ export function useUserContext() {
   watch(state, (s) => {
     if (!s) return
     if (userProfile.value === NO_USER_PROFILE) {
-      // Select the first user
       const first = users.value[0]
       if (first) {
         select(first.id)

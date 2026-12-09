@@ -23,9 +23,6 @@ export const ALL_PARAMS: ParamSerializer<any> = (...pararms) => JSON.stringify(p
 
 const InstanceSymbol = Symbol('InstanceSymbol')
 
-/**
- * A service method decorator to make sure this service will acquire mutex to run, ensuring the mutual exclusive.
- */
 export function Lock<T extends AbstractService>(key: (string | string[] | MutexSerializer<T>)) {
   return function (target: T, propertyKey: string, descriptor: PropertyDescriptor) {
     const method = descriptor.value as Function
@@ -62,10 +59,6 @@ export function Lock<T extends AbstractService>(key: (string | string[] | MutexS
   }
 }
 
-/**
- * A service method decorator to make sure this service call should run in singleton -- no second call at the time.
- * The later call will wait the first call end and return the first call result.
- */
 export function Singleton<T extends AbstractService>(param: ParamSerializer<T> = IGNORE_PARAMS) {
   return function (target: T, propertyKey: string, descriptor: PropertyDescriptor) {
     if (!Reflect.has(target, InstanceSymbol)) {
@@ -119,11 +112,6 @@ export function getServiceKey<T extends Function>(target: T): ServiceKey<T> & st
   return Reflect.get(target, 'ServiceKey') as any
 }
 
-/**
- * The base class of a service.
- *
- * The service is a stateful object has life cycle. It will be created when the launcher program start, and destroied
- */
 export abstract class AbstractService extends EventEmitter {
   private initializeSignal: PromiseSignal<void> | undefined
   protected logger: Logger
@@ -143,26 +131,12 @@ export abstract class AbstractService extends EventEmitter {
     return super.emit(event, ...args)
   }
 
-  /**
-   * Return the path under the config root
-   */
   protected getAppDataPath: (...args: string[]) => string = (...args) => join(this.app.appDataPath, ...args)
 
-  /**
-   * Return the path under .minecraft folder
-   */
   protected getMinecraftPath: (...args: string[]) => string = (...args) => join(this.app.minecraftDataPath, ...args)
 
-  /**
-   * The path of .minecraft
-   */
   protected get minecraftPath() { return this.app.minecraftDataPath }
 
-  /**
-   * If the service does not initialize yet, it will load and wait the service initialization.
-   *
-   * If the service already initialized or initializing, it will wait the service initialization end.
-   */
   async initialize(): Promise<void> {
     if (!this.initializeSignal) {
       this.initializeSignal = createPromiseSignal()

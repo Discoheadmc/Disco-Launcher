@@ -1,6 +1,5 @@
 <template>
   <v-card flat class="task-dialog flex flex-col overflow-hidden min-h-[280px] max-w-full">
-    <!-- Header -->
     <div class="task-dialog__header flex items-center gap-3 px-5 py-4 flex-grow-0">
       <div class="task-dialog__icon flex items-center justify-center rounded-xl">
         <v-icon size="22" color="primary">task_alt</v-icon>
@@ -29,7 +28,6 @@
       </v-btn>
     </div>
 
-    <!-- Tabs -->
     <v-tabs v-model="tab" align-tabs="start" density="compact" class="px-3 flex-grow-0 min-h-10">
       <v-tab :value="0" class="text-none font-semibold">
         <v-icon start size="18">list_alt</v-icon>
@@ -59,10 +57,8 @@
     </v-tabs>
     <v-divider />
 
-    <!-- Body -->
     <v-card-text class="visible-scroll flex-1 overflow-auto pa-0">
       <v-tabs-window v-model="tab">
-        <!-- Tasks tab -->
         <v-tabs-window-item :value="0">
           <div
             v-if="tasks.length === 0"
@@ -83,9 +79,7 @@
           </v-list>
         </v-tabs-window-item>
 
-        <!-- Connections tab -->
         <v-tabs-window-item :value="1">
-          <!-- Network summary -->
           <div v-if="poolCount > 0" class="px-4 pt-4 pb-2">
             <div class="grid grid-cols-3 gap-2">
               <div class="task-dialog__stat">
@@ -217,7 +211,6 @@
       </v-tabs-window>
     </v-card-text>
 
-    <!-- Footer -->
     <v-divider />
     <v-card-actions class="px-4 py-2 flex-grow-0">
       <v-spacer />

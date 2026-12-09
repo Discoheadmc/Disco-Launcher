@@ -27,11 +27,6 @@ export const pluginOfficialUserApi: LauncherAppPlugin = async (app) => {
   const headers = {}
 
   const system = new MicrosoftAccountSystem(logger,
-    // app.fetch resolves to Electron's net.fetch (with an undici fallback)
-    // -- neither path applies retry interceptors. Compose retry on top via
-    // withRetry() so that 408/425/429/5xx from Microsoft endpoints are
-    // retried with Retry-After honored, regardless of which underlying
-    // HTTP stack handles the call. See issue #1445 / PR #1447.
     new MicrosoftAuthenticator({
       fetch: withRetry((...args) => app.fetch(...args)),
       xboxDeviceTokenStorage: {
@@ -80,7 +75,7 @@ export const pluginOfficialUserApi: LauncherAppPlugin = async (app) => {
       },
       async (directRedirectToLauncher) => {
         const port = await app.serverPort ?? 25555
-        directRedirectToLauncher = true // force to use localhost before the website is fixed
+        directRedirectToLauncher = true
         return (directRedirectToLauncher ? `http://localhost:${port}/auth` : `https://xmcl.app/auth?port=${port}`)
       },
       (response) => {

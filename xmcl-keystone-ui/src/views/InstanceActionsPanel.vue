@@ -17,9 +17,6 @@
       </div>
     </div>
 
-    <!-- Disco: the actions come from the shared source (useInstanceActions), so
-         the classic panel, the tooltip panel and the home card all offer the
-         same list in the same order with the same state rules. -->
     <template
       v-for="action in actions"
       :key="action.id"
@@ -64,11 +61,6 @@ import { useInstanceActions } from '@/composables/instanceActions'
 import { getInstanceIcon } from '@/util/favicon'
 import { injection } from '@/util/inject'
 
-// Disco: optional theme color dedicated to the launch button. Empty = the
-// button keeps its built-in hardcoded styling (default behavior preserved).
-// Bound directly (not via a global CSS variable) so it never depends on a
-// style tag that only exists while the settings page is mounted. The local
-// custom property also drives the hover tint in the scoped CSS below.
 const { launchButtonColor } = injection(kTheme)
 const launchBtnStyle = computed(() =>
   launchButtonColor.value
@@ -79,7 +71,6 @@ const launchBtnStyle = computed(() =>
 const { instance, path, name } = injection(kInstance)
 const { actions, favoriteOf } = useInstanceActions()
 
-// The install action must never be tinted by the custom launch color.
 const coloredActions = computed(() =>
   actions.value.map(a => (a.id === 'install' ? a : { ...a, style: launchBtnStyle.value })),
 )

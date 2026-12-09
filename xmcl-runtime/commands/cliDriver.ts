@@ -10,38 +10,20 @@ import { z } from 'zod'
 import { Logger } from '../infra'
 import { BackendCommandHost, createStdoutOutput } from './BackendCommandHost'
 
-/** Result of {@link runCli}. The driver leaves process exit decisions to the caller. */
 export interface CliRunResult {
-  /** True when argv contained a command (or help/version) and the driver handled it. */
   handled: boolean
-  /** Exit code suitable for `app.exit(...)`. 0 = success, non-zero = failure. */
   exitCode: number
-  /** Resolved parse output (useful for tests / observability). */
   parsed: ParsedCli
 }
 
 export interface RunCliOptions {
-  /** Pre-parsed argv. Defaults to `process.argv`. */
   argv?: ReadonlyArray<string>
-  /** Override the registry (defaults to host's). */
   registry?: CommandRegistry
-  /** Program name used in usage text. Defaults to 'xmcl'. */
   programName?: string
-  /** Override the logger. */
   logger?: Logger
-  /**
-   * Optional hook called after parsing succeeds and before dispatch. Lets
-   * the host fill in fields that require host-specific knowledge (e.g.
-   * counting mods on disk) without leaking that into the pure command.
-   */
   enrichInput?: (commandId: string, input: Record<string, unknown>) => Promise<Record<string, unknown>> | Record<string, unknown>
 }
 
-/**
- * Drive a single CLI invocation: parse argv, look up the command, execute
- * it through the {@link BackendCommandHost} and emit output. Errors are
- * caught and rendered in the format requested by `--json`.
- */
 export async function runCli(host: BackendCommandHost, opts: RunCliOptions = {}): Promise<CliRunResult> {
   const argv = opts.argv ?? process.argv
   const registry = opts.registry ?? host.registry
@@ -118,11 +100,6 @@ function printError(out: ReturnType<typeof createStdoutOutput>, commandId: strin
   }
 }
 
-/**
- * Quickly inspect argv to decide whether the launcher should suppress its
- * GUI. The check is conservative — it only returns `true` when a known
- * command name appears in argv. Used by the host to defer window creation.
- */
 export function shouldDeferWindow(argv: ReadonlyArray<string>, registry: CommandRegistry): boolean {
   const parsed = parseCli(argv, registry)
   if (parsed.globals.noWindow) return true

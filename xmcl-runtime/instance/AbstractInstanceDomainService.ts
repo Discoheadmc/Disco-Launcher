@@ -20,22 +20,11 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
     super(app)
   }
 
-  /**
-   * Get the global (shared) folder for this domain, e.g. `<gameData>/resourcepacks`.
-   */
   protected async getSharedDirectory() {
     const getPath = await this.app.registry.get(kGameDataPath)
     return getPath(this.domain)
   }
 
-  /**
-   * Legacy migration hook run on every `watch`.
-   *
-   * Historically the `resourcepacks`/`shaderpacks` folder could be a stale
-   * symlink to an obsolete location. Those are removed and replaced by a real
-   * directory. A link that intentionally points at the current global shared
-   * folder (created by {@link linkShared}) is preserved.
-   */
   async onMigrateLegacy(instancePath: string): Promise<void> {
     if (this.domain !== ResourceDomain.ResourcePacks && this.domain !== ResourceDomain.ShaderPacks) {
       return
@@ -44,7 +33,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
     const linkedPath = await readlinkSafe(destPath).catch(() => '')
     if (linkedPath) {
       const shared = await this.getSharedDirectory()
-      // Preserve an intentional link to the global shared folder.
       if (normalizeLinkTarget(linkedPath) === normalizeLinkTarget(shared)) {
         return
       }
@@ -53,21 +41,12 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
     }
   }
 
-  /**
-   * Whether the instance's domain folder is soft-linked to the global shared folder.
-   */
   async isLinked(instancePath: string): Promise<boolean> {
     const shared = await this.getSharedDirectory()
     const instanceDir = join(instancePath, this.domain)
     return isLinkTo(instanceDir, shared)
   }
 
-  /**
-   * Link the instance's domain folder to the global shared folder.
-   *
-   * If the folder already exists, its files are merged into the shared folder
-   * first, then the folder is replaced by a link.
-   */
   async linkShared(instancePath: string): Promise<void> {
     const shared = await this.getSharedDirectory()
     const instanceDir = join(instancePath, this.domain)
@@ -82,7 +61,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
       return
     }
 
-    // Existing folder: merge its files into the shared folder.
     const files = await readdir(instanceDir)
     for (const name of files) {
       const filePath = join(instanceDir, name)
@@ -97,7 +75,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
       if (await missing(sharedFilePath)) {
         await rename(filePath, sharedFilePath)
       } else {
-        // Move to shared with a new name, preserving the extension.
         const ext = extname(name)
         const base = name.slice(0, name.length - ext.length)
         await rename(filePath, join(shared, `${base}-${Date.now()}${ext}`))
@@ -108,10 +85,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
     await linkDirectory(shared, instanceDir, this)
   }
 
-  /**
-   * Unlink the instance's domain folder from the global shared folder,
-   * restoring an empty real directory.
-   */
   async unlinkShared(instancePath: string): Promise<void> {
     const shared = await this.getSharedDirectory()
     const instanceDir = join(instancePath, this.domain)
@@ -125,10 +98,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
   async install({ files, path }: UpdateInstanceResourcesOptions) {
     this.log(`Install ${files.length} to ${path}/${this.domain}`)
     const dir = join(path, this.domain)
-    // Filter out undefined/null entries before fan-out — telemetry showed
-    // `basename` called with undefined on InstanceModsService.install when
-    // upstream callers passed sparse arrays. Surface the count instead of
-    // throwing a TypeError that obscures the real install result.
     const validFiles = files.filter((f): f is string => typeof f === 'string' && f.length > 0)
     if (validFiles.length !== files.length) {
       this.warn(new Error(`Dropping ${files.length - validFiles.length} invalid (non-string) entries from install request to ${dir}`))
@@ -162,10 +131,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
       }
     }))
 
-    // Local file imports carry no market metadata. Only resolve it here when the
-    // instance is NOT being watched (e.g. importing into a non-active instance):
-    // for a watched instance the renderer-driven refresh already resolves
-    // newly-added files, so doing it here too would be a duplicate lookup.
     const resourceManager = await this.app.registry.get(kResourceManager)
     if (!resourceManager.getWatched(dir)) {
       this.resolveMarketMetadata(dests).catch((e) => this.warn(e))
@@ -258,15 +223,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
     await this.app.shell.openDirectory(join(path, this.domain))
   }
 
-  /**
-   * Actively resolve modrinth/curseforge metadata for the given files by looking
-   * up the modrinth sha1 hash and the curseforge fingerprint, then persist the
-   * result keyed by sha1.
-   *
-   * Manual import (`install`) has no other active trigger, and the metadata is
-   * keyed by sha1 in the resource db, so it is applied even if the file has not
-   * been scanned into a live state yet.
-   */
   protected async resolveMarketMetadata(filePaths: string[]) {
     if (filePaths.length === 0) return
     const worker = await this.app.registry.getOrCreate(kResourceWorker)
@@ -278,7 +234,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
         ])
         return { path, sha1, fingerprint }
       } catch {
-        // Directory or unreadable file — nothing to fingerprint.
         return undefined
       }
     }))).filter((v): v is { path: string; sha1: string; fingerprint: number } => !!v)
@@ -390,9 +345,6 @@ export abstract class AbstractInstanceDomainService extends AbstractService {
           const result = await curseforgeClient.getFingerprintsMatchesByGameId(432, Object.keys(allPrints).map(v => parseInt(v, 10))).catch((e) => {
             if (e instanceof CurseforgeApiError && e.status >= 400 && e.status < 500 && e.status !== 404) {
               if (e.status === 401 || e.status === 403) {
-                // Without a valid key the CurseForge API rejects every request;
-                // say it plainly instead of a bare stack trace so users know to
-                // set the key under Settings → Network.
                 this.warn(`CurseForge request denied (HTTP ${e.status}). A valid CurseForge API key is required (Settings → Network); skipping mod metadata refresh for instance ${instancePath}.`)
               } else {
                 this.error(e)

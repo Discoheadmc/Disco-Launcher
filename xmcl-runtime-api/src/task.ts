@@ -48,33 +48,12 @@ export interface CommonProgress {
 }
 
 export interface Task {
-  /**
-   * The uuid, each task should be uniquely identified by this.
-   */
   id: string
-  /**
-   * The type of the task
-   */
   type: string
-  /**
-   * The key for identify for the task. Each type targeting same thing should have same key.
-   */
   key: string
-  /**
-   * The sub task/state for this task
-   */
   substate: unknown
-  /**
-   * The current state of the task
-   */
   state: TaskState
-  /**
-   * The error object when the task failed
-   */
   error?: object
-  /**
-   * The progress if applicable
-   */
   progress?: DownloadProgress | CommonProgress
 }
 
@@ -129,23 +108,10 @@ interface TaskChannelEventMap {
   'task-activated': boolean
 }
 
-/**
- * The monitor to watch launcher task progress
- */
 export interface TaskMonitor extends GenericEventEmitter<TaskChannelEventMap> {
-  /**
-   * Poll the current tasks
-   */
   poll(): Promise<Tasks[]>
 
   check(): Promise<boolean>
-  /**
-   * Cancel a task
-   * @param taskId The task id to be cancelled
-   */
   cancel(taskId: string): Promise<void>
-  /**
-   * Remove all finished tasks
-   */
   clear(): void
 }

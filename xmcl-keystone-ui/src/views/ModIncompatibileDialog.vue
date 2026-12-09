@@ -69,7 +69,6 @@ const { t } = useI18n()
               small
             >
               <template #prepend><v-avatar>
-                <!-- <img :src="modsIconsMap[item.modId]"> -->
                 {{ getCompatibleIcon(item) }}
               </v-avatar></template>
               <v-list-item-title class="flex gap-2 items-center">

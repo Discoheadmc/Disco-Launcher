@@ -295,10 +295,10 @@ const { t } = useI18n()
 
 const tooltip = computed(() => props.hasUpdate ? t('mod.hasUpdate') : (typeof descriptionTextOrObject.value === 'string' ? descriptionTextOrObject.value.trim() : descriptionTextOrObject.value?.text) || props.item.title.trim())
 const onSettingClick = (event: MouseEvent) => {
-  const button = event.target as any // Get the button element
-  const rect = button.getBoundingClientRect() // Get the position of the button
-  const bottomLeftX = rect.left // X-coordinate of the bottom-left corner
-  const bottomLeftY = rect.bottom // Y-coordinate of the bottom-left corner
+  const button = event.target as any
+  const rect = button.getBoundingClientRect()
+  const bottomLeftX = rect.left
+  const bottomLeftY = rect.bottom
 
   if (props.getContextMenuItems) {
     open(bottomLeftX, bottomLeftY, props.getContextMenuItems())
@@ -366,7 +366,6 @@ const onInstall = async () => {
     installing.value = true
     await props.install?.(props.item)
   } finally {
-    // Delay for the local file to be updated
     setTimeout(() => {
       installing.value = false
     }, 1000)

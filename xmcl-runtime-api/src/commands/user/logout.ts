@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { defineCommand } from '../registry'
 import { UserServiceKey } from '../../services/UserService'
 
-/** Remove a user account from the launcher. */
 export const logoutUserCommand = defineCommand({
   id: 'user.logout',
   title: 'Logout User',
@@ -24,7 +23,6 @@ export const logoutUserCommand = defineCommand({
   },
 })
 
-/** Refresh a user's tokens / profiles. */
 export const refreshUserCommand = defineCommand({
   id: 'user.refresh',
   title: 'Refresh User',

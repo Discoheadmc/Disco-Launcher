@@ -43,9 +43,6 @@ export class ProxySettingController {
   }
 }
 
-/**
- * Implement mutable proxy
- */
 export class NetworkAgent extends Dispatcher {
   readonly agent: Agent
 
@@ -226,7 +223,6 @@ export class NetworkAgent extends Dispatcher {
   }
 
   dispatch(opts: Agent.DispatchOptions, handler: DispatchHandlers) {
-    // const { host } = new URL(opts.origin as string)
     const headers = opts.headers
       ? opts.headers instanceof Array
         ? util.parseHeaders(opts.headers as any)
@@ -249,12 +245,6 @@ export class NetworkAgent extends Dispatcher {
   }
 }
 
-/**
- * Previous versions of ProxyAgent suggests the Proxy-Authorization in request headers
- * Nevertheless, it was changed and to avoid a security vulnerability by end users
- * this check was created.
- * It should be removed in the next major version for performance reasons
- */
 function throwIfProxyAuthIsSent(headers: Record<string, any>) {
   const existProxyAuth =
     headers && Object.keys(headers).find((key) => key.toLowerCase() === 'proxy-authorization')

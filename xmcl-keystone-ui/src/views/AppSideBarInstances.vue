@@ -63,10 +63,8 @@ const { show: showAddInstance } = useDialog(AddInstanceDialogKey)
 const { groups, move, group, edit } = useInstanceGroup()
 const { showOnlyPinned, pinnedInstances } = useInjectSidebarSettings()
 
-// Check if instance is pinned
 const isPinned = (path: string) => pinnedInstances.value.includes(path)
 
-// Toggle pin state for an instance
 const togglePin = (path: string) => {
   const idx = pinnedInstances.value.indexOf(path)
   if (idx >= 0) {
@@ -76,17 +74,14 @@ const togglePin = (path: string) => {
   }
 }
 
-// Filter groups based on showOnlyPinned setting
 const filteredGroups = computed(() => {
   let items = groups.value
 
-  // Apply pinned filter
   if (showOnlyPinned.value) {
     items = items.filter(item => {
       if (typeof item === 'string') {
         return isPinned(item) || selectedInstance.value === item
       } else {
-        // For groups, check if any instance in the group is pinned
         return item.instances.some(inst => isPinned(inst) || selectedInstance.value === inst)
       }
     })

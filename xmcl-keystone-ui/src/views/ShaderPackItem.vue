@@ -51,7 +51,6 @@ const { uninstall } = useService(InstanceShaderPacksServiceKey)
 const { path } = injection(kInstance)
 const getContextMenuItems = () => {
   const all = [] as ContextMenuItem[]
-  // const id = props.pack.modrinth?.project_id || props.pack.modrinthProjectId
   if (props.pack.installed.length > 0) {
     all.push({
       text: t('shaderPack.showFile', { file: props.pack.installed[0].path }),
@@ -70,15 +69,6 @@ const getContextMenuItems = () => {
       section: 'danger',
     })
   }
-  // if (id) {
-  //   all.push({
-  //     text: t('mod.showInModrinth'),
-  //     onClick: () => {
-  //       goModrinthProject(id)
-  //     },
-  //     icon: 'xmcl:modrinth',
-  //   })
-  // }
   return all.concat(props.getContextMenuItems?.(props.pack) ?? [])
 }
 

@@ -36,17 +36,11 @@ import { pluginOfficialUserApi } from '@xmcl/runtime/user/pluginOfficialUserApi'
 import { pluginOffineUser } from '@xmcl/runtime/user/pluginOfflineUser'
 import { pluginLocalYggdrasilHandler } from '@xmcl/runtime/user/pluginLocalYggdrasilHandler'
 import { pluginUserTokenStorage } from '@xmcl/runtime/user/pluginUserTokenStorage'
+import { pluginYggdrasilApi } from '@xmcl/runtime/user/pluginYggdrasilApi'
 
 import { LauncherAppPlugin } from '~/app'
 import { definedServices } from './definedServices'
 
-/**
- * A1: Heavy plugin'ler (worker thread spawn edenler) constructor'ı bloke etmesin
- * diye `app.whenReady()` sonrasına ertelenir. Factory henüz çağrılmaz — plugin
- * fonksiyonu Electron hazır olduğunda çalışır. Bu sayede main process'te
- * constructor sync/bitmemiş kalır; ağır spawn/sync IO'lar UI bloklamadan önce
- * tamamlanabilir.
- */
 function deferredPlugin(name: string, plugin: LauncherAppPlugin): LauncherAppPlugin {
   return (app, manifest) => {
     app.getLogger('DeferredPlugins').log(`Deferred plugin: ${name} (runs after app.whenReady)`)
@@ -60,8 +54,6 @@ export const definedPlugins: LauncherAppPlugin[] = [
   pluginPowerMonitor,
   pluginIconProtocol,
   pluginApiFallback,
-  // A1: Worker-spawn'layan heavy plugin'ler deferred — spawn/main thread spawn
-  // penceresi UI bloklamamalı.
   deferredPlugin('pluginResourceWorker', pluginResourceWorker),
   deferredPlugin('pluginEncodingWorker', pluginEncodingWorker),
   deferredPlugin('pluginSaveWorker', pluginSaveWorker),
@@ -79,8 +71,6 @@ export const definedPlugins: LauncherAppPlugin[] = [
   pluginUserPlaytime,
   pluginClientToken,
   pluginServicesHandler(definedServices),
-  // Disco Launcher: telemetry disabled — faster startup and less background
-  // network/CPU overhead on low-end machines.
   pluginLogConsumer,
   pluginSettings,
   pluginGFW,
@@ -91,6 +81,7 @@ export const definedPlugins: LauncherAppPlugin[] = [
   pluginUserTokenStorage,
   pluginOfficialUserApi,
   pluginOffineUser,
+  pluginYggdrasilApi,
   pluginLocalYggdrasilHandler,
   pluginUndiciLogger,
 

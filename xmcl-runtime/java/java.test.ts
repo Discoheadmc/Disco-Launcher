@@ -15,7 +15,6 @@ describe('classifyJavaInstallFailure', () => {
   it('reports download-or-extract when the binary never landed', () => {
     expect(classifyJavaInstallFailure({ exeExists: false, validation: undefined }))
       .toBe('download-or-extract')
-    // Missing binary dominates even if validation somehow computed.
     expect(classifyJavaInstallFailure({ exeExists: false, validation: JavaValidation.NotExisted }))
       .toBe('download-or-extract')
   })
@@ -28,7 +27,6 @@ describe('classifyJavaInstallFailure', () => {
   it('reports parse-or-spawn when the binary exists and is accessible but unresolvable', () => {
     expect(classifyJavaInstallFailure({ exeExists: true, validation: JavaValidation.Okay }))
       .toBe('parse-or-spawn')
-    // Unknown validation with an existing exe still points at spawn/parse.
     expect(classifyJavaInstallFailure({ exeExists: true, validation: undefined }))
       .toBe('parse-or-spawn')
   })
@@ -66,7 +64,6 @@ describe('classifyJavaInstallFailure', () => {
 })
 
 describe('detectExecutableLibc', () => {
-  /** Build a minimal little-endian ELF64 file carrying a single PT_INTERP. */
   function makeElf64(interp: string): Buffer {
     const interpBuf = Buffer.from(interp + '\0', 'utf-8')
     const ehSize = 64
@@ -76,20 +73,18 @@ describe('detectExecutableLibc', () => {
     const total = interpOff + interpBuf.length
 
     const buf = Buffer.alloc(total)
-    // e_ident
     buf[0] = 0x7f; buf[1] = 0x45; buf[2] = 0x4c; buf[3] = 0x46
-    buf[4] = 2 // EI_CLASS = ELFCLASS64
-    buf[5] = 1 // EI_DATA = little endian
-    buf[6] = 1 // EI_VERSION
-    buf.writeUInt16LE(2, 0x10) // e_type = ET_EXEC
-    buf.writeUInt16LE(0x3e, 0x12) // e_machine = x86-64
-    buf.writeBigUInt64LE(BigInt(phOff), 0x20) // e_phoff
-    buf.writeUInt16LE(phEntSize, 0x36) // e_phentsize
-    buf.writeUInt16LE(1, 0x38) // e_phnum
-    // program header (PT_INTERP)
-    buf.writeUInt32LE(3, phOff + 0x00) // p_type = PT_INTERP
-    buf.writeBigUInt64LE(BigInt(interpOff), phOff + 0x08) // p_offset
-    buf.writeBigUInt64LE(BigInt(interpBuf.length), phOff + 0x20) // p_filesz
+    buf[4] = 2
+    buf[5] = 1
+    buf[6] = 1
+    buf.writeUInt16LE(2, 0x10)
+    buf.writeUInt16LE(0x3e, 0x12)
+    buf.writeBigUInt64LE(BigInt(phOff), 0x20)
+    buf.writeUInt16LE(phEntSize, 0x36)
+    buf.writeUInt16LE(1, 0x38)
+    buf.writeUInt32LE(3, phOff + 0x00)
+    buf.writeBigUInt64LE(BigInt(interpOff), phOff + 0x08)
+    buf.writeBigUInt64LE(BigInt(interpBuf.length), phOff + 0x20)
     interpBuf.copy(buf, interpOff)
     return buf
   }

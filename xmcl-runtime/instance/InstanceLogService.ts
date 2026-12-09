@@ -11,9 +11,6 @@ import { ENOENT_ERROR, readdirIfPresent } from '../util/fs'
 import { gunzip } from '../util/zip'
 import { LaunchHistoryStore } from '../launch/LaunchHistoryStore'
 
-/**
- * Provide the ability to list/read/remove log and crash reports of a instance.
- */
 @ExposeServiceKey(InstanceLogServiceKey)
 export class InstanceLogService extends AbstractService implements IInstanceLogService {
   private launchHistory: LaunchHistoryStore
@@ -42,28 +39,18 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     return this.launchHistory.findByCrashReport(instancePath, content)
   }
 
-  /**
-   * List the log in current instances.
-   */
   @Singleton()
   async listLogs(instancePath: string) {
     const files = await readdirIfPresent(join(instancePath, 'logs'))
     return files.filter(f => f.endsWith('.gz') || f.endsWith('.txt') || f.endsWith('.log'))
   }
 
-  /**
-   * List the dedicated-server logs in `<instance>/server/logs/`.
-   */
   @Singleton()
   async listServerLogs(instancePath: string) {
     const files = await readdirIfPresent(join(instancePath, 'server', 'logs'))
     return files.filter(f => f.endsWith('.gz') || f.endsWith('.txt') || f.endsWith('.log'))
   }
 
-  /**
-   * Remove a dedicated-server log from disk
-   * @param name The log file name
-   */
   @Singleton(name => name)
   async removeServerLog(instancePath: string, name: string) {
     const filePath = join(instancePath, 'server', 'logs', name)
@@ -71,10 +58,6 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     await unlink(filePath).catch(() => {})
   }
 
-  /**
-   * Get the dedicated-server log content.
-   * @param name The log file name
-   */
   @Singleton(name => name)
   async getServerLogContent(instancePath: string, name: string) {
     try {
@@ -91,19 +74,11 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     }
   }
 
-  /**
-   * Show the dedicated-server log file on disk. This will open a file explorer.
-   * @param name The log file name
-   */
   showServerLog(instancePath: string, name: string) {
     const filePath = join(instancePath, 'server', 'logs', name)
     this.app.shell.showItemInFolder(filePath)
   }
 
-  /**
-   * Remove a log from disk
-   * @param name The log file name
-   */
   @Singleton(name => name)
   async removeLog(instancePath: string, name: string) {
     const filePath = join(instancePath, 'logs', name)
@@ -111,10 +86,6 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     await unlink(filePath).catch(() => {})
   }
 
-  /**
-   * Get the log content.
-   * @param name The log file name
-   */
   @Singleton(name => name)
   async getLogContent(instancePath: string, name: string) {
     try {
@@ -131,19 +102,12 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     }
   }
 
-  /**
-   * List crash reports in current instance
-   */
   @Singleton()
   async listCrashReports(instancePath: string) {
     const files = await readdirIfPresent(join(instancePath, 'crash-reports'))
     return files.filter(f => f.endsWith('.gz') || f.endsWith('.txt'))
   }
 
-  /**
-   * Remove a crash report from disk
-   * @param name The crash report file name
-   */
   @Singleton((name) => name)
   async removeCrashReport(instancePath: string, name: string) {
     const filePath = join(instancePath, 'crash-reports', name)
@@ -158,10 +122,6 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     }
   }
 
-  /**
-   * Get the crash report content
-   * @param name The name of crash report
-   */
   @Singleton((name) => name)
   async getCrashReportContent(instancePath: string, name: string) {
     let filePath: string
@@ -180,7 +140,6 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
       return result
     } catch (e) {
       if (isSystemError(e) && e.code === ENOENT_ERROR) {
-        // expected
         return ''
       }
       this.error(new AnyError('GetCrashContentError', `Fail to get log content "${name}"`, { cause: e }))
@@ -188,19 +147,11 @@ export class InstanceLogService extends AbstractService implements IInstanceLogS
     }
   }
 
-  /**
-   * Show the log file on disk. This will open a file explorer.
-   * @param name The log file name
-   */
   showLog(instancePath: string, name: string) {
     const filePath = join(instancePath, 'logs', name)
     this.app.shell.showItemInFolder(filePath)
   }
 
-  /**
-   * Show a crash report on disk. This will open a file explorer.
-   * @param name The crash report file name
-   */
   showCrash(instancePath: string, name: string) {
     const filePath = join(instancePath, 'crash-reports', name)
     this.app.shell.showItemInFolder(filePath)

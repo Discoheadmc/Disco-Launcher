@@ -87,13 +87,7 @@
 export const AppUnauthenticatedWarningDialogKey = 'unauthenticated-warning'
 
 export interface UnauthenticatedWarningParameter {
-  /**
-   * Invoked when the user picks "Play Anyway". The launch flow proceeds.
-   */
   onPlay?: () => void
-  /**
-   * Invoked when the user cancels. The launch flow is aborted.
-   */
   onCancel?: () => void
 }
 </script>
@@ -114,10 +108,6 @@ const userMenu = useUserMenuControl()
 const { users } = injection(kUserContext)
 const { usePreclickListener } = injection(kLaunchButton)
 
-// Intercept the launch flow when no account is signed in. Rejecting from the
-// preclick listener cancels the launch chain (the launch button swallows the
-// rejection); resolving lets it continue (used when the user picks "Play
-// Anyway").
 usePreclickListener(() => {
   if (users.value.length > 0) return
   return new Promise<void>((resolve, reject) => {

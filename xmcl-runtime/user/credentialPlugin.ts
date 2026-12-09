@@ -1,7 +1,3 @@
-/*
- * Copyright (c) Microsoft Corporation. All rights reserved.
- * Licensed under the MIT License.
- */
 
 import { ICachePlugin, TokenCacheContext } from '@azure/msal-common'
 import { SecretStorage } from '~/app/SecretStorage'

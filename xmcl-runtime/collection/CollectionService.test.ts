@@ -4,9 +4,6 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-// The `~/` alias points at xmcl-runtime and is not configured for Vitest.
-// Mock the two framework modules the service depends on with the minimal
-// surface it actually uses (matching pluginSettings.test.ts style).
 vi.mock('~/app', () => ({
   LauncherAppKey: Symbol('LauncherAppKey'),
   Inject: () => () => { },
@@ -60,7 +57,6 @@ function createMockApp(appDataPath: string) {
 
 function createMockStore() {
   return {
-    // Return the plain state so mutations run their real implementation.
     registerStatic: (state: LocalCollectionState) => state,
   } as any
 }
@@ -70,7 +66,6 @@ function newService(appDataPath: string) {
 }
 
 async function flush(service: CollectionService) {
-  // The saver is a debounced function; flush pending writes.
   await (service as any).save.flush()
 }
 
@@ -118,7 +113,6 @@ describe('CollectionService', () => {
 
     const state = await service.getLocalCollections()
     const c = state.collections.find((x) => x.id === created.id)!
-    // Same projectId but different provider must remain distinct entries.
     expect(c.mods).toHaveLength(2)
     expect(c.mods).toContainEqual({ provider: 'modrinth', projectId: 'AABBCC' })
     expect(c.mods).toContainEqual({ provider: 'curseforge', projectId: 'AABBCC' })
@@ -150,13 +144,11 @@ describe('CollectionService', () => {
     const filePath = join(dir, 'collections.json')
     const onDisk = JSON.parse(await readFile(filePath, 'utf-8'))
     expect(onDisk.schemaVersion).toBe(CURRENT_COLLECTION_SCHEMA_VERSION)
-    // Only provider-qualified project ids are persisted.
     expect(JSON.stringify(onDisk)).not.toMatch(/versionId|fileId|downloadUrl/i)
     expect(onDisk.collections.find((c: any) => c.id === created.id).shaderpacks).toEqual([
       { provider: 'curseforge', projectId: '999' },
     ])
 
-    // A fresh service instance loads the same entries.
     const reloaded = newService(dir)
     const state = await reloaded.getLocalCollections()
     const c = state.collections.find((x) => x.id === created.id)
@@ -170,9 +162,7 @@ describe('CollectionService', () => {
     const service = newService(dir)
     const state = await service.getLocalCollections()
     expect(state.corrupted).toBe(true)
-    // Recovered to a valid empty state.
     expect(state.collections).toHaveLength(0)
-    // The bad file was moved aside for the user to recover.
     const backup = await readFile(`${filePath}.corrupted`, 'utf-8')
     expect(backup).toContain('not valid json')
   })

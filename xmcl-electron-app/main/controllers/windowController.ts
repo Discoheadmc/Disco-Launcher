@@ -18,10 +18,6 @@ export const windowController: ControllerPlugin = function (this: ElectronContro
   const currentPlatform = platform()
 
   app.on('browser-window-created', (_, win: BrowserWindow) => {
-    // Wrap webContents.send with destroyed-guards. Without these, fullscreen /
-    // maximize events fired after the window starts closing throw
-    // "Object has been destroyed" (telemetry: BrowserWindow.<anonymous>
-    // / WebContents._.send buckets on 0.56.7).
     const safeSend = (channel: string, ...args: unknown[]) => {
       if (win.isDestroyed()) return
       const wc = win.webContents
@@ -29,7 +25,6 @@ export const windowController: ControllerPlugin = function (this: ElectronContro
       try {
         wc.send(channel, ...args)
       } catch {
-        // window torn down mid-send — drop quietly
       }
     }
     win.on('maximize', () => {
@@ -149,8 +144,6 @@ export const windowController: ControllerPlugin = function (this: ElectronContro
           return false
         case Operation.Minimize:
           if (window.minimizable) {
-            // On Niri compositor, minimize can cause freezes/crashes.
-            // Skip the minimize action in this case.
             if (isNiri) {
               return false
             }

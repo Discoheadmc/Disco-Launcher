@@ -6,10 +6,6 @@ export type RequiredPick<T, K extends keyof T> = T & Required<Pick<T, K>>
 
 const MODRINTH_ID_RE = /^[0-9A-Za-z]{8}$/
 
-/**
- * Resolve instance file download link via curseforge and modrinth.
- * This will in-place update the instance file.
- */
 export async function resolveInstanceFiles(
   files: Iterable<InstanceFile>,
   curseforgeClient: CurseforgeV1Client,
@@ -25,10 +21,6 @@ export async function resolveInstanceFiles(
       file.path.startsWith('shaderpacks') ||
       file.path.startsWith('mods')
     ) {
-      // Drop refs that are obviously corrupted (e.g. leaked file paths under
-      // `modrinth.versionId`) so we don't waste a roundtrip and, more
-      // importantly, don't lose the rest of the batch to a 400 from
-      // Modrinth's strict base62 validation.
       if (file.modrinth && !MODRINTH_ID_RE.test(file.modrinth.versionId)) {
         file.modrinth = undefined
       }

@@ -161,8 +161,6 @@ describe('parseCli — positionals + flags', () => {
   })
 
   test('multi-word command name (user list)', () => {
-    // For now `user list` would require separate matching logic; verify
-    // single-word fallback continues to work.
     const r = parseCli(['user list'], makeRegistry())
     expect(r).toMatchObject({ kind: 'command', commandId: 'user.list', input: {} })
   })

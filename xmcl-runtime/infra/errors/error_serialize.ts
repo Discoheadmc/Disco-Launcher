@@ -1,9 +1,6 @@
 export { AnyError, isSystemError } from '@xmcl/utils'
 export type { SystemError } from '@xmcl/utils'
 
-/**
- * Convert the error to plain object to be transferred to the renderer process
- */
 export async function getSerializedError(e: unknown, context: object): Promise<object> {
   if (
     e instanceof AggregateError ||

@@ -6,7 +6,6 @@
     content-class="elevation-0"
   >
     <div class="select-none flex max-h-[90vh] flex-col overflow-hidden">
-      <!-- Header -->
       <div class="flex items-center px-6 pt-6 pb-4">
         <div class="flex items-center gap-3 flex-grow">
           <div
@@ -48,7 +47,6 @@
       />
       <ErrorView :error="error" />
 
-      <!-- Empty state: no upgrade data -->
       <div
         v-if="!upgrade && !refreshing && !error"
         class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 opacity-60"
@@ -242,7 +240,6 @@
           })"
         />
 
-        <!-- Empty state: no file changes at all -->
         <div
           v-else-if="fileNodes.length === 0"
           class="flex flex-col items-center justify-center gap-3 py-12 opacity-60"
@@ -310,13 +307,8 @@ import { BuiltinImages } from '../constant'
 
 const selected = ref([] as string[])
 const search = ref('')
-// Use shallowRef so the underlying installation payload (which is sent over
-// Electron IPC and must be structured-cloneable) is not wrapped in a deep
-// reactive Proxy. A reactive Proxy throws "An object could not be cloned"
-// when passed through IPC.
 const upgrade = shallowRef(undefined as undefined | UpgradeValueType)
 
-// ref for virtual scrolling
 const scrollRef = ref<HTMLElement | null>(null)
 
 const { refresh, refreshing, error } = useRefreshable<InstanceInstallOptions>(async (param) => {
@@ -464,7 +456,6 @@ async function getUpgradeValueFromParam(
   if (param.type === 'ftb') {
     const oldManifest = param.oldManifest
     const newManifest = param.newManifest
-    // FTB
     const [config, newVersionFiles] = getFTBTemplateAndFile(newManifest, javas.value)
     const [_, oldVersionFiles] = getFTBTemplateAndFile(oldManifest, javas.value)
     return markRaw({
@@ -483,10 +474,6 @@ async function getUpgradeValueFromParam(
     const modpack = param.modpack
 
     const state = await openModpack(modpack)
-    // Files are populated asynchronously after `openModpack` resolves. Reading
-    // `state.files` directly returns an empty list on the first open (right
-    // after the zip download), which makes the preview mark every existing
-    // instance file for removal. Wait until the files are ready.
     const files = await waitModpackFiles(state)
     const config = state.config
 
@@ -519,9 +506,6 @@ async function getUpgradeValueFromParam(
 const selectable = computed(() => {
   const upgradeValue = upgrade.value
   const install = upgradeValue?.installation
-  // if (install && 'upstream' in upgradeValue.installation) {
-  //   return false
-  // }
   return true
 })
 
@@ -553,7 +537,6 @@ const confirm = async () => {
     })
     throw e
   }
-  // Update emittedFiles in modpack-metadata.json to reflect file changes
   try {
     const metadata = await getInstanceModpackMetadata(path)
     if (metadata && metadata.emittedFiles && metadata.emittedFiles.length > 0) {
@@ -574,7 +557,6 @@ const confirm = async () => {
       await setInstanceModpackMetadata(path, metadata)
     }
   } catch {
-    // Non-critical — don't block the upgrade
   }
   if (instance) {
     await edit({

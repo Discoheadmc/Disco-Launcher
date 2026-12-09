@@ -59,7 +59,6 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
         try {
           if (set.url) hosts.push(new URL(set.url).hostname)
         } catch {
-          // ignore malformed api-set urls
         }
       }
       downloadController.setReassignableHosts(hosts)
@@ -110,8 +109,6 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
       factory: (connect) =>
         new Agent({
           headersTimeout: 25_000,
-          // Generous stall budget: a slow CDN pause must not kill the
-          // stream. 10s used to abort big downloads mid-flight.
           bodyTimeout: 60_000,
           connect,
           factory: (origin, opts) => {
@@ -123,9 +120,6 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
         }).compose(
           (dispatch) => {
             return function Intercept(opts, handler) {
-              // Feed both the UI speed monitor and the snapshot monitor
-              // (each is sampled independently, so neither resets the
-              // other).
               return dispatch(
                 opts,
                 new TrackSpeedHandler(
@@ -168,7 +162,7 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
 
   proxyControl.add(agent)
   const rangePolicy = new DefaultRangePolicy(
-    1024 * 1024 * 5, // 5MB
+    1024 * 1024 * 5,
     4,
   )
   const downloadGate = new ConcurrencyDispatcher(agent, () => Math.max(1, maxConnection))
@@ -263,15 +257,6 @@ export const pluginNetworkInterface: LauncherAppPlugin = (app) => {
     },
   })
 
-  // Periodic download-distribution snapshot. Surfaces the "downloads
-  // stuck with no speed" situation: the adaptive controller's per-host
-  // throughput / stall / re-roll stats plus the live undici pool stats
-  // (connected/running/pending/queued) per origin. Only logs while there
-  // is activity, every few seconds.
-  //
-  // This is a diagnostic, so it is OFF in production by default: it runs
-  // in dev builds, or when explicitly enabled via the `downloadSnapshot`
-  // flight (see infra/flights.ts) for remote-controlled troubleshooting.
   const startSnapshotTimer = () => {
     const snapshotTimer = setInterval(() => {
       try {

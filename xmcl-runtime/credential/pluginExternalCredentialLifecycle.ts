@@ -7,10 +7,6 @@ function isValidMicrosoftUser(user: UserProfile) {
   return user.authority === AUTHORITY_MICROSOFT && !user.invalidated && user.expiredAt > Date.now()
 }
 
-/**
- * Keeps Microsoft in the credential lifecycle without reading or copying the
- * opaque MSAL cache.
- */
 export const pluginExternalCredentialLifecycle: LauncherAppPlugin = (app) => {
   const logger = app.getLogger('ExternalCredentialLifecycle')
   void app.registry

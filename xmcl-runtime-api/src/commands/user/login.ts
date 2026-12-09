@@ -2,12 +2,6 @@ import { z } from 'zod'
 import { defineCommand } from '../registry'
 import { UserServiceKey } from '../../services/UserService'
 
-/**
- * Login a user account. Authority defaults to the official Microsoft
- * service. Username + password are only required for password-based
- * authorities (offline / Yggdrasil); the device-code flow used by
- * Microsoft will populate them itself.
- */
 export const loginUserCommand = defineCommand({
   id: 'user.login',
   title: 'Login User',

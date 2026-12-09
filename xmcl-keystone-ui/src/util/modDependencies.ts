@@ -26,14 +26,11 @@ function parseForgeDependenciesString(dep: string) {
 
 export function getLegacyForgeDependencies(mod: ForgeModMetadata) {
   const mods: ModDependencies = []
-  // for legacy mods, we respect annotation more
   for (const anno of mod.modAnnotations) {
     const allDeps: ModDependency[] = []
-    // Resolve common dependencies
     if (anno.dependencies) {
       allDeps.push(...parseForgeDependenciesString(anno.dependencies))
     }
-    // Resolve Minecraft dependency
     if (anno.acceptedMinecraftVersions) {
       allDeps.push({ modId: 'minecraft', versionRange: anno.acceptedMinecraftVersions })
     } else {
@@ -98,7 +95,6 @@ export function getNeoforgeModDependencies(metadata: NeoforgeMetadata): ModDepen
 export function getForgeModDependencies(resource: ForgeResource): ModDependencies {
   const mods: ModDependencies = []
   if (resource.metadata.forge.modsToml.length > 0) {
-    // new mod
     for (const mod of resource.metadata.forge.modsToml) {
       const deps: ModDependencies = []
       for (const dep of mod.dependencies) {
@@ -117,7 +113,6 @@ export function getForgeModDependencies(resource: ForgeResource): ModDependencie
       mods.push(...deps)
     }
   } else {
-    // legacy mod
     mods.push(...getLegacyForgeDependencies(resource.metadata.forge))
   }
 

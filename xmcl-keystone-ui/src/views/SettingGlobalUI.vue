@@ -1,117 +1,112 @@
 <template>
   <div>
-    <SettingCard class="mb-4" :title="t('setting.sidebarPosition')" icon="dashboard">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div class="md:col-span-5 flex justify-center items-center">
-          <!-- Live Preview -->
-          <div class="sidebar-preview-container elevation-1 rounded-lg">
-            <div class="sidebar-preview-wrapper">
-              <div
-                :class="[
-                  'sidebar-preview',
-                  `position-${sidebarPosition}`,
-                ]"
-              >
-                <div class="sidebar-preview-main">
-                  <!-- Disco (task 4): Classic style only — the notch preview
-                       branch was removed together with the "Sidebar Style"
-                       setting. The notch preview markup is kept as a comment:
-                  <div class="sidebar-preview-notch">
-                    <div class="sidebar-preview-notch-item"></div>
-                    <div class="sidebar-preview-notch-item"></div>
-                    <div class="sidebar-preview-notch-item"></div>
+    <SettingCard class="mb-4" :title="t('setting.uiLayout.name')" icon="dashboard">
+      <div v-if="betaMode" class="setting-group" data-testid="setting-group-layout">
+        <div class="setting-group__header">
+          <v-icon size="16">dashboard</v-icon>
+          <span>{{ t('setting.uiLayout.name') }}</span>
+        </div>
+        <div class="setting-group__body">
+          <SettingItem :description="t('setting.uiLayout.inventoryThemeHint')">
+            <template #title>
+              {{ t('setting.uiLayout.inventoryTheme') }}
+              <BetaBadge />
+            </template>
+            <template #action>
+              <v-switch v-model="inventoryTheme" color="primary" hide-details dense />
+            </template>
+          </SettingItem>
+          <SettingItem :description="t('setting.uiLayout.dashboardHomeHint')">
+            <template #title>
+              {{ t('setting.uiLayout.dashboardHome') }}
+              <BetaBadge />
+            </template>
+            <template #action>
+              <v-switch v-model="dashboardHome" color="primary" hide-details dense />
+            </template>
+          </SettingItem>
+          <SettingItem :title="t('setting.uiLayout.backToClassic')">
+            <template #action>
+              <v-btn variant="outlined" @click="backToClassic">
+                {{ t('setting.uiLayout.backToClassic') }}
+              </v-btn>
+            </template>
+          </SettingItem>
+        </div>
+      </div>
+
+      <div v-if="!inventoryThemeActive" class="setting-group" data-testid="setting-group-sidebar">
+        <div class="setting-group__header">
+          <v-icon size="16">view_sidebar</v-icon>
+          <span>{{ t('setting.sidebarPosition') }}</span>
+        </div>
+        <div class="setting-group__body">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-5 flex justify-center items-center">
+              <div class="sidebar-preview-container elevation-1 rounded-lg">
+                <div class="sidebar-preview-wrapper">
+                  <div
+                    :class="[
+                      'sidebar-preview',
+                      `position-${sidebarPosition}`,
+                    ]"
+                  >
+                    <div class="sidebar-preview-main">
+                      <div class="sidebar-preview-classic">
+                        <div class="preview-sidebar-item"></div>
+                        <div class="preview-sidebar-item"></div>
+                        <div class="preview-sidebar-item"></div>
+                      </div>
+                    </div>
+                    <div class="sidebar-preview-content">
+                      <div class="sidebar-preview-content-header"></div>
+                      <div class="sidebar-preview-content-body"></div>
+                    </div>
                   </div>
-                  -->
-                  <div class="sidebar-preview-classic">
-                    <div class="preview-sidebar-item"></div>
-                    <div class="preview-sidebar-item"></div>
-                    <div class="preview-sidebar-item"></div>
-                  </div>
-                  <div class="sidebar-preview-content">
-                    <div class="sidebar-preview-content-header"></div>
-                    <div class="sidebar-preview-content-body"></div>
-                  </div>
+                </div>
+                <div class="text-caption text-center mt-2 sidebar-preview__caption">
+                  {{ t('setting.livePreview') }}
                 </div>
               </div>
             </div>
-            <div class="text-caption text-center mt-2 grey--text">
-              {{ t('setting.livePreview') }}
+            <div class="md:col-span-7">
+              <SettingItem :title="t('setting.sidebarPosition')">
+                <template #action>
+                  <v-btn-toggle
+                    v-roving-tabindex
+                    v-model="sidebarPositionIndex"
+                    mandatory
+                    density="compact"
+                    color="primary"
+                    :aria-label="t('setting.sidebarPosition')"
+                  >
+                    <v-btn size="small">
+                      <v-icon size="small">arrow_back</v-icon>
+                    </v-btn>
+                    <v-btn size="small">
+                      <v-icon size="small">arrow_forward</v-icon>
+                    </v-btn>
+                  </v-btn-toggle>
+                </template>
+              </SettingItem>
+
+              <v-divider class="my-2" />
+              <SettingItem
+                :title="t('setting.sidebarShowOnlyPinned')"
+                :description="t('setting.sidebarShowOnlyPinnedHint')"
+              >
+                <template #action>
+                  <v-switch v-model="sidebarShowOnlyPinned" color="primary" hide-details dense />
+                </template>
+              </SettingItem>
             </div>
           </div>
-        </div>
-        <div class="md:col-span-7">
-          <v-list class="transparent-list">
-            <!-- Disco (task 4): the "Sidebar Style" (Classic/Notch) selector was
-                 removed — the sidebar always renders in the Classic style. The
-                 removed block also contained the notch-only Align / Auto-hide /
-                 Scale controls. Position and pinned-instance settings remain. -->
-            <!-- Position -->
-            <SettingItem :title="t('setting.sidebarPosition')">
-              <template #action>
-                <v-btn-toggle
-                  v-roving-tabindex
-                  v-model="sidebarPositionIndex"
-                  mandatory
-                  density="compact"
-                  color="primary"
-                  :aria-label="t('setting.sidebarPosition')"
-                >
-                  <v-btn size="small">
-                    <v-icon size="small">arrow_back</v-icon>
-                  </v-btn>
-                  <v-btn size="small">
-                    <v-icon size="small">arrow_forward</v-icon>
-                  </v-btn>
-                </v-btn-toggle>
-              </template>
-            </SettingItem>
-
-            <v-divider class="my-2" />
-            <!-- Show Only Pinned Instances -->
-            <SettingItem
-              :title="t('setting.sidebarShowOnlyPinned')"
-              :description="t('setting.sidebarShowOnlyPinnedHint')"
-            >
-              <template #action>
-                <v-switch v-model="sidebarShowOnlyPinned" color="primary" hide-details dense />
-              </template>
-            </SettingItem>
-
-            <v-divider class="my-2" />
-            <!-- Disco: UI identity toggles. Independent switches - all four
-                 combinations must work, and "off + off" is the classic layout
-                 exactly as it was before this feature existed. -->
-            <SettingItem
-              :title="t('setting.uiLayout.inventoryTheme')"
-              :description="t('setting.uiLayout.inventoryThemeHint')"
-            >
-              <template #action>
-                <v-switch v-model="inventoryTheme" color="primary" hide-details dense />
-              </template>
-            </SettingItem>
-            <SettingItem
-              :title="t('setting.uiLayout.dashboardHome')"
-              :description="t('setting.uiLayout.dashboardHomeHint')"
-            >
-              <template #action>
-                <v-switch v-model="dashboardHome" color="primary" hide-details dense />
-              </template>
-            </SettingItem>
-            <SettingItem :title="t('setting.uiLayout.backToClassic')">
-              <template #action>
-                <v-btn variant="outlined" @click="backToClassic">
-                  {{ t('setting.uiLayout.backToClassic') }}
-                </v-btn>
-              </template>
-            </SettingItem>
-          </v-list>
         </div>
       </div>
     </SettingCard>
     <SettingCard class="mb-4" :title="t('setting.themeSettings')" icon="style">
       <AppearanceItems :theme="currentTheme" @save="onSave" />
 
-      <!-- Theme Store Management (always shown) -->
       <v-divider class="my-4" />
       <SettingItem
         :title="t('setting.themeStore.name')"
@@ -125,7 +120,6 @@
         </template>
       </SettingItem>
 
-      <!-- Stored Themes List -->
       <div v-if="storedThemes.length > 0" class="px-4 pb-2">
         <div class="text-caption grey--text mb-2">{{ t('setting.themeStore.savedThemes') }}</div>
         <div class="flex flex-wrap gap-2">
@@ -149,7 +143,6 @@
         {{ t('setting.themeStore.noSavedThemes') }}
       </div>
 
-      <!-- Save Theme Dialog -->
       <v-dialog v-model="showSaveDialog" max-width="400">
         <v-card :title="t('setting.themeStore.saveDialogTitle')">
           <v-card-text>
@@ -177,7 +170,6 @@
         </v-card>
       </v-dialog>
 
-      <!-- Load Theme Confirmation Dialog -->
       <v-dialog v-model="showLoadConfirmDialog" max-width="400">
         <v-card
           :title="t('setting.themeStore.loadConfirmTitle')"
@@ -214,6 +206,7 @@ import AppearanceItems from '@/components/AppearanceItems.vue'
 import { vRovingTabindex } from '@/directives/rovingTabindex'
 import SettingItem from '@/components/SettingItem.vue'
 import SettingItemCheckbox from '@/components/SettingItemCheckbox.vue'
+import BetaBadge from '@/components/BetaBadge.vue'
 import { useLocalStorage } from '@vueuse/core'
 import { kEnvironment } from '@/composables/environment'
 import { kSettingsState } from '@/composables/setting'
@@ -242,9 +235,6 @@ const linuxTitlebar = computed({
   set: (v) => state.value?.linuxTitlebarSet(v),
 })
 
-// Disco: UI identity. Read straight off the shared settings state so the
-// switch reacts the moment the settings file is patched, and writes go
-// through the Settings setters (same path the other toggles use).
 const inventoryTheme = computed({
   get: () => state.value?.inventoryTheme ?? true,
   set: (v) => state.value?.inventoryThemeSet(v),
@@ -253,6 +243,11 @@ const dashboardHome = computed({
   get: () => state.value?.dashboardHome ?? true,
   set: (v) => state.value?.dashboardHomeSet(v),
 })
+const betaMode = computed({
+  get: () => state.value?.betaMode ?? false,
+  set: (v) => state.value?.betaModeSet(v),
+})
+const inventoryThemeActive = computed(() => betaMode.value && inventoryTheme.value)
 function backToClassic() {
   inventoryTheme.value = false
   dashboardHome.value = false
@@ -262,7 +257,6 @@ function onSave() {
   saveCurrentTheme()
 }
 
-// --- Theme Store Management ---
 const showSaveDialog = ref(false)
 const showLoadConfirmDialog = ref(false)
 const newThemeName = ref('')
@@ -291,19 +285,12 @@ async function onDeleteTheme(name: string) {
   await deleteFromStore(name)
 }
 
-// --- UI Customization State ---
-// Disco (task 4): the sidebar style is fixed to Classic — the style, notch
-// align, auto-hide and scale settings were removed. The `sidebarSettings`
-// store still carries them (harmless, ignored by the layout) so the notch
-// implementation remains intact for a possible future re-introduction.
 const sidebarSettings = useInjectSidebarSettings()
 const sidebarPosition = sidebarSettings.position
 const sidebarShowOnlyPinned = sidebarSettings.showOnlyPinned
 const myStuffStyle = useLocalStorage('myStuffStyle', 'new', { writeDefaults: false }) as Ref<'old' | 'new'>
 
-// --- Computed Properties for UI Controls ---
 
-// Sidebar Position Selector
 const sidebarPositionIndex = computed({
   get: () => {
     const positions = ['left', 'right', 'top', 'bottom']
@@ -315,7 +302,6 @@ const sidebarPositionIndex = computed({
   },
 })
 
-// My Stuff Style Selector
 const myStuffStyles = ['old', 'new'] as const
 const myStuffStyleIndex = computed({
   get: () => myStuffStyles.indexOf(myStuffStyle.value as any),
@@ -392,7 +378,7 @@ const myStuffStyleIndex = computed({
 
 .preview-sidebar-item {
   height: 8px;
-  background-color: #bdbdbd;
+  background-color: rgba(var(--v-theme-on-surface), 0.3);
   border-radius: 2px;
 }
 
@@ -405,7 +391,7 @@ const myStuffStyleIndex = computed({
 
 .preview-content-row {
   height: 12px;
-  background-color: #eeeeee;
+  background-color: rgba(var(--v-theme-on-surface), 0.14);
   border-radius: 2px;
 }
 
@@ -417,20 +403,54 @@ const myStuffStyleIndex = computed({
 }
 
 .preview-grid-item {
-  background-color: #bdbdbd;
+  background-color: rgba(var(--v-theme-on-surface), 0.3);
   border-radius: 4px;
 }
 
 /* Sidebar Preview */
+/* Grouped sections: matches the pattern the General settings use. */
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-group__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 2px;
+  color: rgba(var(--v-theme-on-surface), 0.62);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.setting-group__body {
+  border-radius: var(--card-subsection-radius, 3px);
+  background: rgba(var(--v-theme-on-surface), 0.03);
+  padding: 4px 0;
+}
+
 .sidebar-preview-container {
   width: 100%;
   height: 200px;
-  background-color: #f5f5f5;
+  /* Theme tokens: the old fixed light-gray box was unreadable in dark mode.
+     --color-bg is the live page background (it follows the user's surface
+     color), so fall back to the raw theme background when it is unset. */
+  background-color: var(--color-bg, rgb(var(--v-theme-background)));
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 16px;
+}
+
+.sidebar-preview__caption {
+  color: rgba(var(--v-theme-on-surface), 0.6) !important;
 }
 
 .sidebar-preview-wrapper {
@@ -448,8 +468,8 @@ const myStuffStyleIndex = computed({
 .sidebar-preview-main {
   width: 100%;
   height: 100%;
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
+  background-color: rgb(var(--v-theme-surface));
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.18);
   border-radius: 4px;
   display: flex;
   overflow: hidden;
@@ -551,14 +571,14 @@ const myStuffStyleIndex = computed({
 .sidebar-preview-content-header {
   height: 8px;
   width: 50%;
-  background-color: #e0e0e0;
+  background-color: rgba(var(--v-theme-on-surface), 0.22);
   border-radius: 2px;
   margin-bottom: 4px;
 }
 
 .sidebar-preview-content-body {
   height: 60%;
-  background-color: #f5f5f5;
+  background-color: rgba(var(--v-theme-on-surface), 0.08);
   border-radius: 2px;
 }
 </style>

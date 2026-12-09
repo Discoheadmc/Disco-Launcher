@@ -15,37 +15,13 @@ import { useState } from "./syncableState";
 import { Resource } from "@xmcl/resource";
 
 export interface InstanceResourcePack extends PackMeta.Pack, ProjectFile {
-  /**
-   * The file name of the resource pack
-   */
   fileName: string;
-  /**
-   * The id in resourcepack array in gamesetting file
-   */
   id: string;
-  /**
-   * The resource pack file path
-   */
   path: string;
-  /**
-   * The display name of the resource pack
-   */
   name: string;
-  /**
-   * The version range of the resource pack
-   */
   acceptingRange: string;
-  /**
-   * Icon url
-   */
   icon: string;
-  /**
-   * The size of the resource pack
-   */
   size?: number;
-  /**
-   * The hash of the resource pack
-   */
   hash?: string;
 }
 
@@ -93,9 +69,6 @@ function getResourcePackItem(
   return p;
 }
 
-/**
- * The hook return a reactive resource pack array.
- */
 export function useInstanceResourcePacks(
   path: Ref<string>,
   gameOptions: Ref<GameOptions | undefined>
@@ -160,11 +133,6 @@ export function useInstanceResourcePacks(
       mapped.push(val);
     }
 
-    /**
-     * Enabled pack item.
-     * It's the REVERSED version of the resourcePacks array in options.txt (gamesetting).
-     * It should be something like ['file/pack.zip', 'vanilla']
-     */
     const enabled = [] as InstanceResourcePack[];
     for (const name of enabledArray) {
       if (index[name]) {

@@ -51,7 +51,6 @@
         </span>
       </span>
     </div>
-    <!-- Pin indicator -->
     <div
       v-if="pinned"
       class="absolute -top-1 end-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center shadow-md z-20 pointer-events-none"
@@ -124,8 +123,6 @@ const getItems = useInstanceContextMenuItems(instance)
 const route = useRoute()
 const isActive = computed(() => {
   if (props.path !== selectedInstance.value) return false
-  // Active when the current route is hosted by the instance HomeLayout
-  // (e.g. '/', '/mods', '/save', '/resourcepacks', '/shaderpacks', '/base-setting')
   return route.matched[0]?.path === '/'
 })
 

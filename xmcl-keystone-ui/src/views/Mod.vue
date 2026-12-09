@@ -275,7 +275,6 @@
     <v-dialog v-model="wizardModel" width="600">
       <v-card :title="localizedTexts.mod.noModLoaderHint">
         <v-card-text>
-          <!-- {{ t('mod.modloaderSelectHint') }} -->
           {{ localizedTexts.mod.modloaderSelectHint }}
           <v-list nav>
             <v-list-item v-for="i of wizardModItems" :key="i.title" @click="i.onSelect">
@@ -293,7 +292,6 @@
           </v-list>
           <v-alert v-if="wizardError" type="error">
             <span v-if="'loader' in wizardError">
-              <!-- {{ t('mod.modloaderSelectNotSupported', { loader: wizardError.loader, minecraft: wizardError.minecraft }) }} -->
               {{ localizedTexts.mod.modloaderSelectNotSupported }}
             </span>
             <div v-else>
@@ -432,7 +430,6 @@ const getProjectDependents = (installedFiles: ProjectEntry['installed'] | undefi
 const { state: settingsState } = injection(kSettingsState)
 const modrinthAPI = injection(kModrinthAuthenticatedAPI)
 
-// Ensure mod search effect is applied
 const {
   error,
   loading,
@@ -580,7 +577,6 @@ function isIncompatible(p: ProjectEntry<ModFile>) {
   return false
 }
 
-// Mapping of modloader filter values to modloader names
 const MODLOADER_FILTER_MAP: Record<string, string> = {
   forgeOnly: 'forge',
   neoforgeOnly: 'neoforge',
@@ -589,10 +585,9 @@ const MODLOADER_FILTER_MAP: Record<string, string> = {
 }
 const MODLOADER_FILTERS = Object.keys(MODLOADER_FILTER_MAP)
 
-// Helper function to check if a mod matches the modloader filter
 function matchesModLoaderFilter(item: ProjectEntry<ModFile>, filterValue: string): boolean {
   const mod = item.installed?.[0]
-  if (!mod) return true // If no installed mod, don't filter it out
+  if (!mod) return true
 
   const modLoaders = mod.modLoaders || []
   const targetLoader = MODLOADER_FILTER_MAP[filterValue]
@@ -682,7 +677,6 @@ const isModProject = (
 const isOptifineProject = (v: ProjectEntry<ProjectFile> | undefined): v is ProjectEntry<ModFile> =>
   v?.id === 'OptiFine'
 
-// Upgrade
 const { plans, error: upgradeError } = injection(kModUpgrade)
 
 const getModrinthUpgradeVersion = (projectId: string) => {
@@ -732,8 +726,6 @@ const shouldShowCurseforge = (
   return true
 }
 
-// Install-all is available for any collection open in the Favorites view —
-// launcher-owned local collections as well as Modrinth collections/follows.
 const showInstallAll = computed(() => source.value === 'favorite')
 
 const { show: showDuplicatedDialog } = useDialog('mod-duplicated')
@@ -766,8 +758,6 @@ watch(
   { immediate: true },
 )
 
-// Remember the source the user explicitly picks in the detail view so the next
-// mod that has both providers defaults to the same source.
 watch(
   computed(() => route.query.id as string | undefined),
   (id) => {
@@ -783,12 +773,10 @@ watch(
 const onLoad = loadMore
 
 const onClickDependency = (modId: string) => {
-  // Switch to remote (market) view and set the keyword to search for the dependency
   source.value = 'remote'
   keyword.value = modId
 }
 
-// install / uninstall / enable / disable
 const { install, uninstall, resolveFromMarket } =
   useService(InstanceModsServiceKey)
 const onUninstall = (f: ProjectFile[], _path?: string) => {
@@ -810,10 +798,8 @@ const onDisable = (f: ProjectFile, _path?: string) => {
   })
 }
 
-// Categories
 const toggleCategory = useToggleCategories(modrinthCategories)
 
-// View
 const itemHeight = computed(() => (denseView.value ? 40 : 90))
 const selections = ref({} as Record<string, boolean>)
 
@@ -837,10 +823,8 @@ function showGroupDialog(fileNames: string[]) {
     groupModCounts: groupModCounts.value,
     onSelect: (groupName: string | null, newName?: string) => {
       if (groupName) {
-        // Add to existing group
         addToGroup(fileNames, groupName)
       } else if (newName) {
-        // Create new group with custom name
         group(fileNames, newName)
       }
     },
@@ -865,7 +849,6 @@ const getContextMenuItems = (proj: ProjectEntry<ModFile>) => {
   const allEnabled = files.every((v) => v.enabled)
   const mods = files.map((v) => v.path)
   const text = t('mod.mods', { count: selected.size })
-  // delete and disable items
   result.push({
     text: t('delete.name', { name: text }),
     icon: 'delete',
@@ -900,19 +883,16 @@ const getContextMenuItems = (proj: ProjectEntry<ModFile>) => {
 
 const { t } = useI18n()
 
-// Page compact
 const compact = injection(kCompact)
 onMounted(() => {
   compact.value = true
 })
 
-// Reset all filter
 onUnmounted(() => {
   modrinthCategories.value = []
   curseforgeCategory.value = undefined
 })
 
-// Drop
 const { dragover } = useGlobalDrop({
   onDrop: async (t) => {
     const paths = getDropFilePaths(t.files)
@@ -921,11 +901,9 @@ const { dragover } = useGlobalDrop({
   },
 })
 
-// Install modloader wizard
 const { onInstallModRuntime, wizardModel, wizardHandleOnEnable, wizardError, wizardModItems } =
   useModWizard()
 
-// modrinth installer
 const resolveArtifactDependencies = (url: string | undefined, selectedProjects: Set<string>, loaders: string[]) => {
   const loader = loaders.find((value): value is ArtifactLoader => ['forge', 'neoforge', 'fabric', 'quilt'].includes(value))
   return resolveArtifactModrinthDependencies({
@@ -948,7 +926,6 @@ const modrinthInstaller = useModrinthInstaller(
 )
 provide(kModrinthInstaller, modrinthInstaller)
 
-// curseforge installer
 const curseforgeInstaller = useCurseforgeInstaller(
   path,
   runtime,
@@ -1045,7 +1022,6 @@ useTutorial(
     },
   ]),
 )
-// Presense
 usePresence(computed(() => t('presence.mod')))
 </script>
 

@@ -1,18 +1,5 @@
-/**
- * This file is used specifically and only for development. It installs
- * `electron-debug` & `vue-devtools`. There shouldn't be any need to
- *  modify this file, but it can be used to extend your development
- *  environment.
- */
 
-// Set environment for development
 
-/**
- * Prevent infinite EPIPE log loop: when a pipe/socket breaks (e.g. DevTools
- * WebSocket disconnects), Node's console.warn tries to write to the broken
- * pipe, gets EPIPE, logs that error, which tries to write again → infinite loop.
- * Wrap console.warn/error to detect EPIPE and suppress re-entry.
- */
 const _originalWarn = console.warn.bind(console)
 const _originalError = console.error.bind(console)
 let _inEpipeHandler = false
@@ -61,9 +48,6 @@ app.on('web-contents-created', (event, contents) => {
 })
 
 app.whenReady().then(async () => {
-  // Reimplement `electron-devtools-installer`'s install using the non-deprecated
-  // `session.extensions` API. The published package still calls the deprecated
-  // `session.getAllExtensions`/`session.loadExtension`, which prints trace warnings.
   try {
     const extensions = session.defaultSession.extensions
     const installed = extensions.getAllExtensions().find((e) => e.id === VUEJS_DEVTOOLS.id)

@@ -20,52 +20,25 @@ function createOperationId() {
   return `op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-/**
- * Input schema for `instance.launch`. Mirrors the surface that both the
- * CLI direct-launch and the renderer launch composable need today.
- *
- * `modCount` is intentionally part of the input rather than computed inside
- * the handler: counting mod files requires file-system access, which would
- * pull a non-portable dependency into the otherwise pure command. Hosts
- * (backend / renderer) already have this number on hand and pass it in.
- */
 export const LaunchInstanceInputSchema = z.object({
-  /** Instance path or display name. Resolved by `ctx.resolveInstance`. */
   instance: z.string().min(1),
-  /** User id or username. If omitted, falls back to `ctx.resolveUser()`. */
   user: z.string().optional(),
-  /** Optional override for the side. Defaults to `'client'`. */
   side: z.enum(['client', 'server']).default('client'),
-  /** Address of a server to auto-join after launch (client only). */
   server: z
     .object({
       host: z.string().min(1),
       port: z.number().int().min(1).max(65535).optional(),
     })
     .optional(),
-  /** Number of mods present in the instance. Used by auto-memory assignment. */
   modCount: z.number().int().nonnegative().default(0),
-  /** Skip launching, just produce the resolved options (debugging). */
   dry: z.boolean().default(false),
-  /** Operation id for telemetry/log correlation. Defaults to a fresh uuid. */
   operationId: z.string().optional(),
 })
 
 export type LaunchInstanceInput = z.infer<typeof LaunchInstanceInputSchema>
 
-/**
- * Result of `instance.launch`. The number is the spawned process id, or
- * `undefined` when `dry` is set or the launch was a no-op.
- */
 export type LaunchInstanceResult = number | undefined
 
-/**
- * Hybrid launch command. Produced launch options are computed via
- * `generateLaunchOptionsWithGlobal` so backend and renderer stay in lockstep.
- *
- * The handler does NOT touch the file system — every side effect goes
- * through the {@link CommandContext}.
- */
 export const launchInstanceCommand = defineCommand({
   id: 'instance.launch',
   title: 'Launch Instance',
@@ -132,10 +105,8 @@ export const launchInstanceCommand = defineCommand({
     const resolvedVersion = await ctx.call(VersionServiceKey, 'resolveLocalVersion', versionId)
     const refreshedUser = await ctx.call(UserServiceKey, 'refreshUser', user.id)
 
-    // Pull global settings (resolved once, read-only).
     const settings = await ctx.call(BaseServiceKey, 'getSettings')
 
-    // Resolve Java — auto-select then optionally override with the instance's pinned path.
     const javaState = await ctx.call(JavaServiceKey, 'getJavaState')
     const detected = getAutoSelectedJava(
       javaState.all,
@@ -149,12 +120,8 @@ export const launchInstanceCommand = defineCommand({
       (path) => ctx.call(JavaServiceKey, 'resolveJava', path),
       instance.java,
     )
-    // Prefer the user-pinned Java only when it actually resolves. Otherwise
-    // fall back to the auto-detected one — otherwise a stale pin (deleted /
-    // moved JDK) would crash spawn with ENOENT instead of launching cleanly.
     const java = (javaResult.java?.valid ? javaResult.java : undefined) || javaResult.auto.java
 
-    // Build the side-specific overrides.
     const overrides = input.server
       ? { server: { host: input.server.host, port: input.server.port } }
       : undefined

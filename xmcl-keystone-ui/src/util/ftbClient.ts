@@ -38,11 +38,6 @@ export class FTBClient {
     return result
   }
 
-  /**
-   * The complete FTB modpack list (`/public/modpack/all`). The featured
-   * endpoint only ever returns a handful of packs (~5), so the store browse
-   * view uses this to list every FTB modpack (no API key required).
-   */
   async getAllModpacks(): Promise<FTBModpacksResult> {
     const response = await fetch(`${this.endpoint}/public/modpack/all`)
     if (!response.ok) {

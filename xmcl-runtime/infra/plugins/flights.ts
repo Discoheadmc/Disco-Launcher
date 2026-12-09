@@ -39,10 +39,6 @@ export function applyRemoteFlights(
 
 export const pluginFlights: LauncherAppPlugin = async (app) => {
   const logger = app.getLogger('Flights')
-  // Disco Launcher: the remote flights fetch is removed entirely. Upstream it
-  // raced a 2s network timeout against first paint, which hurt cold-start on
-  // low-end machines and offline users. Flights now come from the local cache
-  // (or built-ins) only.
   const readCachedFlights = async (output: Record<string, any>, cachedPath: string) => {
     try {
       const cached = JSON.parse(await readFile(cachedPath, 'utf-8'))

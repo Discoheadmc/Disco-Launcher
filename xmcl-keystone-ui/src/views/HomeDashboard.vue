@@ -1,11 +1,5 @@
 <template>
-  <!-- Disco: "Yeni Ana Ekran" (dashboard home). A large card for the last
-       played instance on top, a compact list below. Every action is reachable
-       from the card's menu, so the classic right panel can stay hidden while
-       this layout is active. Launching a row from the list reuses the app root
-       launch button exactly like the panel does (select, then click). -->
   <div class="dashboard" data-testid="home-dashboard">
-    <!-- No instance / never played -->
     <div
       v-if="!hero"
       class="dashboard__empty"
@@ -21,7 +15,6 @@
     </div>
 
     <template v-else>
-      <!-- Big card: the last played instance -->
       <div
         class="hero"
         data-testid="home-dashboard-hero"
@@ -41,8 +34,8 @@
             <template v-else-if="hero.runtime.fabricLoader"> · Fabric {{ hero.runtime.fabricLoader }}</template>
           </div>
           <div class="hero__facts">
-            <span><v-icon size="14">schedule</v-icon> {{ playTimeText() }}</span>
-            <span><v-icon size="14">update</v-icon> {{ lastPlayedText }}</span>
+            <span><v-icon size="14">schedule</v-icon> {{ heroPlayTime }}</span>
+            <span><v-icon size="14">update</v-icon> {{ heroLastPlayed }}</span>
           </div>
           <div class="hero__actions">
             <v-btn
@@ -67,13 +60,9 @@
           </div>
         </div>
 
-        <!-- Disco: the actions open as a side panel sharing the card's row,
-             so the list below never moves. -->
         <HeroActionsPanel v-model="showMenu" />
       </div>
 
-      <!-- Disco: content row - visible entry points to the selected instance's
-           content screens (they used to be reachable only from the palette). -->
       <div
         class="content-row"
         data-testid="home-dashboard-content-row"
@@ -94,7 +83,6 @@
         </div>
       </div>
 
-      <!-- Compact list: one quick launch per row -->
       <div class="list" data-testid="home-dashboard-list">
         <div class="list__header">
           <span class="text-subtitle-2">{{ t('homeDashboard.listTitle') }}</span>
@@ -102,7 +90,7 @@
         </div>
         <div class="list__rows">
           <div
-            v-for="inst in instances"
+            v-for="inst in displayInstances"
             :key="inst.path"
             class="row"
             :class="{ 'row--selected': inst.path === hero?.path }"
@@ -146,6 +134,7 @@
 
 <script lang="ts" setup>
 import { useInstanceActions, useInstanceContentLinks } from '@/composables/instanceActions'
+import { useInstanceFacts } from '@/composables/instanceFacts'
 import { useDialog } from '@/composables/dialog'
 import { kInstance } from '@/composables/instance'
 import { kInstances } from '@/composables/instances'
@@ -161,33 +150,21 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
-const { instances, selectedInstance } = injection(kInstances)
+const { instances, displayInstances, selectedInstance } = injection(kInstances)
 const { select } = injection(kInstance)
 const { onClick: onLaunchClick } = injection(kLaunchButton)
 const { show: showAddInstance } = useDialog(AddInstanceDialogKey)
 
-/** Content screens of the selected instance (Modlar / Kayıtlar / ...). */
 const contentLinks = useInstanceContentLinks()
 
 const router = useRouter()
 
 function openContent(to: string) {
   if (!hero.value) return
-  // Make sure the screen opens for the instance the card shows.
   if (hero.value.path !== selectedInstance.value) select(hero.value.path)
   void router.push(to)
 }
 
-/**
- * The instance shown in the hero card.
- *
- * ONE source of truth: the selected instance, the same one the page header and
- * the statistics strip use (they read kInstance). Fallbacks, in order:
- *   1. the selected instance, when it exists in the list
- *   2. the most recently played instance (first open, or the selected one was
- *      deleted and the list moved on)
- *   3. nothing at all - the empty state
- */
 const lastPlayed = computed(() => {
   const list = instances.value.filter(i => (i.lastPlayedDate ?? 0) > 0)
   if (list.length === 0) return undefined
@@ -200,10 +177,6 @@ const hero = computed(() => {
   return lastPlayed.value
 })
 
-// Keep the selection and the card in sync: when the card falls back to the
-// last played instance (first open, or the selection vanished), adopt it as
-// the selection so the header, the statistics strip, the tooltip panel and
-// every action operate on the very same instance as the card.
 watch(hero, (inst) => {
   if (inst && inst.path !== selectedInstance.value) select(inst.path)
 }, { immediate: true })
@@ -214,31 +187,10 @@ function onCreate() {
   showAddInstance(undefined)
 }
 
-function playTimeText() {
-  const ms = hero.value?.playtime
-  if (!ms) return t('instance.neverPlayed')
-  const totalMinutes = Math.floor(ms / 60000)
-  const days = Math.floor(totalMinutes / 1440)
-  const hours = Math.floor((totalMinutes % 1440) / 60)
-  const minutes = totalMinutes % 60
-  // t() already composes the number with the unit ("3 gün"), so the parts are
-  // joined directly - prefixing the count again would print it twice.
-  const parts: string[] = []
-  if (days > 0) parts.push(t('duration.day', { duration: days }, { plural: days }))
-  if (hours > 0) parts.push(t('duration.hour', { duration: hours }, { plural: hours }))
-  if (parts.length === 0 || minutes > 0) {
-    parts.push(t('duration.minute', { duration: minutes }, { plural: minutes }))
-  }
-  return parts.join(' ')
-}
+const { formatPlayTime, formatLastPlayed } = useInstanceFacts()
+const heroPlayTime = computed(() => formatPlayTime(hero.value?.playtime ?? 0))
+const heroLastPlayed = computed(() => formatLastPlayed(hero.value?.lastPlayedDate ?? 0).text)
 
-const lastPlayedText = computed(() => {
-  const date = hero.value?.lastPlayedDate
-  if (!date) return t('instance.neverPlayed')
-  return new Date(date).toLocaleString()
-})
-
-/** Primary action on the card: install when broken, otherwise launch. */
 const { issues, fixInstanceFileIssue } = useInstanceLaunchMenuItems()
 const { fix: fixVersionIssues, loading: loadingVersionIssues, isInstanceFixing } =
   injection(kInstanceVersionInstall)
@@ -265,10 +217,6 @@ async function heroPrimaryAction() {
   await onLaunchClick()
 }
 
-/**
- * Quick launch from a list row: select the instance, then click the app root
- * launch button - the same sequence the classic panel uses.
- */
 async function launchInstance(instancePath: string) {
   if (instancePath !== selectedInstance.value) select(instancePath)
   await nextTick()
@@ -281,7 +229,7 @@ async function launchInstance(instancePath: string) {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 12px 4px 8px;
+  padding: 12px 4px calc(var(--hotbar-h, 0px) + 16px);
   /* In the inventory shell the dashboard is the lobby screen's scroll
      container. A fixed height (not flex-basis:auto) is what stops it growing
      with content, so the list scrolls instead of stretching past the hotbar. */

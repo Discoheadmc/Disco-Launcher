@@ -8,10 +8,8 @@ export async function getCurseforgeProjects(client: CurseforgeV1Client, ids: num
   } catch (e) {
     if (e instanceof CurseforgeApiError && e.status === 400) {
       if (ids.length <= 1) {
-        // TODO: handle this
         return []
       }
-      // divide into two parts
       const mid = Math.floor(ids.length / 2)
       const [left, right] = await Promise.all([
         getCurseforgeProjects(client, ids.slice(0, mid)),
@@ -31,10 +29,8 @@ export async function getCurseforgeFiles(client: CurseforgeV1Client, ids: number
   } catch (e) {
     if (e instanceof CurseforgeApiError && e.status === 400) {
       if (ids.length <= 1) {
-        // TODO: handle this
         return []
       }
-      // divide into two parts
       const mid = Math.floor(ids.length / 2)
       const [left, right] = await Promise.all([
         getCurseforgeFiles(client, ids.slice(0, mid)),

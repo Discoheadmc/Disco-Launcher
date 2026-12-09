@@ -12,17 +12,8 @@ export const kInstanceJava: InjectionKey<ReturnType<typeof useInstanceJava>> = S
 
 export interface InstanceJavaStatus extends AutoDetectedJava {
   instance: string
-  /**
-   * The selected java path of the instance
-   */
   javaPath: string | undefined
-  /**
-   * Only present when user has manually selected java
-   */
   compatible?: JavaCompatibleState
-  /**
-   * The java preferred and auto detected by the system
-   */
   preferredJava?: JavaRecord
 }
 
@@ -30,12 +21,6 @@ export function useInstanceJava(instance: Ref<Instance>, version: Ref<InstanceRe
   const { resolveJava } = useService(JavaServiceKey)
 
   const data: Ref<InstanceJavaStatus | undefined> = shallowRef(undefined)
-  // Monotonic generation: every call to `mutate()` claims the next id, and
-  // only the call whose id matches `latestToken` at completion time is
-  // allowed to commit. This is a stricter guard than the previous
-  // field-by-field comparison, which missed in-place mutations to `all`
-  // (`JavaState.javaUpdate` push/edit kept the same array reference, so
-  // `all.value !== _all` was always false even when Java was added).
   let latestToken = 0
   const instancePath = computed(() => instance.value.path)
   const { begin: beginLoading, isLoading: isValidating } = useInstanceLoading(instancePath)
@@ -51,14 +36,10 @@ export function useInstanceJava(instance: Ref<Instance>, version: Ref<InstanceRe
     const endLoading = beginLoading(path)
     try {
       if (_version && _version.instance !== path) {
-        // Resolver is racing a not-yet-loaded version for a different
-        // instance; skip without clobbering the current data.
         return
       }
       const result = await getInstanceJavaStatus(_version, inst)
       if (myToken !== latestToken) {
-        // A newer `mutate()` superseded us while we were awaiting the
-        // resolver — discard rather than overwriting a fresher snapshot.
         return
       }
       data.value = result
@@ -95,10 +76,6 @@ export function useInstanceJava(instance: Ref<Instance>, version: Ref<InstanceRe
 
   const java = computed(() => data.value?.java)
 
-  // Only the fields that actually feed selection matter; watching the whole
-  // `runtime` object with { deep: true } makes every unrelated edit
-  // (mod loader switch, optifine tweak, etc.) re-run the resolver and race
-  // with in-flight launch compatibility checks.
   watch([
     all,
     version,

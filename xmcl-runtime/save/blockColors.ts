@@ -1,16 +1,8 @@
-/**
- * Top-down block color table used to render a save world map similar to
- * Querz/mcaselector. Colors are an approximation of the block's top face.
- *
- * Keys are block ids without the `minecraft:` namespace. Unknown blocks fall
- * back to a deterministic hash color so the map still conveys structure.
- */
 const BLOCK_COLORS: Record<string, [number, number, number]> = {
   air: [0, 0, 0],
   cave_air: [0, 0, 0],
   void_air: [0, 0, 0],
 
-  // Terrain
   stone: [125, 125, 125],
   granite: [149, 103, 85],
   polished_granite: [154, 107, 89],
@@ -56,7 +48,6 @@ const BLOCK_COLORS: Record<string, [number, number, number]> = {
   blue_ice: [116, 168, 252],
   magma_block: [142, 60, 28],
 
-  // Ores
   coal_ore: [105, 105, 105],
   iron_ore: [185, 154, 125],
   copper_ore: [150, 122, 100],
@@ -73,13 +64,11 @@ const BLOCK_COLORS: Record<string, [number, number, number]> = {
   nether_gold_ore: [120, 64, 51],
   ancient_debris: [95, 67, 56],
 
-  // Water / lava
   water: [63, 118, 228],
   flowing_water: [63, 118, 228],
   lava: [212, 90, 18],
   flowing_lava: [212, 90, 18],
 
-  // Vegetation
   grass: [101, 153, 56],
   short_grass: [101, 153, 56],
   tall_grass: [101, 153, 56],
@@ -106,7 +95,6 @@ const BLOCK_COLORS: Record<string, [number, number, number]> = {
   melon: [114, 158, 36],
   hay_block: [166, 138, 23],
 
-  // Logs / wood
   oak_log: [109, 86, 52],
   spruce_log: [58, 39, 19],
   birch_log: [196, 188, 165],
@@ -128,7 +116,6 @@ const BLOCK_COLORS: Record<string, [number, number, number]> = {
   crimson_planks: [101, 48, 67],
   warped_planks: [43, 104, 99],
 
-  // Building blocks
   cobblestone: [127, 127, 127],
   mossy_cobblestone: [109, 119, 92],
   stone_bricks: [122, 121, 122],
@@ -149,7 +136,6 @@ const BLOCK_COLORS: Record<string, [number, number, number]> = {
   bone_block: [209, 205, 178],
   honeycomb_block: [229, 148, 29],
 
-  // Wool / colored (used as generic builds)
   white_wool: [233, 236, 236],
   orange_wool: [240, 118, 19],
   magenta_wool: [189, 68, 179],
@@ -167,7 +153,6 @@ const BLOCK_COLORS: Record<string, [number, number, number]> = {
   red_wool: [160, 39, 34],
   black_wool: [20, 21, 25],
 
-  // Misc structures
   netherite_block: [66, 61, 64],
   iron_block: [220, 220, 220],
   gold_block: [246, 208, 61],
@@ -195,7 +180,6 @@ function hashColor(name: string): [number, number, number] {
     hash = (Math.imul(31, hash) + name.charCodeAt(i)) | 0
   }
   const h = Math.abs(hash)
-  // Keep colors in a mid range so they stay visible on the map.
   return [
     64 + (h & 0x7f),
     64 + ((h >> 8) & 0x7f),
@@ -203,16 +187,11 @@ function hashColor(name: string): [number, number, number] {
   ]
 }
 
-/**
- * Resolve the top-down color for a block id.
- * @param name The block id, with or without the `minecraft:` namespace.
- */
 export function getBlockColor(name: string): [number, number, number] {
   const id = name.startsWith('minecraft:') ? name.slice('minecraft:'.length) : name
   const direct = BLOCK_COLORS[id]
   if (direct) return direct
 
-  // Heuristics for unmapped variants so similar blocks share a tone.
   if (id.endsWith('_leaves')) return [56, 104, 40]
   if (id.endsWith('_log') || id.endsWith('_wood') || id.endsWith('_stem') || id.endsWith('_hyphae')) return [96, 75, 47]
   if (id.endsWith('_planks')) return [160, 128, 78]
@@ -233,10 +212,6 @@ export function getBlockColor(name: string): [number, number, number] {
   return hashColor(id)
 }
 
-/**
- * Block ids that should be treated as transparent / skipped when looking for
- * the surface block, so the map shows the first solid block underneath.
- */
 export const TRANSPARENT_BLOCKS = new Set([
   'air',
   'cave_air',

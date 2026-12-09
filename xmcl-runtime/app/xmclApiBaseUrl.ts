@@ -8,9 +8,6 @@ import {
 
 export const XMCL_API_BASE_URL_FLIGHT = 'xmclApiBaseUrl'
 
-/**
- * Backwards-compatible common-origin resolver for main-process consumers.
- */
 export function resolveXmclApiBaseUrl(override: unknown, logger?: Pick<Logger, 'warn'>): string {
   return resolveXmclApiEndpoints(override, () => {
     logger?.warn('Ignoring invalid xmclApiUrl flight; using default XMCL API origins.')

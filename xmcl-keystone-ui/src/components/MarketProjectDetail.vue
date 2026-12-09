@@ -43,8 +43,6 @@
           </v-btn>
 
           <div class="flex-grow" />
-          <!-- Add to collection: launcher-owned local collections (both
-               providers) plus the Modrinth collection list when applicable. -->
           <v-menu
             v-if="collectionContentType && collectionProjectId"
             :close-on-content-click="false"
@@ -709,9 +707,6 @@ const props = defineProps<{
   noDelete?: boolean
   noEnabled?: boolean
   noVersion?: boolean
-  /**
-   * Force-disable the install / enable actions (e.g. no valid install target).
-   */
   disableInstall?: boolean
   hasMore: boolean
   curseforge?: number
@@ -722,11 +717,6 @@ const props = defineProps<{
   loadingCollections?: boolean
   collection?: string
   noPaddingContent?: boolean
-  /**
-   * When set, shows an "add to collection" menu for the currently shown
-   * provider's project. Enables adding both Modrinth and CurseForge projects
-   * to launcher-owned local collections offline.
-   */
   collectionContentType?: CollectionContentType
 }>()
 
@@ -749,39 +739,15 @@ const emit = defineEmits<{
 }>()
 
 export interface ProjectDependency {
-  /**
-   * The id of the dependency
-   */
   id: string
   icon?: string
-  /**
-   * The title of the dependency
-   */
   title: string
-  /**
-   * The description of the dependency
-   */
   description: string
-  /**
-   * The version of the dependency that is required
-   */
   version: string
   type: 'required' | 'optional' | 'incompatible' | 'embedded'
-  /**
-   * The parent project. Only present when the dependency's parent is not the current project
-   */
   parent?: string
-  /**
-   * The progress of the installation. <= 0 means not installing
-   */
   progress: number
-  /**
-   * The version of the dependency that is installed
-   */
   installedVersion?: string
-  /**
-   * The version of the dependency that is installed but different from the required version
-   */
   installedDifferentVersion?: string
 }
 
@@ -941,7 +907,6 @@ watch(
 )
 const { t } = useI18n()
 
-// The currently shown provider's project, used by the add-to-collection menu.
 const collectionProvider = computed<CollectionProvider>(() => props.currentTarget === 'curseforge' ? 'curseforge' : 'modrinth')
 const collectionProjectId = computed<string | undefined>(() =>
   collectionProvider.value === 'curseforge'
@@ -991,8 +956,6 @@ const onInstall = () => {
   }
 }
 
-// Gamepad X installs the selected version (replaces the old A-on-install-button
-// special case in the driver).
 useGamepadAction('X', {
   label: () => t('shared.install'),
   handler: onInstall,
@@ -1011,7 +974,6 @@ const onScroll = (e: Event) => {
   }
 }
 
-// Image
 const imageDialog = injection(kImageDialog)
 const onShowImage = (imgs: ModGallery[], index: number) => {
   imageDialog.showAll(
@@ -1024,7 +986,6 @@ const onShowImage = (imgs: ModGallery[], index: number) => {
   )
 }
 
-// Content clicked
 function onDescriptionDivClicked(e: MouseEvent) {
   const isHTMLElement = (e: unknown): e is HTMLElement => {
     return !!e && e instanceof HTMLElement

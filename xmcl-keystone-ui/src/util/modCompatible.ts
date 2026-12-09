@@ -11,9 +11,6 @@ export type CompatibleDetail = {
   optional?: boolean
 
   compatible: Compatible
-  /**
-   * Can be either semantic version or version range
-   */
   requirements: string | string[]
 
   version: string
@@ -44,21 +41,13 @@ export function resolveCompatible(deps: Compatible[]) {
   return true
 }
 
-/**
- * Resolve the compatibility of a mod dependency.
- *
- * @param dep The dependency
- * @param version The version of the mod
- */
 export function getModCompatiblity(dep: ModDependency, version: string): Compatible {
   const id = dep.modId
   let compatible: Compatible = 'maybe'
   if (!version) {
-    // No such version
     return false
   }
   if (dep.versionRange) {
-    // Resolve version range compability
     const versionRange = dep.versionRange
     let range: VersionRange | undefined
     let currentVersion: ReturnType<typeof parseVersion> | undefined
@@ -103,19 +92,12 @@ export function getModCompatiblity(dep: ModDependency, version: string): Compati
   return compatible
 }
 
-/**
- * Resolve the compatibility of a mod dependencies.
- *
- * @param dependencies All dependencies
- * @param runtime All current mod versions
- */
 export function getModsCompatiblity(dependencies: ModDependencies, runtime: Record<string, string>, ignoreFabricLoader?: boolean): CompatibleDetail[] {
   const result: CompatibleDetail[] = []
   for (const v of dependencies) {
     const id = v.modId
     const version = runtime[id]
     if (!version) {
-      // No such version
       result.push({
         modId: id,
         compatible: false,

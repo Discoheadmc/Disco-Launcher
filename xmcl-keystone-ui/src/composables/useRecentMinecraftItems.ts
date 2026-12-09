@@ -26,12 +26,7 @@ export function useRecentMinecraftItems(
   const { lookupBatch } = useService(ProjectMappingServiceKey)
   const { gameVersions } = injection(kModrinthTags)
 
-  // Latest minecraft
   const latestModrinth = computed(() => gameVersions.value.filter(v => v.major)[0].version)
-  // Disco Launcher: gated behind `enabled` — a null swrv key means "do not
-  // fetch". The section is hidden while searching/filtering, so the 30-item
-  // queries should not race with the user's own search. The content type is
-  // part of the key so switching it refetches.
   const { data: modrinthRecentMinecraft } = useSWRV(
     computed(() => (enabled.value ? `/modrinth/recent_version/${contentType.value}` : null)),
     async () => {
@@ -53,7 +48,6 @@ export function useRecentMinecraftItems(
     inject(kSWRVConfig),
   )
 
-  // Fetch mappings for latest minecraft items
   watch([modrinthRecentMinecraft, curseforgeRecentMinecraft], async ([modrinthItems, cfItems]) => {
     const modrinthIds = (modrinthItems || []).map(p => p.project_id)
     const curseforgeIds = (cfItems || []).map(p => p.id)

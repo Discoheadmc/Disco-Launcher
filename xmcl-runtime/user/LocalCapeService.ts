@@ -9,13 +9,6 @@ import { AbstractService, ExposeServiceKey } from '~/service'
 
 const LOCAL_CAPE_LOCK = 'local-cape-service'
 
-/**
- * Stores a launcher-only "custom cape" PNG per account key
- * (`userId:gameProfileId`). This is completely independent from Mojang's
- * official cape system: no network request is ever made to Mojang, the file
- * lives in the launcher's closet directory, and it is only consumed by this
- * launcher's own renderers (and any in-game display path we ship ourselves).
- */
 @ExposeServiceKey(LocalCapeServiceKey)
 export class LocalCapeService extends AbstractService implements ILocalCapeService {
   private readonly closetPath: string
@@ -28,9 +21,6 @@ export class LocalCapeService extends AbstractService implements ILocalCapeServi
     super(app, async () => {
       await ensureDir(this.closetPath)
       this.state = await this.loadState()
-      // Serve capes over the launcher's local HTTP server as soon as this
-      // service exists (the service is created lazily, so this cannot be
-      // done at plugin bootstrap time).
       this.registerProtocolHandler()
     })
     this.closetPath = this.getAppDataPath('closet')
@@ -107,7 +97,6 @@ export class LocalCapeService extends AbstractService implements ILocalCapeServi
     return structuredClone(this.state)
   }
 
-  /** Non-exposed helper for main-process launch hooks. */
   async hasCape(account: string): Promise<boolean> {
     await this.initialize()
     return Boolean(this.state.capes[account])
@@ -154,26 +143,6 @@ export class LocalCapeService extends AbstractService implements ILocalCapeServi
     })
   }
 
-  /**
-   * Serve a cape texture over the launcher's local HTTP server so the game
-   * (or a client-side skin mod) can fetch it in-process: no Mojang request
-   * is involved and the file never leaves the machine unless the local
-   * server serves it to the local game.
-   */
-  /**
-   * Registers the `/disco/cape` route so both request paths reach it:
-   *
-   * - The game (and any local process) hits the launcher's Node HTTP server
-   *   at `http://localhost:<port>/disco/cape`. That server re-bases every
-   *   request to `xmcl://launcher<path>` (`LauncherApp.createServer`), so the
-   *   route must be registered under the `xmcl` protocol with host
-   *   `launcher`.
-   * - Browser/renderer requests go through the Electron session bridge as
-   *   real `http://localhost:<port>/...` URLs, hence the `http` registration
-   *   matching any localhost port.
-   *
-   * Idempotent: the service initializer runs at most once per instance.
-   */
   registerProtocolHandler() {
     const serveCape = async ({ request, response }: { request: { url: URL }; response: { status?: number; headers: Record<string, any>; body?: unknown } }) => {
       const account = request.url.searchParams.get('account')

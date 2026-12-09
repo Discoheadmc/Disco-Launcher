@@ -1,123 +1,60 @@
 import { InjectionKey, Ref, ref, watchEffect } from 'vue'
 
-/**
- * Shared design tokens for overlay surfaces (dialogs, menus, popovers).
- *
- * The tokens are reactive. When any value changes, a watcher pushes the
- * matching CSS custom property onto `<html>` so every global rule in
- * `src/assets/common.css` (`--surface-*`) re-renders without a reload.
- *
- * Today the tokens are initialized from the DEFAULT_* constants below.
- * Wiring them up to user-facing settings later means passing initial
- * values into `useSurfaceTokens()` and writing back to the settings
- * store from a watcher.
- */
 
-// ── Defaults ──────────────────────────────────────────────────────────
-// Disco: Prism-inspired flat desktop look — small radii everywhere.
-// The user can still force fully square corners by disabling rounded
-// corners in appearance settings (Context.ts maps enabled→DEFAULT, 0).
 
-/** Border radius (px). Matches Vuetify's `rounded="xl"`. */
 export const DEFAULT_SURFACE_RADIUS = 4
-/** Dialog shell radius (px). */
 export const DEFAULT_SURFACE_DIALOG_RADIUS = 6
 
-/** Vuetify `rounded` prop value equivalent to `DEFAULT_SURFACE_RADIUS`. */
 export const DEFAULT_SURFACE_RADIUS_PROP = 'xl' as const
 
 export const DEFAULT_SURFACE_BORDER = '1px solid rgba(var(--v-theme-on-surface), 0.10)'
-/** Prism-minimal: barely-there elevation shadow, no big diffusion. */
 export const DEFAULT_SURFACE_SHADOW = '0 4px 16px -4px rgba(0, 0, 0, 0.18)'
 
 export const DEFAULT_SURFACE_BG = 'rgb(var(--v-theme-surface))'
 export const DEFAULT_SURFACE_BLUR = 0
 
-/**
- * Input field background. Defaults to the theme surface color so solo
- * fields stay identical to the look before this token existed; the
- * surface-colors editor overrides it per theme. The value keeps the
- * `var()` reference unresolved on purpose — CSS resolves nested vars at
- * use time, so an unset override always follows the live surface color.
- */
 export const DEFAULT_INPUT_BG = 'rgb(var(--v-theme-surface))'
 
-/** Menu-only: inner padding and list-item radius. */
 export const DEFAULT_SURFACE_MENU_PADDING = 6
 export const DEFAULT_SURFACE_MENU_ITEM_RADIUS = 3
-/** Shared tooltip bubble radius. */
 export const DEFAULT_SURFACE_TOOLTIP_RADIUS = 3
-/** Pill button radius. Prism-minimal: flat corners, not capsules. */
 export const DEFAULT_SURFACE_PILL_RADIUS = 4
-/**
- * Default button radius as a Vuetify `rounded` prop value (NOT pixels).
- * Applied through Vuetify's reactive `defaults` so buttons honor the
- * appearance toggle without per-element CSS overrides.
- */
 export const DEFAULT_SURFACE_BUTTON_RADIUS = 'sm' as const
 
-// Cards — three intentional tiers. Apply via the `.surface-card`,
-// `.surface-card-subsection`, `.surface-card-item` utility classes
-// (defined in common.css) so existing components that deliberately
-// pick a different radius keep working.
-export const DEFAULT_CARD_RADIUS = 4            // tier 1: HomeCard, SettingCard
-export const DEFAULT_CARD_SUBSECTION_RADIUS = 3 // tier 2: nested sections
-export const DEFAULT_CARD_ITEM_RADIUS = 3       // tier 3: list / compact tiles
+export const DEFAULT_CARD_RADIUS = 4
+export const DEFAULT_CARD_SUBSECTION_RADIUS = 3
+export const DEFAULT_CARD_ITEM_RADIUS = 3
 
-/** Vuetify `elevation` prop value for subsection cards (SettingCard etc.). */
 export const DEFAULT_CARD_SUBSECTION_ELEVATION = 0
 
-/** Subsection card bg — forced solid surface so it reads identically
- * across Vuetify components and plain divs. */
 export const DEFAULT_CARD_SUBSECTION_BG = 'rgb(var(--v-theme-surface))'
-/** Subsection card border — matches Vuetify's default `border` prop
- * (FilterCard's reference look). */
 export const DEFAULT_CARD_SUBSECTION_BORDER = '1px solid rgba(var(--v-border-color), var(--v-border-opacity))'
 
-// Row card — list rows (Me instance, Friends rows). Same border-swap
-// interaction as `.surface-card-clickable` but with the small item
-// radius and no lift / shadow (rows pack too tightly for that).
 export const DEFAULT_CARD_ROW_BG = 'rgb(var(--v-theme-surface))'
 export const DEFAULT_CARD_ROW_BORDER = '1px solid rgba(var(--v-theme-on-surface), 0.08)'
 export const DEFAULT_CARD_ROW_BORDER_HOVER = '1px solid rgba(var(--v-theme-primary), 0.45)'
-/** Scale applied while the row is being pressed (1 = none). */
 export const DEFAULT_CARD_ROW_ACTIVE_SCALE = 0.98
 export const DEFAULT_CARD_ROW_TRANSITION = 'border-color 0.2s ease, background-color 0.15s ease, transform 0.1s ease'
 
-/** Default card background — `transparent` lets Vuetify's surface color show through. */
 export const DEFAULT_CARD_BG = 'transparent'
-/** Default card border — most cards in the codebase have none. */
 export const DEFAULT_CARD_BORDER = 'none'
 
-// Info / frosted panels — the recurring "rounded-2xl border border-white/10
-// bg-white/5" pattern used inside dialogs (Feedback / Export / Friends).
 export const DEFAULT_PANEL_RADIUS = 4
 export const DEFAULT_PANEL_BG = 'rgba(var(--v-theme-on-surface), 0.04)'
 export const DEFAULT_PANEL_BORDER = '1px solid rgba(var(--v-theme-on-surface), 0.10)'
 
-// Prominent cards — Store detail / market tile / large feature cards.
-// Same radius as panels (24px) but no built-in bg/border so the host
-// surface (often Vuetify's default) shows through.
 export const DEFAULT_CARD_PROMINENT_RADIUS = 4
 
-// Interactive (clickable) card behaviour. The `.surface-card-clickable`
-// utility ships shape (radius), surface (solid bg), border and hover
-// motion — paired with the StoreExploreCardModern reference (lift +
-// shadow + primary-tinted border). Override per-callsite via inner
-// UnoCSS atomics if a specific tile needs to deviate.
 export const DEFAULT_CARD_CLICKABLE_RADIUS = 4
 export const DEFAULT_CARD_CLICKABLE_BG = 'rgb(var(--v-theme-surface))'
 export const DEFAULT_CARD_CLICKABLE_BORDER = '1px solid rgba(var(--v-theme-on-surface), 0.06)'
 export const DEFAULT_CARD_CLICKABLE_BORDER_HOVER = '1px solid rgba(var(--v-theme-primary), 0.35)'
 export const DEFAULT_CARD_CLICKABLE_SHADOW_HOVER = '0 12px 24px -8px rgba(0, 0, 0, 0.25), 0 4px 12px -4px rgba(0, 0, 0, 0.15)'
-/** Hover lift in px (0 = none — Prism-style cards don't lift). */
 export const DEFAULT_CARD_CLICKABLE_LIFT = 0
-/** Scale applied while the card is being pressed (1 = none). */
 export const DEFAULT_CARD_CLICKABLE_ACTIVE_SCALE = 0.98
 export const DEFAULT_CARD_CLICKABLE_TRANSITION = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
 
 
-// ── Composable ────────────────────────────────────────────────────────
 
 export interface SurfaceTokensInit {
   radius?: number
@@ -195,7 +132,6 @@ export interface SurfaceTokens {
   cardClickableLift: Ref<number>
   cardClickableActiveScale: Ref<number>
   cardClickableTransition: Ref<string>
-  /** Reset every token to its DEFAULT_* value. */
   reset: () => void
 }
 
@@ -242,7 +178,6 @@ export function useSurfaceTokens(init: SurfaceTokensInit = {}): SurfaceTokens {
   const cardClickableActiveScale = ref(init.cardClickableActiveScale ?? DEFAULT_CARD_CLICKABLE_ACTIVE_SCALE)
   const cardClickableTransition = ref(init.cardClickableTransition ?? DEFAULT_CARD_CLICKABLE_TRANSITION)
 
-  // Push every change to <html> so global CSS rules pick it up.
   watchEffect(() => {
     if (typeof document === 'undefined') return
     const root = document.documentElement.style

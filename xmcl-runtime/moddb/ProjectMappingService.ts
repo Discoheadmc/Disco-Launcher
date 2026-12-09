@@ -42,9 +42,6 @@ function isCorruptDatabaseError(e: unknown) {
     message.includes('not a database') ||
     message.includes('file is encrypted or is not a database') ||
     message.includes('no such table: project') ||
-    // A truncated `.sqlite.gz` (early cut-off in the transfer) fails gunzip with
-    // `unexpected end of file`/`Z_BUF_ERROR`; the retry loop must tear down the
-    // stale cache and re-download instead of failing every launch forever.
     message.includes('unexpected end of file') ||
     message.includes('checksum does not match') ||
     anyError?.code === 'Z_BUF_ERROR'
@@ -72,9 +69,6 @@ export class ProjectMappingService extends AbstractService implements IProjectMa
     db: Kysely<Database>
     locale: string
   } | undefined
-  // When ensure fails (e.g. a truncated download), back off instead of
-  // retrying on every lookup: each retry re-downloads the whole database
-  // and previously spammed WARN/ERROR lines several times per second.
   #lastFailureAt = 0
   #failureLogged = false
 
@@ -263,9 +257,6 @@ export class ProjectMappingService extends AbstractService implements IProjectMa
   }
 
   private async tryEnsureDatabase(init = false) {
-    // Backoff gate: after a failure, stay quiet for a minute before the next
-    // attempt. Log the failure once per streak so a broken download cannot
-    // flood the log.
     if (this.#lastFailureAt > 0 && !init) {
       if (Date.now() - this.#lastFailureAt < 60_000) return undefined
       this.#failureLogged = false

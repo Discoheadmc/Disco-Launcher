@@ -28,15 +28,6 @@ export type InstanceCreation = ReturnType<typeof useInstanceCreation>
 
 export const kInstanceCreation: InjectionKey<InstanceCreation> = Symbol('CreateOption')
 
-/**
- * Launcher-wide preferences that decide whether a manually created instance
- * should link its `saves` / `resourcepacks` / `shaderpacks` folder to the
- * global shared folder instead of using an ordinary instance-owned directory.
- *
- * These are creation-time defaults for the manual Add Instance form only. They
- * are NOT part of the runtime instance schema and are never applied to imported
- * modpacks/templates.
- */
 export interface InstanceCreationLinkPreferences {
   version: number
   saves: boolean
@@ -55,12 +46,6 @@ const DEFAULT_LINK_PREFERENCES: InstanceCreationLinkPreferences = {
   servers: false,
 }
 
-/**
- * The runtime link operations, one per supported shared folder/file. Each
- * mirrors the corresponding local-view link switch (`linkSharedSave` /
- * `linkShared` / `linkGameOptions` / servers `link`), so creation-time links
- * share the exact merge/backup semantics.
- */
 export interface InstanceLinkOperations {
   linkSaves: (instancePath: string) => Promise<void>
   linkResourcePacks: (instancePath: string) => Promise<void>
@@ -69,14 +54,6 @@ export interface InstanceLinkOperations {
   linkServers: (instancePath: string) => Promise<void>
 }
 
-/**
- * Apply the checked shared-folder links for a freshly created instance.
- *
- * Each link is applied independently and failure-tolerantly: one failing
- * operation neither aborts the others nor claims success. The returned array
- * lists the folders that failed so the caller can report them per folder while
- * leaving the instance usable with an ordinary directory for the failures.
- */
 export async function applyInstanceLinkPreferences(
   instancePath: string,
   preferences: Pick<
@@ -108,9 +85,6 @@ export async function applyInstanceLinkPreferences(
   return failed
 }
 
-/**
- * Hook to create a general instance
- */
 export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Ref<Instance[]>) {
   const { createInstance: create } = useService(InstanceServiceKey)
   const { installInstanceFiles, resumeInstanceInstall } = useService(InstanceInstallServiceKey)
@@ -164,35 +138,19 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
     server: null,
     assignMemory: undefined,
     fastLaunch: undefined,
-    /**
-     * Disco: opt-in WSkinLoader (custom cape in-game) support. Fabric-only;
-     * surfaced as a checkbox under the loader selection when Fabric is the
-     * active loader (see StepperAdvanceContent).
-     */
     wskinLoader: false,
   })
 
-  // Default the version field to the latest release. `immediate` covers the
-  // case where the release already resolved before this composable was set up,
-  // which the plain watch could never catch. Declared after `data` because an
-  // immediate watch runs during setup and would touch it before assignment.
   watch(release, (v) => {
     if (v && data.runtime.minecraft === '') {
       data.runtime.minecraft = v
     }
   }, { immediate: true })
 
-  /**
-   * Whether the WSkinLoader (custom cape in-game) option applies to the
-   * current creation: it requires the Fabric loader (the bundled mod is a
-   * fabric mod). Hidden for other loaders; unchecked & disabled when the
-   * user leaves fabric so a stale check can never leak into the payload.
-   */
   const wskinLoaderAvailable = computed(() => !!data.runtime.fabricLoader && data.edition !== 'bedrock')
   watch(wskinLoaderAvailable, (available) => {
     if (!available) data.wskinLoader = false
   })
-  // TODO: check if we can use shallowRef
   const files: Ref<InstanceFile[]> = ref([])
   const filesResolved = ref(true)
   const loading = ref(false)
@@ -200,24 +158,12 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
   let createdPath = ''
   let creating = false
 
-  /**
-   * Persisted launcher-wide manual-create link preferences. Missing or
-   * malformed data falls back to all-unchecked. These are read/written directly
-   * by the Advanced section checkboxes; they are only *applied* on a genuinely
-   * manual creation (see `isManual`).
-   */
   const linkPreferences = useLocalStorage<InstanceCreationLinkPreferences>(
     'addInstanceLinkPreferences',
     () => ({ ...DEFAULT_LINK_PREFERENCES }),
     { mergeDefaults: true, writeDefaults: false },
   )
 
-  /**
-   * Whether the current form represents a genuinely manual new-instance flow.
-   * Any import/template flow calls `update()` which flips this to `false`, so
-   * remembered link preferences never leak into imported modpacks. `reset()`
-   * restores it to `true` for the next manual creation.
-   */
   const isManual = ref(true)
   const canCreate = computed(() => isManual.value || filesResolved.value)
 
@@ -304,9 +250,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
     wskinLoaderAvailable,
     prepareImport,
     update,
-    /**
-     * Commit this creation. It will create and select the instance.
-     */
     async create(onCreated?: (newPath: string) => void) {
       if (creating) return
       creating = true
@@ -320,7 +263,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
             }
             error.value = null
             if (createdPath) {
-              // A retry of the same form must finish the retained instance, not create another.
               const retainedPath = createdPath
               onCreated?.(retainedPath)
               const errors = await action.run(() => resumeInstanceInstall(retainedPath))
@@ -330,9 +272,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
               reset()
               return retainedPath
             }
-            // Snapshot the manual-create link intent BEFORE `reset()` runs (reset
-            // flips `isManual` back to true and the folder links must never be
-            // synthesized for an import/template flow).
             const shouldApplyLinks = isManual.value && data.edition !== 'bedrock'
             const linkSnapshot: InstanceCreationLinkPreferences = { ...linkPreferences.value }
             const name = getEffectiveInstanceName(data.name, placeHolderName.value)
@@ -342,7 +281,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
               return
             }
             data.name = name
-            // Convert reactive refs into plain serializable objects for service calls.
             const pendingFiles = JSON.parse(JSON.stringify(files.value)) as InstanceFile[]
             const pendingUpstream = data.upstream
               ? JSON.parse(JSON.stringify(data.upstream))
@@ -362,7 +300,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
             delete payload.showLog
             const newPath = await action.run(() => create(payload))
             createdPath = newPath
-            // Keep the pending instance reachable even if file installation fails.
             onCreated?.(newPath)
             if (pendingFiles.length > 0) {
               await action.run(() =>
@@ -381,10 +318,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
                 ),
               )
             }
-            // Manual-create only: link the selected shared folders using the same
-            // runtime services as the local link switches. Each link is applied
-            // independently so one failure does not hide the others, and the
-            // instance stays usable with an ordinary folder for any failed link.
             if (
               shouldApplyLinks &&
               (linkSnapshot.saves ||
@@ -425,9 +358,6 @@ export function useInstanceCreation(gameProfile: Ref<GameProfile>, instances: Re
         creating = false
       })
     },
-    /**
-     * Reset the change
-     */
     reset,
   }
 }

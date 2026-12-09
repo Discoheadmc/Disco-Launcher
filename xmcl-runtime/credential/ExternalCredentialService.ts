@@ -67,13 +67,6 @@ interface LegacyModrinthCredential {
   scope?: string | string[]
 }
 
-/**
- * Main-process-only owner for external OAuth credentials.
- *
- * This class intentionally has no service key: service keys expose all public
- * methods to renderer IPC, and this service returns access tokens to trusted
- * main-process consumers only.
- */
 export class ExternalCredentialService extends AbstractService {
   private readonly credentials = new Map<
     StoredExternalCredentialProvider,
@@ -102,10 +95,6 @@ export class ExternalCredentialService extends AbstractService {
     return () => this.changeEvents.off('change', listener)
   }
 
-  /**
-   * Emits a lifecycle-only notification for Microsoft. Microsoft tokens remain
-   * owned by MSAL and are never stored or returned by this service.
-   */
   notifyMicrosoftCredentialChanged(subject?: string) {
     this.publish({
       provider: 'microsoft',
@@ -282,8 +271,6 @@ export class ExternalCredentialService extends AbstractService {
             this.warn('Unable to clear the migrated Modrinth credential.')
           }
         } catch {
-          // Keep using the legacy value and retry migration on the next process
-          // start. Clearing it before a verified write would lose the login.
           this.warn('Unable to migrate the legacy Modrinth credential.')
           this.credentials.set(provider, legacy)
         }

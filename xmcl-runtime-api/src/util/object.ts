@@ -1,4 +1,3 @@
-// From https://github.com/andnp/SimplyTyped/blob/master/src/types/objects.ts
 export type DeepPartial<T > = Partial<{
   [k in keyof T]:
   T[k] extends unknown[] ? Array<DeepPartial<T[k][number]>> :

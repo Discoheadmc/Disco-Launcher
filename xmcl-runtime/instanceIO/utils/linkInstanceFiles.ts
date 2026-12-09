@@ -22,13 +22,11 @@ async function handleLink(
 
   if (destStat) {
     if (destStat.ino === srcStat.ino) {
-      // existed file, but same
       finished.add(job.file.path)
       progress.progress++
       return
     }
 
-    // existed file, but different
     await unlink(dest)
   }
 
@@ -44,11 +42,6 @@ async function handleLink(
   finished.add(job.file.path)
 }
 
-/**
- * Link existed files into temp folder.
- *
- * All unhandled files are added to unhandled array.
- */
 export async function linkInstanceFiles(
   files: Array<{ file: InstanceFile; src: string; destination: string }>,
   platform: Platform,
@@ -60,17 +53,11 @@ export async function linkInstanceFiles(
   const progress = onProgress(tracker, 'install-instance.link', { count: files.length })
   progress.total = files.length
 
-  // second pass, link or copy all files
   const result = await Promise.allSettled(
     files.map(async (job) => {
       signal.throwIfAborted()
       return handleLink(job, platform, finished, progress).catch((e) => {
         if (isSystemError(e) && e.code === ENOENT_ERROR) {
-          // The source file is missing (e.g., the cached resource was
-          // evicted between resource discovery and linking). Route this
-          // file to the `unhandled` list so the caller can fall back to
-          // downloading or unzipping. Treat it as a non-error here so a
-          // single missing source does not abort the whole install.
           unhandled.push(job.file)
           return
         }

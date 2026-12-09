@@ -2,10 +2,6 @@ import { z } from 'zod'
 import { defineCommand } from '../registry'
 import { InstanceServiceKey } from '../../services/InstanceService'
 
-/**
- * Create a new managed instance. Modpack-based creation lives in
- * `instance.import` so this command stays focused on the simple case.
- */
 export const createInstanceCommand = defineCommand({
   id: 'instance.create',
   title: 'Create Instance',

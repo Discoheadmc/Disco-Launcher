@@ -150,7 +150,6 @@ const getLevelMode = (mode: number) => {
   }
 }
 
-// Initialize values from props
 watch(
   () => props.saveFile,
   (newSave) => {
@@ -180,7 +179,6 @@ const save = async () => {
       cheat: editedCheat.value,
     })
 
-    // Lock again after saving
     isUnlocked.value = false
     emit('saved')
   } catch (error) {

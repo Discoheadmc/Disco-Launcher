@@ -1,7 +1,9 @@
 import { computed, InjectionKey, onMounted, reactive, Ref, toRefs, watch } from 'vue'
-import { AUTHORITY_DEV, AUTHORITY_MICROSOFT, GameProfileAndTexture, UserServiceKey, UserProfile } from '@xmcl/runtime-api'
+import { AUTHORITY_DEV, AUTHORITY_MICROSOFT, AUTHORITY_MOJANG, GameProfileAndTexture, UserServiceKey, UserProfile } from '@xmcl/runtime-api'
 import { useService } from '@/composables'
 import steveSkin from '@/assets/steve_skin.png'
+
+const isThirdPartyAccount = (authority: string | undefined) => !!authority && authority !== AUTHORITY_MICROSOFT && authority !== AUTHORITY_DEV && authority !== AUTHORITY_MOJANG
 
 export function usePlayerName(gameProfile: Ref<GameProfileAndTexture>) {
   const name = ref(gameProfile.value.name)
@@ -12,31 +14,32 @@ export function usePlayerName(gameProfile: Ref<GameProfileAndTexture>) {
 export function useUserSkin(userId: Ref<string>, gameProfile: Ref<GameProfileAndTexture>, user?: Ref<UserProfile | undefined>) {
   const { uploadSkin, saveSkin } = useService(UserServiceKey)
   const data = reactive({
-    /**
-     * The skin url
-     */
     skin: '',
-    /**
-     * The cape url
-     */
     cape: '' as string | undefined,
     slim: false,
     loading: false,
     inferModelType: false,
   })
 
-  const activeSkinUrl = computed(() => (gameProfile.value?.skins ? gameProfile.value.skins.find(s => s.state === 'ACTIVE')?.url : undefined) || gameProfile.value?.textures?.SKIN?.url || steveSkin)
+  const thirdPartyOverride = computed(() => isThirdPartyAccount(user?.value?.authority))
+
+  const activeSkinUrl = computed(() => thirdPartyOverride.value
+    ? (gameProfile.value?.textures?.SKIN?.url || steveSkin)
+    : ((gameProfile.value?.skins ? gameProfile.value.skins.find(s => s.state === 'ACTIVE')?.url : undefined) || gameProfile.value?.textures?.SKIN?.url || steveSkin))
   const activeSlim = computed(() => {
-    const active = gameProfile.value?.skins?.find(s => s.state === 'ACTIVE')
+    const active = thirdPartyOverride.value ? undefined : gameProfile.value?.skins?.find(s => s.state === 'ACTIVE')
     if (active) return active.variant === 'SLIM'
     return gameProfile.value?.textures?.SKIN?.metadata ? gameProfile.value.textures.SKIN.metadata.model === 'slim' : false
   })
-  const activeCapeUrl = computed(() => (gameProfile.value?.capes ? gameProfile.value.capes.find(c => c.state === 'ACTIVE')?.url : undefined) || gameProfile.value?.textures?.CAPE?.url)
+  const activeCapeUrl = computed(() => thirdPartyOverride.value
+    ? gameProfile.value?.textures?.CAPE?.url
+    : ((gameProfile.value?.capes ? gameProfile.value.capes.find(c => c.state === 'ACTIVE')?.url : undefined) || gameProfile.value?.textures?.CAPE?.url))
 
   const currentSkin = computed(() => activeSkinUrl.value)
   const currentSlim = computed(() => activeSlim.value)
   const currentCape = computed(() => activeCapeUrl.value)
   const uploadable = computed(() => {
+    if (thirdPartyOverride.value) return []
     if (gameProfile.value?.uploadable) return gameProfile.value.uploadable
     const authority = user?.value?.authority
     return authority === AUTHORITY_MICROSOFT || authority === AUTHORITY_DEV ? ['skin', 'cape'] : []

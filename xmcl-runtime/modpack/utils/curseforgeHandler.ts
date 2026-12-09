@@ -53,7 +53,6 @@ export function createCurseforgeHandler(app: LauncherApp): ModpackHandler<Cursef
     },
     resolveInstanceOptions: getInstanceConfigFromCurseforgeModpack,
     resolveInstanceFiles: async (manifest: CurseforgeModpackManifest): Promise<InstanceFile[]> => {
-      // curseforge or mcbbs
       const curseforgeFiles = manifest.files
       if (curseforgeFiles && curseforgeFiles.length > 0) {
         const ids = curseforgeFiles.map(f => f.fileID).filter(id => typeof id === 'number')

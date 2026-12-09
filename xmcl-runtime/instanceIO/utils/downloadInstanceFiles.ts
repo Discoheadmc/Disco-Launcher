@@ -5,9 +5,6 @@ import { InstallInstanceTrackerEvents } from '@xmcl/runtime-api'
 import { unlink } from 'fs-extra'
 import { verifyInstanceFile } from './verifyInstanceFile'
 
-/**
- * Download instance files with progress tracking.
- */
 export async function downloadInstanceFiles(
   options: Array<{ options: DownloadMultipleOption; file: InstanceFile }>,
   finished: Set<string>,

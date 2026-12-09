@@ -8,32 +8,11 @@ interface VersionListEndpoint {
   userAgent?: string
 }
 
-/**
- * Endpoints that serve the Minecraft Bedrock (UWP) version database. Each
- * returns either:
- * - a JSON array of `[versionName, updateIdentity, versionType]` tuples,
- *   where `versionType` is `0` (release), `1` (beta) or `2` (preview), as
- *   used by MCMrARM's `mc-w10-version-launcher`; or
- * - the mcappx.com Bedrock database object, whose `Variations[].MetaData`
- *   entries contain either direct package URLs or Windows Update identities.
- *
- * `mrarm.io` is the canonical global source. Inside the GFW it may be
- * unreachable, so the list is tried in order and the first reachable endpoint
- * wins. The MCAPPX source originates from mcappx.com and requires the
- * `mcappx_developer` User-Agent to bypass regional blocking for developer
- * access.
- */
 const GLOBAL_ENDPOINTS: VersionListEndpoint[] = [
   { url: 'https://mrarm.io/r/w10-vdb' },
 ]
 
-/**
- * GFW-friendly endpoints, tried first for users inside the GFW. Kept separate
- * so the ordering can be tuned without touching the global list.
- */
 const GFW_ENDPOINTS: VersionListEndpoint[] = [
-  // MCAPPX originates from mcappx.com and is guaranteed by its operator to
-  // remain reachable inside the GFW for public launcher usage.
   { url: 'https://data.mcappx.com/v2/bedrock.json', userAgent: MCAPPX_DEVELOPER_USER_AGENT },
   { url: 'https://mrarm.io/r/w10-vdb' },
 ]
@@ -72,7 +51,6 @@ function parseLegacyVersionDb(data: unknown): BedrockVersion[] {
 
   const result: BedrockVersion[] = []
   const seen = new Set<string>()
-  // The database is ordered oldest-first; reverse so newest versions come first.
   for (const entry of [...data].reverse()) {
     if (!Array.isArray(entry) || entry.length < 3) continue
     const version = String(entry[0])
@@ -158,17 +136,10 @@ function parseVersionDb(text: string): BedrockVersion[] {
   throw new Error('Unexpected Bedrock version database shape')
 }
 
-/**
- * Fetch the Bedrock version database, trying each candidate endpoint in order
- * until one succeeds.
- *
- * @param insideGFW Whether the user is likely inside the GFW; controls endpoint ordering.
- */
 export async function fetchBedrockVersionList(insideGFW: boolean): Promise<BedrockVersion[]> {
   const endpoints = insideGFW
     ? [...GFW_ENDPOINTS, ...GLOBAL_ENDPOINTS]
     : [...GLOBAL_ENDPOINTS, ...GFW_ENDPOINTS]
-  // De-duplicate while preserving order.
   const ordered = [...new Map(endpoints.map((endpoint) => [endpoint.url, endpoint])).values()]
 
   let lastError: unknown
@@ -183,10 +154,6 @@ export async function fetchBedrockVersionList(insideGFW: boolean): Promise<Bedro
   throw lastError ?? new Error('Failed to fetch the Bedrock version list')
 }
 
-/**
- * GET a URL, manually following up to 5 redirects (the repo's undici typings do
- * not expose `maxRedirections`), and return the body text.
- */
 async function fetchFollowingRedirects(endpoint: VersionListEndpoint, redirectsLeft = 5): Promise<string> {
   const headers = endpoint.userAgent ? { 'user-agent': endpoint.userAgent } : undefined
   const response = await request(endpoint.url, { method: 'GET', headers })
@@ -195,7 +162,6 @@ async function fetchFollowingRedirects(endpoint: VersionListEndpoint, redirectsL
     const location = response.headers.location
     const next = Array.isArray(location) ? location[0] : location
     if (next) {
-      // Drain the body before starting the next request.
       await response.body.dump().catch(() => undefined)
       return fetchFollowingRedirects({ ...endpoint, url: new URL(next, endpoint.url).toString() }, redirectsLeft - 1)
     }

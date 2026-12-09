@@ -5,7 +5,10 @@ import type { Configuration } from 'electron-builder'
 dotenv()
 
 export const config = {
-  productName: 'XMCL Disco Launcher',
+  productName: 'Disco Launcher',
+  // Windows FileVersion needs four parts; the product version in Explorer
+  // properties is the package version (0.1.0).
+  buildVersion: '0.1.0.0',
   appId: 'com.discolauncher.app',
   directories: {
     output: 'build/output',
@@ -13,7 +16,7 @@ export const config = {
     app: '.',
   },
   protocols: {
-    name: 'XMCL Disco Launcher',
+    name: 'Disco Launcher',
     schemes: ['disco'],
   },
   // assign publish for auto-updater

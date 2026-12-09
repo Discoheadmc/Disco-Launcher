@@ -38,9 +38,6 @@ export class ElectronController implements LauncherAppController {
 
   protected tray: Tray | undefined
 
-  /**
-   * During the app is parking, even if the all windows are closed, the app will keep open.
-   */
   protected parking = false
 
   protected activatedManifest: InstalledAppManifest | undefined
@@ -61,13 +58,12 @@ export class ElectronController implements LauncherAppController {
     const minWidth = parseInt(features.find(f => f.startsWith('min-width'))?.split('=')[1] ?? '600', 10)
     const minHeight = parseInt(features.find(f => f.startsWith('min-height'))?.split('=')[1] ?? '600', 10)
     const man = this.activatedManifest!
-    // Determine if translucency should be enabled (from user settings or app manifest)
     const enableTranslucency = this.settings?.windowTranslucent || man.vibrancy
     if (url.host === 'app' || detail.frameName === 'app' || (url.host.startsWith('localhost') && HAS_DEV_SERVER)) {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
-          vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined, // macOS vibrancy
+          vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined,
           icon: nativeTheme.shouldUseDarkColors ? man.iconSets.darkIcon : man.iconSets.icon,
           titleBarStyle: this.getTitlebarStyle(),
           trafficLightPosition: this.app.platform.os === 'osx' ? { x: 14, y: 10 } : undefined,
@@ -86,7 +82,16 @@ export class ElectronController implements LauncherAppController {
       }
     }
 
-    shell.openExternal(detail.url)
+    let externalUrl: URL | undefined
+    try {
+      const parsed = new URL(detail.url)
+      if (parsed.protocol === 'https:') externalUrl = parsed
+    } catch {
+      externalUrl = undefined
+    }
+    if (externalUrl) {
+      shell.openExternal(externalUrl.toString())
+    }
     return { action: 'deny' }
   }
 
@@ -123,13 +128,15 @@ export class ElectronController implements LauncherAppController {
 
     this.app.on('second-instance', () => {
       if (this.parking) {
-        if (this.mainWin) {
+        if (this.mainWin && !this.mainWin.isDestroyed()) {
           if (this.mainWin.isMinimized()) {
             this.mainWin.restore()
           } else if (!this.mainWin.isVisible()) {
             this.mainWin.show()
           }
           this.mainWin.focus()
+        } else if (this.activatedManifest) {
+          this.activate(this.activatedManifest).catch((error) => this.logger.warn(error))
         }
       }
     })
@@ -197,30 +204,13 @@ export class ElectronController implements LauncherAppController {
 
   private getBackgroundMaterial(enableTranslucency: boolean): 'none' | 'mica' | 'acrylic' | 'auto' | undefined {
     return undefined
-    // const isWin = this.app.platform.os === 'windows'
-    // if (!isWin) {
-    //   return undefined
-    // }
-    // const windowsVersion = this.windowsVersion
-    // const win11 = windowsVersion && windowsVersion.build >= WindowsBuild.Windows11
-    // if (!enableTranslucency) {
-    //   return win11 ? 'mica' : 'auto'
-    // }
-    // const win10 = windowsVersion && windowsVersion.build >= WindowsBuild.Windows10
-    // if (!win10 && !win11) {
-    //   return 'auto'
-    // }
-    // return 'acrylic'
   }
 
   async startMigrate() {
-    // The migration runs from `LauncherApp.setup()`, which races with the
-    // engine becoming ready. Creating a BrowserWindow before the app is ready
-    // throws, so wait for readiness before showing the progress window.
     await app.whenReady()
     const restoredSession = this.app.session.getSession(defaultApp.url)
     const browser = new BrowserWindow({
-      title: 'XMCL Disco Launcher Migrate',
+      title: 'Disco Launcher Migrate',
       frame: false,
       resizable: false,
       width: 600,
@@ -246,7 +236,6 @@ export class ElectronController implements LauncherAppController {
     this.logger.log(`Activate app ${manifest.name} ${manifest.url}`)
     this.parking = true
 
-    // close the old window
     if (this.mainWin && !this.mainWin.isDestroyed()) {
       this.mainWin.close()
     }
@@ -261,19 +250,18 @@ export class ElectronController implements LauncherAppController {
   }
 
   async createBrowseWindow() {
-    // Determine if translucency should be enabled
     const enableTranslucency = this.settings?.windowTranslucent ?? false
 
     const browser = new BrowserWindow({
-      title: 'XMCL Disco Launcher Browser',
+      title: 'Disco Launcher Browser',
       frame: false,
       transparent: true,
       resizable: false,
       width: 860,
       height: 450,
       useContentSize: true,
-      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined, // macOS vibrancy
-      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency), // Windows mica/acrylic
+      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined,
+      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency),
       icon: darkIcon,
       webPreferences: {
         preload: browsePreload,
@@ -306,12 +294,10 @@ export class ElectronController implements LauncherAppController {
     const defaultWidth = man.defaultWidth ?? 800
     const defaultHeight = man.defaultHeight ?? 600
 
-    // Ensure the settings is loaded for translucency and Linux titlebar options
     if (!this.settings) {
       this.settings = await this.app.registry.get(kSettings)
     }
 
-    // Determine if translucency should be enabled (from user settings or app manifest)
     const enableTranslucency = this.settings?.windowTranslucent || man.vibrancy
 
     const browser = new BrowserWindow({
@@ -323,9 +309,9 @@ export class ElectronController implements LauncherAppController {
       minWidth: man.minWidth,
       minHeight: man.minHeight,
       frame: this.getFrameOption(),
-      backgroundColor: enableTranslucency ? undefined : man.backgroundColor, // Transparent when translucency is enabled
-      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined, // macOS vibrancy
-      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency), // Windows mica/acrylic
+      backgroundColor: enableTranslucency ? undefined : man.backgroundColor,
+      vibrancy: enableTranslucency && this.app.platform.os === 'osx' ? 'sidebar' : undefined,
+      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency),
       icon: nativeTheme.shouldUseDarkColors ? man.iconSets.darkIcon : man.iconSets.icon,
       titleBarStyle: this.getTitlebarStyle(),
       trafficLightPosition: this.app.platform.os === 'osx' ? { x: 14, y: 10 } : undefined,
@@ -402,12 +388,11 @@ export class ElectronController implements LauncherAppController {
 
   async createMonitorWindow() {
     const tracker = createWindowTracker(this.app, 'monitor', this.activatedManifest!)
-    // Determine if translucency should be enabled
     const enableTranslucency = this.settings?.windowTranslucent ?? false
 
     const config = await tracker.getConfig()
     const browser = new BrowserWindow({
-      title: 'XMCL Disco Launcher Monitor',
+      title: 'Disco Launcher Monitor',
       width: config.getWidth(600, 600),
       height: config.getHeight(400, 400),
       x: config.x,
@@ -419,7 +404,7 @@ export class ElectronController implements LauncherAppController {
       hasShadow: false,
       maximizable: false,
       icon: darkIcon,
-      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency), // Windows mica/acrylic
+      backgroundMaterial: this.getBackgroundMaterial(enableTranslucency),
       webPreferences: {
         preload: monitorPreload,
         session: this.app.session.getSession(this.activatedManifest!.url),
@@ -604,7 +589,6 @@ export class ElectronController implements LauncherAppController {
             })
           }
         } catch {
-          // Ignore malformed popup targets from third-party identity pages.
         }
         return { action: 'deny' }
       })

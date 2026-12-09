@@ -32,10 +32,8 @@ const { pinnedInstances } = useInjectSidebarSettings()
 
 const filterKey = ref('')
 
-// View mode: folder, date, or plain
 const instanceViewMode = useLocalStorage<'folder' | 'date' | 'plain'>('instanceViewMode', 'plain')
 
-// Gamepad triggers (L2/R2) switch the instance grouping tab.
 const VIEW_MODES: Array<'folder' | 'date' | 'plain'> = ['folder', 'date', 'plain']
 useGamepadInnerNav({
   handler: (dir) => {
@@ -54,7 +52,6 @@ const filteredInstances = computed(() =>
     .sort((a, b) => b.lastAccessDate - a.lastAccessDate),
 )
 
-// Create a map from instance path to instance
 const instanceMap = computed(() => {
   const map = new Map<string, Instance>()
   for (const inst of filteredInstances.value) {
@@ -71,7 +68,6 @@ interface GroupedItem {
   instances: Instance[]
 }
 
-// Get grouped instances
 const groupedInstances = computed((): GroupedItem[] => {
   const result: GroupedItem[] = []
   for (const item of groups.value) {
@@ -97,7 +93,6 @@ const groupedInstances = computed((): GroupedItem[] => {
   return result
 })
 
-// Get ungrouped instance paths
 const groupedPaths = computed(() => {
   const paths = new Set<string>()
   for (const item of groups.value) {
@@ -110,12 +105,10 @@ const groupedPaths = computed(() => {
   return paths
 })
 
-// Filter to only ungrouped instances
 const ungroupedInstances = computed(() => {
   return filteredInstances.value.filter((inst) => !groupedPaths.value.has(inst.path))
 })
 
-// Time-based grouping constants
 const now = Date.now()
 const oneDay = 1000 * 60 * 60 * 24
 const threeDays = oneDay * 3
@@ -126,7 +119,6 @@ const timeGroupTitles = computed(() => [
   t('instanceAge.older'),
 ])
 
-// Helper function to group instances by time
 const groupByTime = (instances: Instance[]): Instance[][] => {
   const todayR: Instance[] = []
   const threeR: Instance[] = []
@@ -151,7 +143,6 @@ const groupByTime = (instances: Instance[]): Instance[][] => {
 const ungroupedByTime: Ref<Instance[][]> = computed(() => groupByTime(ungroupedInstances.value))
 const instancesByTime: Ref<Instance[][]> = computed(() => groupByTime(filteredInstances.value))
 
-// Unified data structure for both view modes
 interface InstanceSection {
   id: string
   title: string
@@ -163,7 +154,6 @@ const instanceSections = computed((): InstanceSection[] => {
   if (instanceViewMode.value === 'folder') {
     const sections: InstanceSection[] = []
 
-    // Add manual groups
     for (const group of groupedInstances.value) {
       sections.push({
         id: `group-${group.id}`,
@@ -173,7 +163,6 @@ const instanceSections = computed((): InstanceSection[] => {
       })
     }
 
-    // Add ungrouped instances directly
     if (ungroupedInstances.value.length > 0) {
       sections.push({
         id: 'ungrouped',
@@ -185,7 +174,6 @@ const instanceSections = computed((): InstanceSection[] => {
 
     return sections
   } else if (instanceViewMode.value === 'date') {
-    // Date view mode - all instances by time
     const sections: InstanceSection[] = []
     const timeGroups = instancesByTime.value
     timeGroups.forEach((timeGroup, i) => {
@@ -201,7 +189,6 @@ const instanceSections = computed((): InstanceSection[] => {
 
     return sections
   } else {
-    // Plain view mode - all instances in one list
     return [
       {
         id: 'plain',
@@ -235,7 +222,6 @@ const getInstanceContextMenu = useInstanceContextMenuFunc()
 
 const filter = ref<HTMLElement | null>(null)
 
-// Disco: the play statistics dialog, opened from the button next to the filter.
 const showStats = ref(false)
 const { focused } = useFocus(filter)
 useTextFieldBehavior(filter, focused)
@@ -269,13 +255,10 @@ useTutorial(
 
 <template>
   <div class="me-layout flex h-full overflow-hidden">
-    <!-- Left: User Profile Panel -->
     <MeProfilePanel />
 
-    <!-- Right: News + Instances (unchanged content) -->
     <div ref="container" class="my-stuff-page h-full flex-grow overflow-auto min-w-0">
     <div class="classic-container">
-      <!-- Instances Section -->
       <section class="instances-section">
         <div class="section-header">
           <div class="d-flex align-center">
@@ -362,7 +345,6 @@ useTutorial(
           </v-btn>
         </Hint>
 
-        <!-- Unified Instance Sections -->
         <div
           v-for="section in instanceSections"
           :key="section.id"
@@ -423,7 +405,6 @@ useTutorial(
       </section>
     </div>
   </div>
-    <!-- Disco: play statistics, opened from the button next to the filter box. -->
     <MeStatsDialog v-model="showStats" />
   </div>
 </template>
@@ -431,6 +412,8 @@ useTutorial(
 <style scoped>
 .my-stuff-page {
   background: transparent;
+  /* Disco: room for the floating hotbar overlay. */
+  padding-bottom: calc(var(--hotbar-h, 0px) + 16px);
 }
 
 .classic-container {

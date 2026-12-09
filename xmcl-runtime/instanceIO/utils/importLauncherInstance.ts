@@ -25,8 +25,6 @@ export async function importLauncherInstance(
   }
   let options = { ...instance.options, name: instance.options.name || basename(path) }
   if (mmc) {
-    // Re-read the source rather than trusting version metadata round-tripped
-    // through the migration preview.
     const manifest = await readMultiMCManifest(path)
     const parsed = await parseMultiMCInstance(path, manifest)
     const version = await persistMmcStandaloneVersion({

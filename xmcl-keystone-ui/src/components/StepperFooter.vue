@@ -1,9 +1,5 @@
 <template>
   <div class="flex gap-4">
-    <!-- Prism-minimal: flat corners, solid primary only on the main action.
-         Disco: the cancel button carries a border and a light surface fill —
-         as a bare text button it visually disappeared next to the filled
-         primary actions. -->
     <v-btn
       data-testid="add-instance-cancel"
       class="stepper-cancel-btn"

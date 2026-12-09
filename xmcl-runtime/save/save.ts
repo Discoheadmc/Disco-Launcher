@@ -6,12 +6,6 @@ import { readdir, readFile, readlink, writeFile } from 'fs-extra'
 import { basename, join } from 'path'
 import { exists } from '../util/fs'
 
-/**
- * Find the relative path of the save relative to the file system.
- * @param fs The file system
- * @param searchPath A path relative to the file system
- * @returns A relative path to the file system root
- */
 export async function findLevelRootDirectory(fs: FileSystem, searchPath: string): Promise<string | undefined> {
   if (searchPath !== '' && !(await fs.isDirectory(searchPath))) return undefined
   if (await fs.existsFile(fs.join(searchPath, 'level.dat'))) return searchPath
@@ -23,10 +17,6 @@ export async function findLevelRootDirectory(fs: FileSystem, searchPath: string)
   return undefined
 }
 
-/**
- * Read the basic save metadata
- * @param save The save object or path
- */
 export async function readSaveMetadata(save: string | Uint8Array | FileSystem | WorldReader): Promise<SaveMetadata> {
   const resolveReader = () => {
     if (typeof save === 'string' || save instanceof Uint8Array) {
@@ -73,11 +63,6 @@ export async function readLinkedCurseforge(path: string) {
   return JSON.parse(await readFile(cfMetadata, 'utf-8')) as { projectId: number; fileId: number }
 }
 
-/**
- * Get the instance save preview information
- * @param path The path of the save directory
- * @param instanceName The instance name
- */
 export async function getInstanceSaveHeader(path: string, instanceName: string): Promise<InstanceSaveHeader> {
   return {
     path,
@@ -88,12 +73,6 @@ export async function getInstanceSaveHeader(path: string, instanceName: string):
   }
 }
 
-/**
- * Load the instance save metadata
- *
- * @param path The path of the save directory
- * @param instanceName The instance name
- */
 export async function readInstanceSaveMetadata(path: string, instanceName: string): Promise<InstanceSave> {
   return {
     ...await getInstanceSaveHeader(path, instanceName),
@@ -102,19 +81,12 @@ export async function readInstanceSaveMetadata(path: string, instanceName: strin
   }
 }
 
-/**
- * Update save metadata by writing to level.dat
- * @param path The path of the save directory
- * @param metadata Partial metadata to update
- */
 export async function updateSaveMetadata(path: string, metadata: Partial<Pick<SaveMetadata, 'seed' | 'difficulty' | 'cheat' | 'levelName'>>): Promise<void> {
   const levelDatPath = join(path, 'level.dat')
   
-  // Read existing level.dat
   const buffer = await readFile(levelDatPath)
   const levelData: { Data: LevelDataFrame } = await deserialize(buffer, { compressed: 'gzip' })
   
-  // Update fields in the Data section
   if (metadata.seed !== undefined) {
     if (levelData.Data.RandomSeed) {
       levelData.Data.RandomSeed = BigInt(metadata.seed)
@@ -132,16 +104,10 @@ export async function updateSaveMetadata(path: string, metadata: Partial<Pick<Sa
     levelData.Data.LevelName = metadata.levelName
   }
   
-  // Write back to level.dat
   const serialized = await serialize(levelData, { compressed: 'gzip' })
   await writeFile(levelDatPath, serialized)
 }
 
-/**
- * Read world generation settings from level.dat for map rendering
- * @param path The path of the save directory
- * @returns World generation settings including dimensions and biome sources
- */
 export async function readWorldGenSettings(path: string): Promise<{
   seed: bigint
   dimensions: Record<string, {
@@ -160,14 +126,11 @@ export async function readWorldGenSettings(path: string): Promise<{
       return undefined
     }
     
-    // Read existing level.dat
     const buffer = await readFile(levelDatPath)
     const levelData: { Data: LevelDataFrame } = await deserialize(buffer, { compressed: 'gzip' })
     
-    // Extract world generation settings
     const worldGenSettings = levelData.Data.WorldGenSettings
     if (!worldGenSettings) {
-      // Fallback for older worlds without WorldGenSettings
       return undefined
     }
     

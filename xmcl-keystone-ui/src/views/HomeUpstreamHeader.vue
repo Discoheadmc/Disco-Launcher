@@ -6,7 +6,6 @@
     :style="{ 'backdrop-filter': `blur(${blurCard}px)` }"
     outlined
   >
-    <!-- Source brand badge -->
     <div
       v-if="sourceLabel"
       class="upstream-header__source absolute top-3 right-3 z-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full backdrop-blur-md"
@@ -23,7 +22,6 @@
       </span>
     </div>
 
-    <!-- Hero block: icon + title -->
     <div
       class="upstream-header__hero flex"
       :class="dense ? 'flex-row items-center gap-4 p-4 pr-14' : 'flex-col items-center gap-4 px-6 pt-8'"
@@ -59,7 +57,6 @@
       </div>
     </div>
 
-    <!-- Categories -->
     <div
       v-if="value.categories.length > 0"
       class="upstream-header__categories flex justify-center gap-1.5 px-6 mt-4"
@@ -74,7 +71,6 @@
       />
     </div>
 
-    <!-- Info stats (compact pill rows) -->
     <div
       class="upstream-header__infos px-6 mt-5"
     >
@@ -96,7 +92,6 @@
       </div>
     </div>
 
-    <!-- CTA -->
     <div
       v-if="!dense"
       class="upstream-header__cta px-6 pb-6 pt-5 flex justify-center"

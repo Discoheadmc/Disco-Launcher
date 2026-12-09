@@ -5,9 +5,6 @@ export interface FTBModpackManifest {
   authors: FTBAuthor[]
   versions: FTBVersion[]
   installs: number
-  /**
-   * number of play
-   */
   plays: number
   featured: boolean
   refreshed: number
@@ -54,9 +51,6 @@ export interface FTBSpecs {
 }
 
 export interface FTBModpackVersionManifest {
-  /**
-   * The list of file in this modpack
-   */
   files: FTBFile[]
   specs: FTBSpecs
   targets: FTBTarget[]
@@ -74,13 +68,7 @@ export interface FTBModpackVersionManifest {
 
 export interface FTBFile {
   version: string
-  /**
-   * The file path relative to the instance root (without name)
-   */
   path: string
-  /**
-   * Download url
-   */
   url?: string
   sha1: string
   size: number
@@ -90,20 +78,11 @@ export interface FTBFile {
   optional: boolean
   id: number
   curseforge?: { project: number; file: number }
-  /**
-   * The file name
-   */
   name: string
   type: string
   updated: number
 }
 
-/**
- * The target is like the required runtime.
- *
- * For example, name: "minecraft", version: "1.16.4", type: "game" is Minecraft 1.16.4
- * name: "forge", version: "31.1.30", type: "modloader" is Minecraft 1.16.4
- */
 export interface FTBTarget {
   version: string
   id: number

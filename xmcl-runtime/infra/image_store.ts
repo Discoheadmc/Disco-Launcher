@@ -4,9 +4,6 @@ import { ensureDir, writeFile } from 'fs-extra'
 import { join } from 'path'
 import { checksum, linkOrCopyFile } from '~/util/fs'
 
-/**
- * The image storage is used to store images in a content addressable way.
- */
 export class ImageStorage {
   init: Promise<void>
 

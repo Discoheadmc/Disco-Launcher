@@ -1,14 +1,22 @@
 import { ElectronController } from '@/ElectronController'
 import { isMonitorSelectionSupported, moveWindowToMonitor } from '@/utils/moveWindowToMonitor'
 import { LaunchService } from '@xmcl/runtime/launch'
+import { Settings } from '@xmcl/runtime-api'
+import { kSettings } from '@xmcl/runtime/settings'
 import { screen, systemPreferences } from 'electron'
 import { ControllerPlugin } from './plugin'
 
-/**
- * Control the behavior of window during game launch/exit, and also redirect the minecraft stdout/stderr during game
- */
 export const gameLaunch: ControllerPlugin = function (this: ElectronController) {
-  this.app.waitEngineReady().then(() => {
+  let windowReleasedForMemory = false
+  let settingsState: Settings | undefined
+
+  this.app.waitEngineReady().then(async () => {
+    try {
+      settingsState = await this.app.registry.get(kSettings)
+    } catch (e) {
+      this.logger.warn('Failed to resolve settings for game launch window behavior')
+      this.logger.warn(e as Error)
+    }
     this.app.registry.get(LaunchService).then((service) => {
       service.on('minecraft-window-ready', ({ hideLauncher, pid, resolution }) => {
         if (isMonitorSelectionSupported() && resolution?.fullscreen && resolution.monitor) {
@@ -27,12 +35,17 @@ export const gameLaunch: ControllerPlugin = function (this: ElectronController) 
             try {
               wc.send('minecraft-window-ready')
             } catch {
-              // window torn down mid-send
             }
           }
 
           if (hideLauncher) {
-            this.mainWin.hide()
+            const freeMemory = settingsState?.globalFreeMemoryWhileGameRunning ?? true
+            if (freeMemory) {
+              windowReleasedForMemory = true
+              this.mainWin.close()
+            } else {
+              this.mainWin.hide()
+            }
           }
         }
       }).on('minecraft-start', ({ showLog }) => {
@@ -42,7 +55,16 @@ export const gameLaunch: ControllerPlugin = function (this: ElectronController) 
         }
       }).on('minecraft-exit', (status) => {
         this.parking = service.getProcesses().length > 0
-        if (this.mainWin && !this.mainWin.isDestroyed() && !this.mainWin.isVisible()) {
+        if (this.parking) {
+          if (this.mainWin && !this.mainWin.isDestroyed() && !this.mainWin.isVisible()) {
+            this.mainWin.show()
+          }
+        } else if (windowReleasedForMemory || !this.mainWin || this.mainWin.isDestroyed()) {
+          windowReleasedForMemory = false
+          if (this.activatedManifest) {
+            this.activate(this.activatedManifest).catch((error) => this.logger.warn(error))
+          }
+        } else if (this.mainWin && !this.mainWin.isDestroyed() && !this.mainWin.isVisible()) {
           this.mainWin.show()
         }
         this.app.controller.broadcast('minecraft-exit', status)

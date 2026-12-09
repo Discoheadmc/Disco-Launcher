@@ -44,12 +44,7 @@ export class YggdrasilAccountSystem implements UserAccountSystem {
         fetch: (...args) => this.app.fetch(...args),
       },
       // eslint-disable-next-line no-template-curly-in-string
-      // joinUrl(api.url, api.profile || '/sessionserver/session/minecraft/profile/${uuid}'),
       // eslint-disable-next-line no-template-curly-in-string
-      // joinUrl(api.url, api.texture || '/api/user/profile/${uuid}/${type}'),
-      // joinUrl(api.url, api.auth || '/authserver'),
-      // () => this.userState.clientToken,
-      // this.dispatcher,
     )
 
     return client
@@ -146,28 +141,37 @@ export class YggdrasilAccountSystem implements UserAccountSystem {
 
       return userProfile
     } catch (e: any) {
-      if (e.message && e.message.startsWith('getaddrinfo ENOTFOUND')) {
-        throw new UserException({ type: 'loginInternetNotConnected' }, e.message || e.errorMessage, { cause: e })
+      const serverMessage = e?.errorMessage ?? e?.message ?? ''
+      let rootCause: any = e
+      while (rootCause && rootCause.cause && isSystemError(rootCause.cause)) {
+        rootCause = rootCause.cause
+      }
+      const code = rootCause?.code
+      if ((e.message && e.message.startsWith('getaddrinfo ENOTFOUND')) || code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EAI_AGAIN') {
+        throw new UserException({ type: 'loginInternetNotConnected' }, serverMessage, { cause: e })
+      } else if (code === 'ETIMEDOUT') {
+        throw new UserException({ type: 'loginTimeout' }, serverMessage, { cause: e })
+      } else if (code === 'ECONNRESET') {
+        throw new UserException({ type: 'loginReset' }, serverMessage, { cause: e })
+      } else if (e instanceof YggdrasilError && (e.statusCode === 429 || e.statusCode >= 500)) {
+        throw new UserException({ type: 'loginGeneral' }, serverMessage || e.message, { cause: e })
+      } else if (e.error === 'ForbiddenOperationException' &&
+        e.errorMessage === 'Account protected with two factor auth.') {
+        throw new UserException({ type: 'loginTwoFactorRequired' }, serverMessage, { cause: e })
       } else if (e.error === 'ForbiddenOperationException' &&
         e.errorMessage === 'Invalid credentials. Invalid username or password.') {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage, { cause: e })
       } else if (e.error === 'ForbiddenOperationException' &&
         e.errorMessage === 'Invalid credential information.') {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage, { cause: e })
       } else if (e.error === 'ForbiddenOperationException') {
-        throw new UserException({ type: 'loginGeneral' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginGeneral' }, serverMessage, { cause: e })
       } else if (e.error === 'IllegalArgumentException') {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
-      } else if (isSystemError(e)) {
-        if (e.code === 'ETIMEDOUT') {
-          throw new UserException({ type: 'loginTimeout' }, e.message, { cause: e })
-        } else if (e.code === 'ECONNRESET') {
-          throw new UserException({ type: 'loginReset' }, e.message, { cause: e })
-        }
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage, { cause: e })
       } else if (e instanceof YggdrasilError) {
-        throw new UserException({ type: 'loginInvalidCredentials' }, e.message || e.errorMessage, { cause: e })
+        throw new UserException({ type: 'loginInvalidCredentials' }, serverMessage || e.message, { cause: e })
       }
-      throw new UserException({ type: 'loginGeneral' }, e.message || e.errorMessage, { cause: e })
+      throw new UserException({ type: 'loginGeneral' }, serverMessage || e.message, { cause: e })
     }
   }
 
@@ -283,7 +287,6 @@ export class YggdrasilAccountSystem implements UserAccountSystem {
       }
     }
 
-    // Update the game profile
     const newGameProfile = await client.lookup(gameProfile.id, true, signal)
     userProfile.profiles[newGameProfile.id] = transformGameProfileTexture(newGameProfile)
 

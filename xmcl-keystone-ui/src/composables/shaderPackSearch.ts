@@ -20,9 +20,6 @@ export enum ShaderLoaderFilter {
   iris = 'iris',
 }
 
-/**
- * Represent a mod project
- */
 export type ShaderPackProject = ProjectEntry<InstanceShaderFile>
 
 function useLocalSearch(shaderProjectFiles: Ref<InstanceShaderFile[]>, { keyword }: SearchModel) {

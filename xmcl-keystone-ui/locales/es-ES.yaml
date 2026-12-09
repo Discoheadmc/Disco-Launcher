@@ -52,9 +52,9 @@ askAICrash:
     selectPlatform: Abre una plataforma de IA y pega el mensaje que acabas de copiar.
     setupAgent: Configurar el agente IA
 agent:
-  discoheadTagline: The built-in DHMC assistant that helps you manage, diagnose and optimize your game.
-  accessRequiredHint: Suscríbete a DHMC para usar el agente integrado o configura tu propio proveedor de IA en Ajustes.
-  subscribeXmcl: Suscribirse a DHMC
+  discoheadTagline: The built-in Disco Launcher assistant that helps you manage, diagnose and optimize your game.
+  accessRequiredHint: Suscríbete a Disco Launcher para usar el agente integrado o configura tu propio proveedor de IA en Ajustes.
+  subscribeXmcl: Suscribirse a Disco Launcher
   callingTool: llamando a {name}…
   disabledPlaceholder: Agente desactivado
   emptyHint: >-
@@ -79,7 +79,7 @@ agent:
     Crear un modpack: encuentra mods para una función que quiero e instálalos
     en esta instancia
   thinking: pensando…
-  title: Agente DHMC
+  title: Agente Disco Launcher
   toggleHint: para alternar
 ago:
   day: hace {duration} día | hace {duration} días
@@ -591,7 +591,7 @@ instances:
   addVanilla: Crear desde Minecraft vanilla
   addVanillaDescription: >-
     Importar desde una carpeta .minecraft común. Esto duplicará el perfil de
-    juego original en DHMC.
+    juego original en Disco Launcher.
   edition: Edición
   editionJava: Edición Java
   editionBedrock: Edición Bedrock
@@ -1155,7 +1155,7 @@ multiplayer:
   openConsumerPortal: Abrir el portal del consumidor
   refundHint: ¿Necesitas un reembolso? Visita el portal del consumidor de Waffo para gestionar tus pedidos y suscripciones.
   togetherSupportHint: Si el modo multijugador no funciona, únete a nuestro Discord y contacta con el equipo de desarrollo. Te ayudaremos a resolver el problema.
-  autoShareAmbiguous: Hay varias partidas en ejecución. Selecciona la instancia que aloja el mundo LAN para que DHMC pueda compartirla.
+  autoShareAmbiguous: Hay varias partidas en ejecución. Selecciona la instancia que aloja el mundo LAN para que Disco Launcher pueda compartirla.
   editSharingScope: Editar alcance compartido
   gameAvailable: Partida LAN disponible
   joinGame: Unirse a la partida
@@ -1165,16 +1165,16 @@ multiplayer:
   updateSharedInstanceTitle: ¿Actualizar la instancia compartida?
   addFunds: "Añadir fondos"
   availableBalance: "Saldo disponible"
-  balanceHint: "Disponible para los servicios de DHMC Together"
+  balanceHint: "Disponible para los servicios de Disco Launcher Together"
   billing: "Facturación"
   billingDescription: "Gestiona el acceso al relay, tu plan Together Home y los pagos."
   billingError: "No se ha podido cargar la facturación de Together. Inténtalo de nuevo en un momento."
   buyTogether: "Comprar Together"
   cancelTogether: "Cancelar plan"
   checkout: "Abrir el pago de Waffo"
-  connectionTogetherWarning: "Un miembro de la sala no ha podido conectarse contigo durante un tiempo. Prueba DHMC Together para mejorar la conectividad de todos en la sala. Solo el anfitrión de la sala necesita Together."
+  connectionTogetherWarning: "Un miembro de la sala no ha podido conectarse contigo durante un tiempo. Prueba Disco Launcher Together para mejorar la conectividad de todos en la sala. Solo el anfitrión de la sala necesita Together."
   masterPurchaseHint: "Solo el anfitrión de la sala necesita Together Home para mejorar la conectividad de todos en la sala."
-  natTogetherWarning: "Es posible que tu router tenga problemas para conectarse al anfitrión de la sala. Si las conexiones fallan, prueba DHMC Together para mejorar la conectividad entre tú y tus amigos. Solo el anfitrión de la sala debe comprar Together para la sala."
+  natTogetherWarning: "Es posible que tu router tenga problemas para conectarse al anfitrión de la sala. Si las conexiones fallan, prueba Disco Launcher Together para mejorar la conectividad entre tú y tus amigos. Solo el anfitrión de la sala debe comprar Together para la sala."
   togetherName: "Minecraft Together"
   trialDescription: "Una prueba de 7 días con 1 GB de tráfico de relay."
   trialTitle: "Prueba de conectividad"
@@ -1182,7 +1182,7 @@ multiplayer:
   month: "mes"
   orderStatus: "Pedido de Waffo: {status}"
   planDescription: "20 GB de tráfico de relay gestionado al mes, además de asistencia de IA para solucionar problemas de tu modpack."
-  waffoHint: "Los pagos se completan de forma segura en Waffo Pancake. DHMC nunca recibe tu número de tarjeta."
+  waffoHint: "Los pagos se completan de forma segura en Waffo Pancake. Disco Launcher nunca recibe tu número de tarjeta."
   subscription:
     active: "Activa"
     cancelled: "Cancelada"
@@ -1192,7 +1192,7 @@ multiplayer:
     available: "Prueba gratuita disponible"
     expired: "Prueba utilizada"
     unavailable: "Prueba no disponible"
-  loginRequiredDescription: El multijugador P2P utiliza los servicios en línea de DHMC. Inicia sesión en una cuenta de DHMC para continuar.
+  loginRequiredDescription: El multijugador P2P utiliza los servicios en línea de Disco Launcher. Inicia sesión en una cuenta de Disco Launcher para continuar.
   loginRequiredTitle: Inicia sesión para jugar en multijugador P2P
   complete: Completado
   confirm: Confirmar
@@ -1627,7 +1627,7 @@ setting:
     BMCL API proporciona descargas convenientes para usuarios en China continental
   aboutContributors: 🧑‍💻 Contribuyentes 🧑‍💻
   aboutDenoDescription: >-
-    DHMC aprovecha la plataforma sin complicaciones de Deno Deploy para aplicaciones JavaScript sin servidor
+    Disco Launcher aprovecha la plataforma sin complicaciones de Deno Deploy para aplicaciones JavaScript sin servidor
   aboutLicense: MIT LICENSE
   aboutLicenseInfo: >-
     Firma de código gratuita en Windows proporcionada por SignPath.io, certificado por SignPath Foundation
@@ -1694,7 +1694,7 @@ setting:
   developerModeDescription: El Modo de Desarrollador está diseñado para probar tus propios mods
   disableTelemetry: Desactivar Telemetría
   disableTelemetryDescription: >-
-    DHMC recopilará eventos de inicio del juego y de inicio de sesión del usuario.
+    Disco Launcher recopilará eventos de inicio del juego y de inicio de sesión del usuario.
   enableDedicatedGPUOptimization: Asignar GPU dedicada
   enableDedicatedGPUOptimizationDescription: Esta opción asignará GPU dedicada al proceso de Minecraft.
   enableDiscord: Habilitar Presencia en Discord
@@ -1819,7 +1819,7 @@ setup:
   dataRoot:
     description: >-
       El directorio de datos no es un directorio .minecraft común. Dado que la
-      estructura de directorios de datos de DHMC es diferente de la original,
+      estructura de directorios de datos de Disco Launcher es diferente de la original,
       no recomendamos usar el directorio .minecraft común como directorio de
       datos.
     drives: Ubicaciones recomendadas

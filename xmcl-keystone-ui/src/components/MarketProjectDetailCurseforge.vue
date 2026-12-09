@@ -357,7 +357,6 @@ const {
   getCurseforgeDependenciesModel(
     curseforgeFile,
     computed(() => props.gameVersion),
-    // TODO: limit the modloaders
     computed(() =>
       curseforgeFile.value
         ? getModLoaderTypesForFile(curseforgeFile.value).values().next().value!

@@ -31,16 +31,12 @@ type AttachedEl = HTMLElement & {
 }
 
 function removeFromStack(el: HTMLElement) {
-  // Drop the entry for `el` AND prune any zombies (detached / GC'd elements).
-  // Filtering only by `!== el` previously left entries whose WeakRef target
-  // had been garbage-collected (deref() === undefined !== el → kept) on the
-  // stack forever, which is what made the tooltip stick.
   const next: SharedTooltipData[] = []
   for (const item of stack.value) {
     const target = item.el?.deref()
-    if (!target) continue              // GC'd zombie
-    if (target === el) continue        // the one we're explicitly removing
-    if (!target.isConnected) continue  // detached zombie
+    if (!target) continue
+    if (target === el) continue
+    if (!target.isConnected) continue
     next.push(item)
   }
   if (next.length !== stack.value.length) {
@@ -95,10 +91,6 @@ function buildData(el: HTMLElement, bindings: DirectiveBinding<any>): SharedTool
     newData.direction = 'top'
   }
 
-  // In RTL the visual left/right axes are mirrored. Flip the physical
-  // direction at the source so both the anchor point computed below AND
-  // the `location` prop in AppSharedTooltip end up on the side the author
-  // visually intended (e.g. `.left` in RTL renders on the right edge).
   if (typeof document !== 'undefined' && document.documentElement.dir === 'rtl') {
     if (newData.direction === 'left') newData.direction = 'right'
     else if (newData.direction === 'right') newData.direction = 'left'
@@ -132,9 +124,6 @@ function bind(el: AttachedEl, bindings: DirectiveBinding<any>) {
     const data = buildData(el, currentBinding)
     if (!data) return
 
-    // Always remove any prior entry for this same element before re-pushing.
-    // Prevents duplicate entries if mouseenter fires twice without a
-    // matching mouseleave (can happen with disabled-state CSS toggles).
     removeFromStack(el)
     stack.value = [...stack.value, markRaw(data)]
     setValue(true)
@@ -174,10 +163,6 @@ function unbind(el: AttachedEl) {
     delete el[LISTENERS_KEY]
   }
   delete el[BINDING_KEY]
-  // Crucial: when the host element is unmounted, drop its stack entry and
-  // any other zombies, then re-evaluate visibility. Without this the tooltip
-  // can stay visible after the hovered element is removed (the original
-  // FunctionDirective had no unmount hook at all — that was the leak).
   removeFromStack(el)
   setValue(stack.value.length > 0)
   if (el[ARIA_SCOPE_KEY]) {
@@ -190,13 +175,6 @@ function unbind(el: AttachedEl) {
   }
 }
 
-/**
- * Mirror the tooltip's text into `aria-label` so screen readers receive the
- * same hint sighted users get on hover. Skipped when:
- *  - the element already has an `aria-label` we did NOT set, or
- *  - the element has `aria-labelledby` (something else names it), or
- *  - we cannot derive a single readable string from the binding.
- */
 function applyAriaLabel(
   el: AttachedEl,
   bindings: DirectiveBinding<((v?: any) => VSharedTooltipParam) | VSharedTooltipParam | undefined>,
@@ -229,14 +207,7 @@ function applyAriaLabel(
   el[ARIA_OWNED_KEY] = true
 }
 
-/**
- * Run `applyAriaLabel` inside a reactive effect so the rendered `aria-label`
- * tracks whatever the binding function reads — most importantly the i18n
- * `locale` ref, so the label refreshes when the user switches language
- * without needing the parent component to re-render.
- */
 function scheduleAriaLabel(el: AttachedEl) {
-  // Re-create the scope so it re-evaluates against the latest binding.
   if (el[ARIA_SCOPE_KEY]) {
     el[ARIA_SCOPE_KEY]!.stop()
   }
@@ -257,8 +228,6 @@ export const vSharedTooltip: Directive<HTMLElement, ((v?: any) => VSharedTooltip
     scheduleAriaLabel(el as AttachedEl)
   },
   updated(el, bindings) {
-    // Refresh the cached binding so dynamic tooltip content is picked up
-    // on the next mouseenter without rewiring listeners.
     ;(el as AttachedEl)[BINDING_KEY] = bindings
     scheduleAriaLabel(el as AttachedEl)
   },
@@ -267,8 +236,6 @@ export const vSharedTooltip: Directive<HTMLElement, ((v?: any) => VSharedTooltip
   },
 }
 
-// Periodic safety net: sweep zombies every 5s in case some path skips the
-// directive lifecycle entirely (rare, but cheap insurance).
 if (typeof window !== 'undefined') {
   setInterval(() => {
     if (stack.value.length === 0) return

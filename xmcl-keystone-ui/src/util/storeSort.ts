@@ -18,7 +18,6 @@ export function getStoreSources(omitted: string[], modrinthCategories: string[],
   return sources.filter(source => !omitted.includes(source))
 }
 
-// Provider rankings are not comparable. Only merge numeric metrics across a page.
 export function mergeStoreResults<T extends { sortMetrics: StoreSortMetrics }>(groups: T[][], sort: MarketSort): T[] {
   const items = groups.reduce((result, group) => mergeSorted(result, group), [])
   if (sort === 'relevance' || sort === 'follows') return items

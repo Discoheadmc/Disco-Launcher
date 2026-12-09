@@ -15,12 +15,6 @@ export interface ZipTrackerEvents {
   'zip.progress': { progress: { progress: number; total: number }; destination: string }
 }
 
-/**
- * Recursively include a directory or file into a zip file
- * @param zipFile The zip file to add to
- * @param realPath The real directory or file absolute path
- * @param zipPath The relative zip path that the real path files will be zipped to
- */
 export async function includeAs(zipFile: ZipFile, realPath: string, zipPath = ''): Promise<void> {
   const fstat = await stat(realPath)
   if (fstat.isDirectory()) {
@@ -34,13 +28,6 @@ export async function includeAs(zipFile: ZipFile, realPath: string, zipPath = ''
   }
 }
 
-/**
- * Execute the zip and write to the destination file
- * @param zipFile The zip file to write
- * @param destination The destination file path
- * @param signal Optional AbortSignal for cancellation
- * @param tracker Optional tracker for progress reporting
- */
 export async function writeZipFile(
   zipFile: ZipFile,
   destination: string,

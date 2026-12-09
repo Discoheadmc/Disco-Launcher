@@ -57,7 +57,6 @@ export const enum NetworkErrorCode {
   NAME_NOT_RESOLVED = 'NAME_NOT_RESOLVED',
   SOCKET_NOT_CONNECTED = 'SOCKET_NOT_CONNECTED',
   ERR_CONNECTION_ABORTED = 'ERR_CONNECTION_ABORTED',
-  // all above user can retry
   HTTP_STATUS = 'HTTP_STATUS',
 }
 

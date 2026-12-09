@@ -1,9 +1,4 @@
 <template>
-  <!-- Disco: the "Diger islemler" side panel of the hero card. It opens beside
-       the card (same height, sharing the card's row) instead of dropping below
-       it, so the "Tum oyunlar" list below never moves. The list of actions is
-       the shared instance-action source, minus the primary launch/install one,
-       so no action can go missing here. -->
   <aside
     v-if="open"
     ref="root"
@@ -32,7 +27,6 @@
         v-for="(action, i) in menuActions"
         :key="action.id"
       >
-        <!-- A hairline separates the destructive action from the rest. -->
         <div
           v-if="action.id === 'delete'"
           class="hero-side__sep"
@@ -72,10 +66,6 @@ const { actions } = useInstanceActions()
 const { selectedInstance } = injection(kInstances)
 const { select } = injection(kInstance)
 
-/**
- * The panel shows every action except the primary one, which is already the
- * big button on the card.
- */
 const menuActions = computed(() =>
   actions.value.filter(a => a.id !== 'launch' && a.id !== 'install'),
 )
@@ -93,7 +83,6 @@ function run(action: { run: () => void }) {
   action.run()
 }
 
-/** Arrow-key navigation, wrapping around the ends. */
 function move(delta: number) {
   const items = itemEls.value.filter(Boolean)
   if (items.length === 0) return
@@ -102,7 +91,6 @@ function move(delta: number) {
   items[next]?.focus()
 }
 
-// Esc closes the panel; a click outside closes it too.
 function onKeydown(e: KeyboardEvent) {
   if (e.key !== 'Escape') return
   const target = e.target as HTMLElement | null
@@ -116,7 +104,6 @@ function onPointerDown(e: MouseEvent) {
   const el = e.target as Node | null
   if (!el) return
   if (root.value?.contains(el)) return
-  // The toggle button lives in the card; let its own handler decide.
   if ((el as HTMLElement).closest?.('[data-testid="home-dashboard-menu"]')) return
   close()
 }
@@ -130,11 +117,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', onPointerDown, true)
 })
 
-// When the instance changes underneath, close the panel: its actions belong to
-// the instance the card showed when it was opened.
 watch(selectedInstance, () => { open.value = false })
 
-// Move focus to the first entry as soon as the panel appears.
 watch(open, async (shown) => {
   if (!shown) return
   await nextTick()

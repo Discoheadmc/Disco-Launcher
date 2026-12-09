@@ -49,7 +49,6 @@ export function isType(id: string, type: CardType) {
   return Number(typeString) === type
 }
 
-/** Extract the per-instance discriminator from a card id (`type@param`). */
 export function getParam(id: string): string | undefined {
   const idx = id.indexOf('@')
   return idx >= 0 ? id.slice(idx + 1) : undefined
@@ -139,9 +138,6 @@ export function useAllCards() {
   return { serverCards, worldCards, allCards }
 }
 
-/**
- * Builds compact context menu restore items with hover submenus for Worlds and Servers.
- */
 export function buildRestoreMenuItems(
   t: (key: string, ...args: any[]) => string,
   hiddenCards: CardDescriptor[],

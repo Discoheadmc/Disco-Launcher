@@ -20,7 +20,6 @@ export async function exportOfflineModpack(zipFile: ZipFile, root: string, versi
     zipFile.addFile(join(versionPath, `${versionId}.json`), `versions/${versionId}/${versionId}.json`)
   }
 
-  // add libraries
   for (const lib of version.libraries) {
     zipFile.addFile(resolve(root, 'libraries', lib.download.path),
       `libraries/${lib.download.path}`)

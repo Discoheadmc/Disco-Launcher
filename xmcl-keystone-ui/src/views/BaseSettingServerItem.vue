@@ -10,7 +10,6 @@
     @keydown.enter.prevent="emit('edit')"
     @keydown.space.prevent="emit('edit')"
   >
-    <!-- Server icon (Minecraft-style 32x32 favicon) -->
     <div class="server-row__icon">
       <img
         v-if="iconSrc"
@@ -27,7 +26,6 @@
       </v-icon>
     </div>
 
-    <!-- Name + MOTD -->
     <div class="flex flex-col justify-center min-w-0 flex-grow">
       <div class="flex items-center gap-2 min-w-0">
         <span class="server-row__name truncate">
@@ -52,7 +50,6 @@
       </div>
     </div>
 
-    <!-- Status: player count + ping bars (Minecraft-style) -->
     <div class="flex flex-col items-end justify-center gap-1 flex-shrink-0">
       <div
         class="server-row__signal"
@@ -76,7 +73,6 @@
       </span>
     </div>
 
-    <!-- Row actions -->
     <div class="flex items-center flex-shrink-0">
       <v-btn
         :icon="pinned ? 'push_pin' : 'push_pin_outline'"
@@ -114,7 +110,6 @@ import { parseServerAddress, ServerInfoWithStatus } from '@xmcl/runtime-api'
 const props = defineProps<{
   server: ServerInfoWithStatus
   pinned?: boolean
-  /** Bumped by the parent's "refresh all" button to force a re-ping. */
   refreshToken?: number
 }>()
 
@@ -139,8 +134,6 @@ onMounted(() => {
   }
 })
 
-// Force a re-ping whenever the parent bumps the shared refresh token, then
-// report completion so the parent can clear its aggregate loading state.
 watch(() => props.refreshToken, async (v, old) => {
   if (v === undefined || v === old) return
   if (parsed.value.host) {
@@ -149,8 +142,6 @@ watch(() => props.refreshToken, async (v, old) => {
   emit('refreshed')
 })
 
-// Prefer the live favicon from the latest ping; fall back to the static
-// servers.dat icon when the server has not been reached yet.
 const iconSrc = computed(() => {
   const raw = status.value.favicon || props.server.icon
   if (!raw) return ''
@@ -168,8 +159,6 @@ const descriptionSource = computed(() => {
   return typeof d === 'string' ? { text: d } : d
 })
 
-// Map a ping value to a 0..5 connection-bar level, mirroring how the vanilla
-// Minecraft multiplayer list renders signal strength.
 const signalLevel = computed(() => {
   const ping = status.value.ping
   if (ping < 0) return 0
