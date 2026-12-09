@@ -125,6 +125,16 @@ Download the installer for your system from the Releases page:
 
 For Windows the file is named `DiscoLauncher-Setup-0.1.0.exe`. A `.sha256` sidecar file is published next to it, so you can verify the download before running it.
 
+> Windows shows a SmartScreen warning ("Windows protected your PC" / "Unknown publisher") because this installer is unsigned and the file is new, so it has no download reputation yet. This is expected and does not mean the file is harmful. Click `More info`, then `Run anyway`. In Edge/Chrome choose `Keep` / `Keep anyway` on the download bar if the download is blocked.
+>
+> Verify the download first (PowerShell):
+>
+> ```powershell
+> (Get-FileHash .\DiscoLauncher-Setup-0.1.0.exe -Algorithm SHA256).Hash -eq (Get-Content -Raw .\DiscoLauncher-Setup-0.1.0.exe.sha256).Split()[0]
+> ```
+>
+> This must print `True`. If SmartScreen keeps flagging the file after you verified the hash, you can report it to Microsoft as a false positive at <https://aka.ms/wdsu> so its reputation builds faster.
+
 Supported platforms:
 - Windows (NSIS installer, x64)
 - macOS (dmg, arm64 and x64)

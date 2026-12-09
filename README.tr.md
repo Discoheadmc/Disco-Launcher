@@ -125,6 +125,16 @@ Sihirbazı hesap eklemeden bitirebilir, hesabı sonra ekleyebilirsiniz.
 
 Windows için dosya adı `DiscoLauncher-Setup-0.1.0.exe` şeklindedir. Yanında yayınlanan `.sha256` dosyasıyla indirmeyi çalıştırmadan önce doğrulayabilirsiniz.
 
+> Windows, SmartScreen uyarısı ("Windows PC'nizi korudu" / "Bilinmeyen yayımcı") gösterir çünkü bu yükleyici imzasızdır ve dosya yenidir, henüz indirme itibarı yoktur. Bu beklenen bir durumdur, dosyanın zararlı olduğu anlamına gelmez. `Ek bilgi`'ye tıklayıp `Yine de çalıştır`'ı seçin. Edge/Chrome indirmeyi engellerse indirme çubuğunda `Tut` / `Yine de tut`'u seçin.
+>
+> Önce indirmeyi doğrulayın (PowerShell):
+>
+> ```powershell
+> (Get-FileHash .\DiscoLauncher-Setup-0.1.0.exe -Algorithm SHA256).Hash -eq (Get-Content -Raw .\DiscoLauncher-Setup-0.1.0.exe.sha256).Split()[0]
+> ```
+>
+> Sonuç `True` olmalıdır. Hash doğrulaması temiz çıktığı halde SmartScreen uyarmaya devam ederse dosyayı Microsoft'a yanlış pozitif olarak bildirebilirsiniz: <https://aka.ms/wdsu>. Böylece dosyanın itibarı daha hızlı oluşur.
+
 Desteklenen platformlar:
 - Windows (NSIS yükleyici, x64)
 - macOS (dmg, arm64 ve x64)
