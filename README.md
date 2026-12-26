@@ -1,101 +1,168 @@
+<div align="center">
+
 # Disco Launcher
 
-Türkçe: [README.tr.md](README.tr.md)
+**Minecraft’a kendi temporda gir.**  
+Türkçe, hızlı ve sana göre şekillenen masaüstü başlatıcı — **Rust**, **Tauri 2** ve **Vue 3** ile yeniden doğdu.
 
-A Minecraft launcher built on [X Minecraft Launcher (XMCL)](https://github.com/Voxelum/x-minecraft-launcher),
-with an inventory-style home screen and a new dashboard.
+[![Rust](https://img.shields.io/badge/Rust-1.100.1-DEA584?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white)](https://tauri.app)
+[![Vue 3](https://img.shields.io/badge/Vue.js-3-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)](https://vuejs.org)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#gereksinimler)
+[![Lisans MIT](https://img.shields.io/badge/Lisans-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
-## Screenshots
+[![Windows için İndir — v0.2.0](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%C4%B0ndir-v0.2.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
 
-![New home screen](docs/images/home.png)
-![Settings > Appearance](docs/images/appearance.png)
-![Store discovery grid](docs/images/store.png)
-![Texture pack installation dialog](docs/images/store-texture-install.png)
+[✨ Özellikler](#ozellikler) · [🖼️ Ekran Görüntüleri](#ekran-goruntuleri) · [📥 İndir](#indir) · [🔄 Güncellemeler](#guncellemeler) · [🛠️ Derleme](#derleme) · [📄 Lisans](#lisans)
 
-## Features
+</div>
 
-### Accounts
-- Microsoft account sign-in and offline account sign-in.
-- Local skin upload.
-- A custom cape that only Disco users can see.
+---
 
-### Games
-- Instance management: create, copy, delete and launch instances.
-- Mod loader support: Fabric, Forge, NeoForge and Quilt.
-- Playtime stats: recent play, total playtime, last played.
-- MC Settings editor: edit options.txt, save and apply favorite setting sets.
+## 👋 Disco Launcher nedir?
 
-### Store
-- Modrinth, CurseForge and FTB stores.
-- Browse and install mods, mod packs and texture packs.
-- Choose the target instance during installation.
+Disco Launcher, Minecraft’a girişi tek ekrana sığdıran **Türkçe, hızlı bir masaüstü başlatıcıdır**. Electron tabanlı eski sürümün ardından **Rust** çekirdeği, **Tauri 2** kabuğu ve **Vue 3** arayüzüyle baştan yazıldı. Oyun kurmak, mod ve mod paketi indirmek, yerel sunucu açmak, gardırobunu ve şematiklerini yönetmek ya da launcher’ı baştan aşağı kendine göre değiştirmek için tek pencere yeter.
 
-### Customization
-- Inventory theme (the app shell becomes a hotbar).
-- New home screen with a hero card and a content bar.
-- Theme and surface colors, including the launch button.
-- Discord Rich Presence.
+Arayüz akıcı kalırken indirme, kurulum, başlatma, mağaza ve sunucu işlerinin tamamı Rust tarafında yürür.
 
-### Removed
-- Telemetry, auto-update, in-app news, friends list, P2P support and AI agent settings.
+> [!IMPORTANT]
+> **Bu depo artık Rust/Tauri sürümlerinin indirme ve sürüm sayfasıdır.** `v0.2.0` ve sonrası yeni sürümler Rust tabanlıdır; eski Electron sürümleri Releases’ta **`(Electron Sürümü)`** etiketiyle korunur.
 
-## Notes
-- Offline accounts do not work on servers with online mode enabled.
-- The custom cape is only visible to other Disco users. It does not affect your Mojang cape.
-- Inventory theme and the new home screen can be turned off in Settings > Appearance.
-- The CurseForge store requires your own API key (Settings > API Keys). Free keys are available at console.curseforge.com.
+## <a id="ozellikler" name="ozellikler"></a>✨ Öne Çıkan Özellikler
 
-## Installation
-Download an installer from the Releases page:
-https://github.com/Discoheadmc/Disco-Launcher/releases
+| | Özellik | Ne sunar? |
+| :---: | :--- | :--- |
+| 🛒 | **Mağaza: Modrinth, CurseForge, FTB** | Üç kataloğu tek arayüzde arar; mod ve texture paketlerinin yanı sıra Modrinth ve FTB mod paketlerini uygun oyuna kurar. |
+| 🧱 | **Tüm loader’lar** | Vanilla, Fabric, Quilt, Forge ve NeoForge ile oyun kurar; aynı loader’larla yerel sunucu açar. |
+| 🖥️ | **Yerel sunucu** | Instance içinden Vanilla, Fabric, Quilt, Forge veya NeoForge sunucusu başlatıp durdurur; MOTD, port, dünya ve EULA ayarlarını yönetir. |
+| 📦 | **Mod paketi içe/dışa aktarma** | `.mrpack` ve CurseForge `.zip` paketlerini içe aktarır; etkin modları bağımlılıklarıyla `.mrpack` olarak dışa aktarır. |
+| 🎒 | **Envanter Teması (Beta)** | `E` ile Minecraft envanterini açar; oyunları sürükle-bırak yuvalara dizer, yanında 3B gardırop karakterini gösterir. |
+| 👕 | **Gardırop 2.0** | Favoriler, kombinler, rastgele seçim, yan yana karşılaştırma ve 3B skin önizlemesi. |
+| 🏗️ | **Şematik Stüdyosu 2.0** | Yüklenen yapıları 3B inceler, malzeme listesini çıkarır; Litematica (`.litematic`) ve WorldEdit (`.schem`) olarak dışa aktarır. |
+| 🚀 | **Başlatma ayarları** | Her instance için ayrı RAM, Java, hesap, JVM ve oyun argümanları; global değerleri yalnızca istediğinizde ezer. |
+| ⚡ | **İndirme motoru v2** | Kesilen indirmeleri kaldığı yerden sürdürür (`resume`), akıllıca yeniden dener (`retry`), hash doğrular ve içerik önbelleği (`cache`) sayesinde tekrar indirmeyi azaltır. |
+| 🤖 | **Yapay zeka asistanı** | İsteğe bağlıdır; yerel (Ollama / LM Studio), bulut (OpenAI uyumlu) veya OpenCode ile çalışır. |
+| 🎨 | **Tam özelleştirme** | Koyu/açık/sistem teması, ana renk, arka plan resmi veya videosu, kenar çubuğu stilleri, özel CSS ve beta özellikleri. |
+| 🔁 | **Electron verisi içe aktarma** | Eski Electron verilerini salt okunur tarar; oyunları, modları, kayıtları, yapılandırmaları ve oynama süresini içe aktarır. |
+| 🔔 | **Güncelleme denetimi** | Açılışta arka planda kontrol; Ayarlar > Güncellemeler’de durum, sürüm notları, İndir/Kur ve varsayılan kapalı otomatik indirme. |
 
-Supported platforms:
-- Windows (NSIS installer, x64)
-- macOS (dmg)
-- Linux (deb, rpm, AppImage, tar.xz, pacman)
+## <a id="ekran-goruntuleri" name="ekran-goruntuleri"></a>🖼️ Ekran Görüntüleri
 
-## Building from source
-Prerequisites:
-- Node.js >= 22.16
-- pnpm 11 (this repo pins pnpm@11.10.0)
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/home.png" alt="Disco Launcher ana ekran" width="100%"></td>
+    <td width="50%" align="center"><img src="screenshots/inventory.png" alt="Envanter Teması: E ile açılan Minecraft envanteri" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Ana ekran</b><br><sub>Oyunlar, oynama istatistikleri ve hızlı başlatma tek yerde.</sub></td>
+    <td align="center"><b>Envanter Teması (Beta)</b><br><sub><code>E</code> ile açılan Minecraft envanteri, sürükle-bırak yuvalar ve 3B gardırop karakteri.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/wardrobe.png" alt="Gardırop 2.0: kombinler, favoriler ve 3B skin" width="100%"></td>
+    <td width="50%" align="center"><img src="screenshots/schematic.png" alt="Şematik Stüdyosu 2.0: 3B önizleme ve dışa aktarma" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Gardırop 2.0</b><br><sub>Favoriler, kombinler, rastgele seçim, karşılaştırma ve 3B skin.</sub></td>
+    <td align="center"><b>Şematik Stüdyosu 2.0</b><br><sub>3B önizleme, malzeme listesi; Litematica ve WorldEdit dışa aktarma.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="screenshots/updates.png" alt="Ayarlar > Güncellemeler ekranı" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Güncellemeler</b><br><sub>Durum, sürüm notları, İndir/Kur ve otomatik indirme seçeneği Ayarlar > Güncellemeler’de.</sub></td>
+  </tr>
+</table>
 
-Install dependencies and start the dev app:
+## <a id="indir" name="indir"></a>📥 İndirme ve Kurulum
+
+<div align="center">
+
+[![Windows için İndir — v0.2.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.2.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
+
+**Güncel sürüm:** [Disco Launcher 0.2.0](https://github.com/Discoheadmc/Disco-Launcher/releases/tag/v0.2.0) · **Tüm sürümler:** [GitHub Releases](https://github.com/Discoheadmc/Disco-Launcher/releases)
+
+</div>
+
+| Dosya | Açıklama |
+| :--- | :--- |
+| **`DiscoLauncher-Setup-0.2.0.exe`** | **Önerilen.** NSIS kurulum sihirbazı; indir, çalıştır ve adımları takip et. |
+| `DiscoLauncher-Portable-0.2.0.exe` | **İsteğe bağlı.** Kurulum gerektirmeden çalıştırmak isteyenler için taşınabilir paket. |
+| `*.sha256` | İndirilen dosyanın SHA-256 özeti; çalıştırmadan önce doğrulamak için. |
+
+> [!NOTE]
+> Releases listesindeki **`(Electron Sürümü)`** etiketli yapılar eski Electron sürümleridir. Yeni sürümler (`v0.2.0` ve sonrası) **Rust/Tauri** tabanlıdır; güncelleme denetimi yalnızca bu yeni sürümleri dikkate alır.
+
+### ⚡ Hızlı kurulum
+
+1. [Releases sayfasından](https://github.com/Discoheadmc/Disco-Launcher/releases/latest) `DiscoLauncher-Setup-0.2.0.exe` dosyasını indirin.
+2. İndirdiğiniz dosyayı aşağıdaki **SHA-256 doğrulaması** komutuyla kontrol edin; sonuç `True` olmalı.
+3. Kurulum dosyasını çalıştırın, sihirbazı tamamlayın ve Disco Launcher’ı açın.
+4. İlk açılışta görünümünüzü seçin, hesabınızı ekleyin (Microsoft, Ely.by veya çevrimdışı) ve ilk oyununuzu oluşturun.
+
+<details>
+<summary><b>🔐 SHA-256 doğrulaması (PowerShell)</b></summary>
+
+```powershell
+$file = 'DiscoLauncher-Setup-0.2.0.exe'
+(Get-FileHash ".\$file" -Algorithm SHA256).Hash -eq (Get-Content -Raw ".\$file.sha256").Split()[0]
 ```
-pnpm install
-pnpm dev:main
-```
 
-Build the installer:
-```
-pnpm build
-```
+`True` sonucu, indirdiğiniz dosyanın yayınlanan SHA-256 özetiyle birebir eşleştiğini doğrular. Portable paket için aynı komutu çalıştırmadan önce `$file` değerini `DiscoLauncher-Portable-0.2.0.exe` yapın.
 
-Run tests and checks:
-```
-pnpm test
-pnpm check
-```
+</details>
 
-## Legal
-Disco Launcher is not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios.
+### <a id="gereksinimler" name="gereksinimler"></a>🖥️ Gereksinimler
 
-## License
-Disco Launcher is released under the MIT License. See [LICENSE](LICENSE).
+| Gereksinim | Ayrıntı |
+| :--- | :--- |
+| **Windows 10/11 (x64)** | Desteklenen işletim sistemi. |
+| **Microsoft Edge WebView2 Runtime** | Windows 11’de hazır gelir; Windows 10’da genellikle kuruludur. Eksikse [Microsoft’tan](https://developer.microsoft.com/microsoft-edge/webview2/) yükleyin. |
+| **Java** | Oyun ve sunucu için gerekir; Disco Launcher sistemdeki Java kurulumlarını tarar ve sürüme uygun olanı seçer. |
 
-Copyright (c) 2023 ci010 (cijhn@hotmail.com)
+## <a id="guncellemeler" name="guncellemeler"></a>🔄 Güncellemeler
 
-XMCL is MIT licensed; the original copyright notice is preserved in the LICENSE file.
+Disco Launcher, her açılışta ilk ekran hazır olduktan sonra **yeni sürümleri arka planda ve arayüzü bloklamadan** kontrol eder. Durumu, sürüm notlarını ve indirme adımlarını **Ayarlar > Güncellemeler**’de bulursunuz.
 
-Disco Launcher is maintained by [Discoheadmc](https://github.com/Discoheadmc).
+| Adım | Ne olur? |
+| :--- | :--- |
+| **Kontrol** | Açılışta sessizce GitHub Releases taranır; **Kontrol Et** düğmesiyle istediğiniz zaman yeniden denetlenebilir. |
+| **Durum ve notlar** | Yeni sürüm varsa sürüm numarası, yayın tarihi, boyut ve sürüm notları listelenir; mevcut sürümünüz de görünür. |
+| **İndir** | **Güncellemeyi İndir** kurulum dosyasını indirir, SHA-256 ile doğrular ve ilerlemeyi gösterir. |
+| **Kur** | İndirme tamamlanınca **Kur** düğmesi görünür; kurulum sihirbazını siz başlatırsınız. |
+| **Otomatik indirme** | Varsayılan olarak **kapalıdır**. Açtığınızda yeni sürümün kurulum dosyası arka planda indirilir; kurulum yine sizin **Kur** onayınızla başlar. |
+| **Nokta göstergesi** | Yeni sürüm varken kenar çubuğundaki **Ayarlar** simgesinde, üst çubuktaki **Global Ayarlar**’da ve **Ayarlar > Güncellemeler** sekmesinde kullanıcının ana rengiyle (`accent`) görünen bir nokta belirir. |
 
-## Special Thanks
-Disco Launcher is built on X Minecraft Launcher (XMCL) by [Voxelum](https://github.com/Voxelum/x-minecraft-launcher),
-which provides the instance management and the download core used by this project. Sincere thanks to ci010
-and all XMCL contributors for the launcher this project started from.
+> [!TIP]
+> Otomatik indirme kapalıyken haber verilir, kurulum dosyası kendiliğinden indirilmez. Açıkken bile kurulum kullanıcı **Kur**’a basmadan başlamaz. Güncelleme denetimi taslak, ön sürüm ve `(Electron Sürümü)` etiketli eski yayınları aday göstermez.
 
-## Third-party components
-- Vue 3 and Vuetify (MIT)
-- Electron (MIT)
-- skinview3d (MIT), which renders the 3D skin preview and bundles the Minecraft-style pixel font
-- Material Symbols icons (Apache License 2.0)
-- Modrinth, CurseForge and FTB APIs, used under their own terms
+## <a id="derleme" name="derleme"></a>🛠️ Kurulumdan Derlemeye
+
+Bu depo herkese açık **sürüm ve indirme sayfasıdır**; uygulamanın kaynak kodu özeldir. Burada son kullanıcı için hazırlanan Windows paketleri, sürüm notları ve doğrulama dosyaları yayınlanır.
+
+| Katman | Teknoloji |
+| :--- | :--- |
+| **Çekirdek** | Rust (`disco-core`): kurulum, başlatma, indirme motoru, hesaplar, mağaza, sunucu ve içerik yönetimi |
+| **Masaüstü kabuğu** | Tauri 2: komutlar, olaylar, pencere ve dosya sistemi köprüsü |
+| **Arayüz** | Vue 3 + Vite: Türkçe, tembel yüklenen görünümler ve erişilebilir bileşenler |
+| **Paketleme** | NSIS kurulum exe’si, isteğe bağlı portable exe ve `.sha256` dosyaları |
+
+Geliştiriciler için kaynak kod, derleme adımları ve testler ayrı ve özel **`Disco-Launcher-Rust`** deposunda yönetilir; bu depoya yalnızca yayına hazır çıktılar gelir. Her sürüm, kapsamlı Rust çekirdek testleri ve izole UI testleriyle doğrulanır.
+
+## <a id="veri" name="veri"></a>📂 Veri Klasörü
+
+Varsayılan veri klasörü **`%APPDATA%\DiscoLauncherRust`**’dur. Ayarlar, hesaplar, oyunlar (instance), paylaşılan kütüphaneler, önbellek ve indirilen güncellemeler burada tutulur.
+
+- **Electron verileriniz yerinde kalır:** Rust sürümü eski `%APPDATA%\Disco Launcher` klasörüne yazmaz. **Ayarlar > Genel > Diğer Başlatıcıdan İçe Aktar** ile eski veriler yalnızca salt okunur taranır; seçtiğiniz oyunlar, modlar, kayıtlar, yapılandırmalar ve oynama süresi yeni klasöre aktarılır.
+- **Klasörü açmak için:** Ayarlar > Genel > Veri Klasörü bölümündeki **Göster** düğmesini kullanabilirsiniz.
+
+## <a id="lisans" name="lisans"></a>📄 Lisans ve Yasal Not
+
+Bu proje **MIT Lisansı** ile lisanslanmıştır; ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+
+Disco Launcher; Mojang, Microsoft, Fabric, Quilt, Forge, NeoForge, Modrinth, CurseForge veya FTB ekipleriyle **ilişkili değildir**. “Minecraft”, ilgili sahiplerinin ticari markasıdır. Oyun dosyaları yalnızca resmi Mojang dağıtım sunucularından indirilir; oynamak için kendi Minecraft hesabınıza sahip olmanız gerekir. Mod ve mod paketleri ilgili platformların API’leri üzerinden listelenir ve indirilir.
+
+<div align="center">
+
+**Disco Launcher** · Türkçe topluluk için Rust ile yazıldı.
+
+</div>
