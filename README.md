@@ -11,7 +11,7 @@ Türkçe, hızlı ve sana göre şekillenen masaüstü başlatıcı. **Rust**, *
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#gereksinimler)
 [![Lisans MIT](https://img.shields.io/badge/Lisans-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
-[![Windows için İndir - v0.4.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.4.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
+[![Windows için İndir - v0.5.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.5.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
 
 [Özellikler](#ozellikler) · [Ekran Görüntüleri](#ekran-goruntuleri) · [Hesaplar ve Giriş](#hesaplar-ve-giris) · [İndir](#indir) · [Güncellemeler](#guncellemeler) · [Derleme](#derleme) · [Lisans](#lisans)
 
@@ -37,13 +37,15 @@ Arayüz akıcı kalırken indirme, kurulum, başlatma, mağaza ve sunucu işleri
 | **Sistem Kontrolü** | Kurulum sihirbazında ve Ayarlar > Sistem'de ekran kartı/sürücü, RAM, disk, WebView2 ve Visual C++ bileşenleri kontrol edilir. Eksik Microsoft bileşenleri onayınızla kurulur; ekran kartı sürücüsü otomatik kurulmaz, resmi üretici sayfası açılır. |
 | **Tüm loader'lar** | Vanilla, Fabric, Quilt, Forge ve NeoForge ile oyun kurar; aynı loader'larla yerel sunucu açar. |
 | **Yerel sunucu** | Instance içinden Vanilla, Fabric, Quilt, Forge veya NeoForge sunucusu başlatıp durdurur; MOTD, port, dünya ve EULA ayarlarını yönetir. |
-| **Mod paketi içe/dışa aktarma** | `.mrpack` ve CurseForge `.zip` paketlerini içe aktarır; etkin modları bağımlılıklarıyla `.mrpack` olarak dışa aktarır. |
+| **Mod paketi içe/dışa aktarma** | `.mrpack` ve CurseForge `.zip` paketlerini ana menüye sürükleyip bırakarak veya "Mod Paketi İçe Aktar" ile kurar; birden fazla paketi sırayla işler. Etkin modları bağımlılıklarıyla `.mrpack` olarak dışa aktarır. Oyun Oluştur penceresi genişletilmiş ve kaydırılabilir yapılmıştır. |
+| **Eksik mod bulma** | Modlar sayfasındaki "Eksik Modları Bul" ile Modrinth/CurseForge üzerinden zorunlu bağımlılıkları tarar; eksikleri uygun sürümleriyle kurar, devre dışı bağımlılıkları etkinleştirmeyi önerir. |
 | **Envanter Teması (Beta)** | `E` ile Minecraft envanterini açar; oyunları sürükle-bırak yuvalara dizer, yanında 3B gardırop karakterini gösterir. |
 | **Gardırop 2.0** | Favoriler, kombinler, rastgele seçim, yan yana karşılaştırma ve 3B skin önizlemesi. |
 | **Şematik Stüdyosu 2.0** | Yüklenen yapıları Minecraft dokularıyla 3B inceler, malzeme listesini çıkarır; Litematica (`.litematic`) ve WorldEdit (`.schem`) olarak dışa aktarır. Sandık, shulker, banner, kafatası gibi blok varlıkları, sıvılar, eski blok adları ve yüzlerce dokulu büyük yapılar desteklenir. |
 | **Başlatma ayarları** | Her instance için ayrı RAM, Java, hesap, JVM ve oyun argümanları; global değerleri yalnızca istediğinizde ezer. |
 | **İndirme motoru v2** | Kesilen indirmeleri kaldığı yerden sürdürür (`resume`), akıllıca yeniden dener (`retry`), hash doğrular ve içerik önbelleği (`cache`) sayesinde tekrar indirmeyi azaltır. |
-| **Yapay zeka asistanı** | İsteğe bağlıdır; yerel (Ollama / LM Studio), bulut (OpenAI uyumlu) veya OpenCode ile çalışır. |
+| **Yapay zeka asistanı** | İsteğe bağlıdır; yerel (Ollama / LM Studio), bulut (OpenAI uyumlu) veya OpenCode ile çalışır. "FPS mod paketi yap" gibi isteklerle uygun modları ve bağımlılıkları çözüp yeni oyun kurar; mevcut oyunda eksik modları bulup kurabilir; çökme kodunda günlükleri inceleyip onayınızla düzeltme uygulayabilir. |
+| **Arka plan optimizasyonu** | Odak kaybında veya küçültmede arka plan GIF/video oynatımı duraklatılır, WebView2 düşük bellek moduna alınır; seçilen süre sonunda derin uykuya geçer. Arka plan FPS sınırı (Kaynak, 5–60 FPS) video ve GIF'ler için uygulanır; 3B avatar yalnızca gerektiğinde çizilir. |
 | **Arka plan avatarı** | Aktif hesabın cildini 2B veya 3B olarak arka planda gösterir; karakter sabit ve önden durur, slim ciltler ince modelle çizilir, aktif pelerin doğal ölçüsüyle görünür. Ctrl + tekerlek ile boyutlandırılır, sürüklenerek taşınır; arayüzün altında veya üstünde kullanılabilir. |
 | **Tam özelleştirme** | Koyu/açık/sistem teması, ana renk, arka plan resmi veya videosu, arka plan avatarı, kenar çubuğu stilleri, kendi yazı tipini yükleme, tüm renk seçicilerde şeffaflık, özel CSS ve beta özellikleri. |
 | **Electron verisi içe aktarma** | Eski Electron verilerini salt okunur tarar; oyunları, modları, kayıtları, yapılandırmaları ve oynama süresini içe aktarır. |
@@ -103,16 +105,16 @@ Giriş yöntemleri:
 
 <div align="center">
 
-[![Windows için İndir - v0.4.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.4.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
+[![Windows için İndir - v0.5.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.5.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
 
-**Güncel sürüm:** [Disco Launcher 0.4.0](https://github.com/Discoheadmc/Disco-Launcher/releases/tag/v0.4.0) · **Tüm sürümler:** [GitHub Releases](https://github.com/Discoheadmc/Disco-Launcher/releases)
+**Güncel sürüm:** [Disco Launcher 0.5.0](https://github.com/Discoheadmc/Disco-Launcher/releases/tag/v0.5.0) · **Tüm sürümler:** [GitHub Releases](https://github.com/Discoheadmc/Disco-Launcher/releases)
 
 </div>
 
 | Dosya | Açıklama |
 | :--- | :--- |
-| **`DiscoLauncher-Setup-0.4.0.exe`** | **Önerilen.** NSIS kurulum sihirbazı; indir, çalıştır ve adımları takip et. |
-| `DiscoLauncher-Portable-0.4.0.exe` | **İsteğe bağlı.** Kurulum gerektirmeden çalıştırmak isteyenler için taşınabilir paket. |
+| **`DiscoLauncher-Setup-0.5.0.exe`** | **Önerilen.** NSIS kurulum sihirbazı; indir, çalıştır ve adımları takip et. |
+| `DiscoLauncher-Portable-0.5.0.exe` | **İsteğe bağlı.** Kurulum gerektirmeden çalıştırmak isteyenler için taşınabilir paket. |
 | `*.sha256` | İndirilen dosyanın SHA-256 özeti; çalıştırmadan önce doğrulamak için. |
 
 > [!NOTE]
@@ -120,7 +122,7 @@ Giriş yöntemleri:
 
 ### Hızlı kurulum
 
-1. [Releases sayfasından](https://github.com/Discoheadmc/Disco-Launcher/releases/latest) `DiscoLauncher-Setup-0.4.0.exe` dosyasını indirin.
+1. [Releases sayfasından](https://github.com/Discoheadmc/Disco-Launcher/releases/latest) `DiscoLauncher-Setup-0.5.0.exe` dosyasını indirin.
 2. İndirdiğiniz dosyayı aşağıdaki **SHA-256 doğrulaması** komutuyla kontrol edin; sonuç `True` olmalı.
 3. Kurulum dosyasını çalıştırın, sihirbazı tamamlayın ve Disco Launcher'ı açın.
 4. İlk açılışta görünümünüzü seçin, hesabınızı ekleyin (Microsoft, Ely.by veya çevrimdışı) ve ilk oyununuzu oluşturun.
@@ -129,11 +131,11 @@ Giriş yöntemleri:
 <summary><b>SHA-256 doğrulaması (PowerShell)</b></summary>
 
 ```powershell
-$file = 'DiscoLauncher-Setup-0.4.0.exe'
+$file = 'DiscoLauncher-Setup-0.5.0.exe'
 (Get-FileHash ".\$file" -Algorithm SHA256).Hash -eq (Get-Content -Raw ".\$file.sha256").Split()[0]
 ```
 
-`True` sonucu, indirdiğiniz dosyanın yayınlanan SHA-256 özetiyle birebir eşleştiğini doğrular. Portable paket için aynı komutu çalıştırmadan önce `$file` değerini `DiscoLauncher-Portable-0.4.0.exe` yapın.
+`True` sonucu, indirdiğiniz dosyanın yayınlanan SHA-256 özetiyle birebir eşleştiğini doğrular. Portable paket için aynı komutu çalıştırmadan önce `$file` değerini `DiscoLauncher-Portable-0.5.0.exe` yapın.
 
 </details>
 
