@@ -11,7 +11,7 @@ Türkçe, hızlı ve sana göre şekillenen masaüstü başlatıcı. **Rust**, *
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#gereksinimler)
 [![Lisans MIT](https://img.shields.io/badge/Lisans-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
-[![Windows için İndir - v0.5.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.5.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
+[![Windows için İndir - v0.5.1](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.5.1-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
 
 [Özellikler](#ozellikler) · [Ekran Görüntüleri](#ekran-goruntuleri) · [Hesaplar ve Giriş](#hesaplar-ve-giris) · [İndir](#indir) · [Güncellemeler](#guncellemeler) · [Derleme](#derleme) · [Lisans](#lisans)
 
@@ -105,16 +105,16 @@ Giriş yöntemleri:
 
 <div align="center">
 
-[![Windows için İndir - v0.5.0](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.5.0-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
+[![Windows için İndir - v0.5.1](https://img.shields.io/badge/Windows%20i%C3%A7in%20%C4%B0ndir-v0.5.1-7C8CF8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Discoheadmc/Disco-Launcher/releases/latest)
 
-**Güncel sürüm:** [Disco Launcher 0.5.0](https://github.com/Discoheadmc/Disco-Launcher/releases/tag/v0.5.0) · **Tüm sürümler:** [GitHub Releases](https://github.com/Discoheadmc/Disco-Launcher/releases)
+**Güncel sürüm:** [Disco Launcher 0.5.1](https://github.com/Discoheadmc/Disco-Launcher/releases/tag/v0.5.1) · **Tüm sürümler:** [GitHub Releases](https://github.com/Discoheadmc/Disco-Launcher/releases)
 
 </div>
 
 | Dosya | Açıklama |
 | :--- | :--- |
-| **`DiscoLauncher-Setup-0.5.0.exe`** | **Önerilen.** NSIS kurulum sihirbazı; indir, çalıştır ve adımları takip et. |
-| `DiscoLauncher-Portable-0.5.0.exe` | **İsteğe bağlı.** Kurulum gerektirmeden çalıştırmak isteyenler için taşınabilir paket. |
+| **`DiscoLauncher-Setup-0.5.1.exe`** | **Önerilen.** NSIS kurulum sihirbazı; indir, çalıştır ve adımları takip et. |
+| `DiscoLauncher-Portable-0.5.1.exe` | **İsteğe bağlı.** Kurulum gerektirmeden çalıştırmak isteyenler için taşınabilir paket. |
 | `*.sha256` | İndirilen dosyanın SHA-256 özeti; çalıştırmadan önce doğrulamak için. |
 
 > [!NOTE]
@@ -122,7 +122,7 @@ Giriş yöntemleri:
 
 ### Hızlı kurulum
 
-1. [Releases sayfasından](https://github.com/Discoheadmc/Disco-Launcher/releases/latest) `DiscoLauncher-Setup-0.5.0.exe` dosyasını indirin.
+1. [Releases sayfasından](https://github.com/Discoheadmc/Disco-Launcher/releases/latest) `DiscoLauncher-Setup-0.5.1.exe` dosyasını indirin.
 2. İndirdiğiniz dosyayı aşağıdaki **SHA-256 doğrulaması** komutuyla kontrol edin; sonuç `True` olmalı.
 3. Kurulum dosyasını çalıştırın, sihirbazı tamamlayın ve Disco Launcher'ı açın.
 4. İlk açılışta görünümünüzü seçin, hesabınızı ekleyin (Microsoft, Ely.by veya çevrimdışı) ve ilk oyununuzu oluşturun.
@@ -131,11 +131,11 @@ Giriş yöntemleri:
 <summary><b>SHA-256 doğrulaması (PowerShell)</b></summary>
 
 ```powershell
-$file = 'DiscoLauncher-Setup-0.5.0.exe'
+$file = 'DiscoLauncher-Setup-0.5.1.exe'
 (Get-FileHash ".\$file" -Algorithm SHA256).Hash -eq (Get-Content -Raw ".\$file.sha256").Split()[0]
 ```
 
-`True` sonucu, indirdiğiniz dosyanın yayınlanan SHA-256 özetiyle birebir eşleştiğini doğrular. Portable paket için aynı komutu çalıştırmadan önce `$file` değerini `DiscoLauncher-Portable-0.5.0.exe` yapın.
+`True` sonucu, indirdiğiniz dosyanın yayınlanan SHA-256 özetiyle birebir eşleştiğini doğrular. Portable paket için aynı komutu çalıştırmadan önce `$file` değerini `DiscoLauncher-Portable-0.5.1.exe` yapın.
 
 </details>
 
